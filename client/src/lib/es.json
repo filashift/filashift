@@ -615,5 +615,6 @@
   "See each filament in your file beside the printer slot it will use, before you convert.": "Mira cada filamento de tu archivo junto a la ranura de la impresora que usará, antes de convertir.",
   "Fixed: QIDI Studio could close when opening a converted QIDI project. Convert older QIDI files again.": "Corregido: QIDI Studio podía cerrarse al abrir un proyecto QIDI convertido. Vuelve a convertir los archivos QIDI anteriores.",
   "Fixed: some Flashforge projects, including the Creator 5 Pro, failed to slice in Flash Studio's command-line tool.": "Corregido: algunos proyectos Flashforge, incluida la Creator 5 Pro, no se laminaban con la herramienta de línea de comandos de Flash Studio.",
-  "New FAQ answers for QIDI Studio and FlashPrint.": "Nuevas respuestas en las preguntas frecuentes sobre QIDI Studio y FlashPrint."
+  "New FAQ answers for QIDI Studio and FlashPrint.": "Nuevas respuestas en las preguntas frecuentes sobre QIDI Studio y FlashPrint.",
+  "Fixed: Bambu Lab printers used Bambu's generic start and end G-code instead of each printer's own. Convert files made since November 24 again.": "Corregido: las impresoras Bambu Lab usaban el G-code de inicio y fin genérico de Bambu en lugar del propio de cada impresora. Vuelve a convertir los archivos creados desde el 24 de noviembre."
 }
