@@ -11,7 +11,8 @@ can't run. The replay therefore sets the kinematic position directly, turns M109
 non-waiting M104/M140, and replaces vendor macros with no-op stubs of the same name (an
 unknown command still fails). Heater checks stay in scripts/check-gcode.py.
 
-usage: klipper-replay.py file.gcode vendor-printer.cfg [vendor-macros.cfg ...]
+usage: klipper-replay.py [--fork-commands names.txt] file.gcode vendor-printer.cfg [vendor-macros.cfg ...]
+       names.txt: commands the vendor's Klipper fork registers in its own modules (stubbed like macros)
        env KLIPPER=/tmp/klipper (checkout with out/klipper.dict built for CONFIG_MACH_LINUX)
 exit 0 = Klipper accepted every command, 1 = Klipper reported an error, 2 = setup error
 """
@@ -21,7 +22,7 @@ KLIPPER = os.environ.get("KLIPPER", "/tmp/klipper")
 STD = {  # commands mainline Klipper implements natively (or via the sections written below)
     "G0", "G1", "G2", "G3", "G4", "G10", "G11", "G17", "G20", "G21", "G28", "G90", "G91", "G92",
     "M17", "M18", "M73", "M82", "M83", "M84", "M104", "M105", "M106", "M107", "M109", "M112",
-    "M114", "M115", "M117", "M118", "M140", "M190", "M204", "M220", "M221", "M400", "M141",
+    "M114", "M115", "M117", "M118", "M140", "M190", "M204", "M220", "M221", "M400",
     "SET_VELOCITY_LIMIT", "SET_PRESSURE_ADVANCE", "SET_PRINT_STATS_INFO", "EXCLUDE_OBJECT_DEFINE",
     "EXCLUDE_OBJECT_START", "EXCLUDE_OBJECT_END", "EXCLUDE_OBJECT", "SET_FAN_SPEED", "RESPOND",
     "SET_GCODE_OFFSET", "SAVE_GCODE_STATE", "RESTORE_GCODE_STATE", "SET_KINEMATIC_POSITION",
@@ -45,9 +46,9 @@ def sections(text):
     return out
 
 
-def build_cfg(cfgs, used):
+def build_cfg(cfgs, used, fork=frozenset()):
     S = {}
-    macros = set()
+    macros = set(fork) & set(used)  # only fork commands the G-code actually calls
     for c in cfgs:
         t = open(c, encoding="utf8", errors="ignore").read()
         for k, v in sections(t).items():
@@ -93,7 +94,24 @@ def build_cfg(cfgs, used):
             "", "[fan]", f"pin: {gp()}", "", "[pause_resume]", "", "[exclude_object]", "",
             "[force_move]", "enable_force_move: True", "", "[display_status]", "", "[respond]", "",
             "[gcode_macro CANCEL_PRINT]", "rename_existing: BASE_CANCEL_PRINT", "gcode:", "  BASE_CANCEL_PRINT"]
-    stubs = sorted(macros - STD)
+    # sections the vendor config enables that add native commands (G2/G3/G17, SET_PRINT_STATS_INFO)
+    if "gcode_arcs" in S:
+        out += ["", "[gcode_arcs]", f"resolution: {S['gcode_arcs'].get('resolution', '1.0')}"]
+    if "virtual_sdcard" in S:
+        out += ["", "[virtual_sdcard]", "path: /tmp"]
+    native = set(STD)
+    if "virtual_sdcard" in S:
+        native |= {"M20", "M21", "M23", "M24", "M25", "M26", "M27", "M28", "M29", "M30",
+                   "SDCARD_PRINT_FILE", "SDCARD_RESET_FILE"}
+    if "gcode_arcs" in S:
+        native |= {"G2", "G3", "G17", "G18", "G19"}
+    # probing/levelling modules the vendor config enables can't run in batch mode; stub their commands
+    for sec, cmds in (("bed_mesh", ("BED_MESH_CALIBRATE", "BED_MESH_PROFILE", "BED_MESH_CLEAR", "BED_MESH_OFFSET")),
+                      ("z_tilt", ("Z_TILT_ADJUST",)), ("quad_gantry_level", ("QUAD_GANTRY_LEVEL",)),
+                      ("screws_tilt_adjust", ("SCREWS_TILT_CALCULATE",))):
+        if any(k == sec or k.startswith(sec + " ") for k in S):
+            macros |= set(cmds) & set(used)
+    stubs = sorted(macros - native)
     for m in stubs:
         if m in ("PAUSE", "RESUME", "CANCEL_PRINT"):
             continue
@@ -123,12 +141,18 @@ def prep(gcode):
 def main():
     if len(sys.argv) < 3:
         print(__doc__); sys.exit(2)
-    gcode, cfgs = sys.argv[1], sys.argv[2:]
+    args = sys.argv[1:]
+    fork = set()
+    if "--fork-commands" in args:  # commands the vendor's Klipper fork registers outside printer.cfg
+        i = args.index("--fork-commands")
+        fork = {l.strip().upper() for l in open(args[i + 1]) if l.strip() and not l.startswith("#")}
+        del args[i:i + 2]
+    gcode, cfgs = args[0], args[1:]
     dic = os.path.join(KLIPPER, "out", "klipper.dict")
     if not os.path.exists(dic):
         print(f"klipper-replay: build {dic} first (CONFIG_MACH_LINUX=y; make)", file=sys.stderr); sys.exit(2)
     body, used = prep(gcode)
-    cfg, macros = build_cfg(cfgs, used)
+    cfg, macros = build_cfg(cfgs, used, fork)
     unknown = sorted(c for c in used - STD - macros if not re.fullmatch(r"[GMT]\d+", c) or c in ("M600", "M601"))
     with tempfile.TemporaryDirectory() as d:
         open(f"{d}/printer.cfg", "w").write(cfg)
