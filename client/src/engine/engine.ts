@@ -1044,6 +1044,25 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
     const r = reps[Math.floor(i / 2)];
     return Array.isArray(fvv) && r && fvv.length >= 2 * nfil ? fvv[2 * (r - 1) + (i % 2)] : "140";
   });
+  // Bambu Studio keeps one flush matrix and one flush multiplier per nozzle on multi-nozzle printers.
+  // A single matrix there makes its filament grouping read past the table and slice unpredictably.
+  if (targetFamily(profile) === "bambu" && profile.extruders > 1) {
+    const E = profile.extruders, nn = nOut * nOut, base = R.flush_volumes_matrix as string[];
+    const srcBlocks = Array.isArray(fm) && nfil ? Math.floor(fm.length / (nfil * nfil)) : 0;
+    const blocks: string[] = [];
+    for (let e = 0; e < E; e++) {
+      if (e > 0 && srcBlocks === E) {
+        for (let x = 0; x < nOut; x++)
+          for (let y = 0; y < nOut; y++) {
+            const a1 = reps[x], b1 = reps[y];
+            blocks.push(a1 && b1 ? String(fm[e * nfil * nfil + (a1 - 1) * nfil + (b1 - 1)]) : x === y ? "0" : "280");
+          }
+      } else blocks.push(...base.slice(0, nn));
+    }
+    R.flush_volumes_matrix = blocks;
+    const sfm = S.flush_multiplier;
+    R.flush_multiplier = Array.isArray(sfm) && sfm.length === E ? sfm.map(String) : Array(E).fill(String(Array.isArray(sfm) && sfm.length ? sfm[0] : "1"));
+  }
   kept.push("filament_colour");
 
   // ---- 3) copy the author's settings ----
