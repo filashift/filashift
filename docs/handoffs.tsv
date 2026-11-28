@@ -30,3 +30,4 @@ dev/gcode-checker	d739171c89649921cc15208ad7c8bd40629c1e2e	c2bbc32	self	2026-11-
 dev/pause-report-accuracy	e3c758c507bbf4bea494579f31c9d339fa1d0ba5	e3c758c	self	2026-11-28
 dev/drop-kept-color-line	81e6f67fc5ed2d275db45e4778ca9915d11b0e33	81e6f67	self	2026-11-28
 dev/bambu-multinozzle-flush	cf4fc924902eb8efb155a1e9451351eb274be97e	0e64344	self	2026-11-28
+dev/klipper-replay-qidi-u1	3b7d11f644cb4fb02083bbe8e2501449ebaef410	0ef9be1	self	2026-11-28
