@@ -251,6 +251,8 @@ Open issue: the manufacturer's Windows Wonderprint-Orca 2.3.2 CLI rejected the s
   - Fix (`dev/bambu-multinozzle-flush`): for Bambu targets with `extruders > 1`, the converter writes one matrix per nozzle and one multiplier per nozzle. It copies the source's per-nozzle blocks when the source has them; otherwise it repeats the first. Affected: H2C, H2D, H2D Pro and X2D in every nozzle size, 16 profiles.
   - Test: `npx tsx scripts/test-bambu-multinozzle-flush.ts [source.3mf]`.
   - After the release, the rc 134 retry in slice-matrix.sh should no longer be needed. Ops decides whether to keep it as a guard.
+  - Released in f3cc2fc (Nov 28 2026). Ops regression: 48/48 changed outputs sliced with rc 0 on two runs, with no rc 134 retries and matching tool-change counts (base: 5 retries). Ops keeps the retry as a guard; RETRY lines would show any recurrence.
+  - Upstream: https://github.com/bambulab/BambuStudio/issues/13397 (PM-approved, filed by Dev from the filashift account with a repro zip). Route any Bambu reply to Development.
 - PM-requested 2.2 release-notes line (en/es/de/fr): "Fixed: Bambu Lab printers used Bambu's generic start and end G-code instead of each printer's own. Convert files made since November 24 again."
 - G-code checker tooling (Dev 87db63a, d739171, dev/gcode-checker) joins engine/profile regression: run the Bambu/Orca slice matrix with CHECK_GCODE=1.
 

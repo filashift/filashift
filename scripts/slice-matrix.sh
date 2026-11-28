@@ -11,6 +11,7 @@ for f in "$@"; do
   if [[ $sl == "Bambu Studio" ]]; then cli=/tmp/slicers/bambu; elif [[ $sl == "PrusaSlicer" ]]; then cli=${PRUSA_ADAPTER:-/tmp/slicers/prusa}; else cli=/tmp/slicers/orca; fi
   # Bambu Studio 2.9.2 two-nozzle slicing (H2D family, X2D) is not deterministic and can abort
   # (rc 134, sprintf overflow in its filament-total header); retry those up to 3 times and log it.
+  # Cause on our side fixed in f3cc2fc (per-nozzle flush data); kept as a guard. Upstream: bambulab/BambuStudio#13397.
   tries=0
   while :; do
     timeout 400 "$cli" $EXTRA --slice 0 --outputdir "$o" "$f" > "$o/log.txt" 2>&1; rc=$?
