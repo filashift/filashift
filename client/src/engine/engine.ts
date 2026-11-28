@@ -1700,7 +1700,12 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
   });
   const dropped = a.filaments.filter((f) => !map[f.index - 1]);
   if (dropped.length) info(`Removed ${dropped.length} unused filament(s): ${dropped.map((f) => f.index).join(", ")}.`);
-  if (a.colorChangeLayers) info("This project has layer color changes; they were kept and re-numbered. Check them in the slicer's preview.");
+  if (a.colorChangeLayers)
+    info(
+      !po && !String(first(R.machine_pause_gcode ?? "") || "").trim()
+        ? "This project has layer color changes; the converted file contains them, re-numbered. Check them in the slicer's preview."
+        : "This project has layer color changes; they were kept and re-numbered. Check them in the slicer's preview.",
+    );
   if (S.printer_settings_id === profile.machine) info("The project was already set up for this printer; settings were refreshed anyway.");
   let outZip: Zippable | OutFiles = outFiles;
   let procName = proc.name;
