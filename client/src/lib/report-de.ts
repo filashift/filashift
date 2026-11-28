@@ -12,7 +12,6 @@ export const REPORT_DE: Rules = [
   [/^Prime tower width set to the (.+) default \((.+)\)\.$/, "Breite des Reinigungsturms auf den Standardwert von $1 gesetzt ($2)."],
   [/^Painted areas already used the kept filament numbers\.$/, "Bemalte Bereiche nutzten bereits die beibehaltenen Filamentnummern."],
   [/^Removed (\d+) unused filament\(s\): (.+)\.$/, "$1 unbenutzte(s) Filament(e) entfernt: $2."],
-  [/^This project has layer color changes; they were kept and re-numbered\. Check them in the slicer's preview\.$/, "Dieses Projekt hat Farbwechsel pro Schicht; sie wurden beibehalten und neu nummeriert. Prüfen Sie sie in der Slicer-Vorschau."],
   [/^This project has layer color changes; the converted file contains them, re-numbered\. Check them in the slicer's preview\.$/, "Dieses Projekt hat Farbwechsel pro Schicht; die konvertierte Datei enthält sie, neu nummeriert. Prüfen Sie sie in der Slicer-Vorschau."],
   [/^Only one filament remains, so the prime tower was switched off\.$/, "Es bleibt nur ein Filament übrig, daher wurde der Reinigungsturm ausgeschaltet."],
   [/^Filaments (.+) now print from one slot \(slot (\d+)\)\.$/, "Die Filamente $1 werden jetzt aus einem Slot gedruckt (Slot $2)."],

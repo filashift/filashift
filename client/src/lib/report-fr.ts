@@ -12,7 +12,6 @@ export const REPORT_FR: Rules = [
   [/^Prime tower width set to the (.+) default \((.+)\)\.$/, "Largeur de la tour de purge réglée sur la valeur par défaut de $1 ($2)."],
   [/^Painted areas already used the kept filament numbers\.$/, "Les zones peintes utilisaient déjà les numéros de filament conservés."],
   [/^Removed (\d+) unused filament\(s\): (.+)\.$/, "$1 filament(s) inutilisé(s) supprimé(s) : $2."],
-  [/^This project has layer color changes; they were kept and re-numbered\. Check them in the slicer's preview\.$/, "Ce projet comporte des changements de couleur par couche ; ils ont été conservés et renumérotés. Vérifiez-les dans l'aperçu du trancheur."],
   [/^This project has layer color changes; the converted file contains them, re-numbered\. Check them in the slicer's preview\.$/, "Ce projet comporte des changements de couleur par couche ; le fichier converti les contient, renumérotés. Vérifiez-les dans l'aperçu du trancheur."],
   [/^Only one filament remains, so the prime tower was switched off\.$/, "Il ne reste qu'un filament, la tour de purge a donc été désactivée."],
   [/^Filaments (.+) now print from one slot \(slot (\d+)\)\.$/, "Les filaments $1 s'impriment maintenant depuis un seul emplacement (emplacement $2)."],
