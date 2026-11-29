@@ -1451,6 +1451,11 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
     const outX: string[] = [], outY: string[] = [];
     // the slicer draws the tower brim (and rib walls) outside the nominal footprint
     const gap = 5 + (num(first(R.prime_tower_brim_width ?? "3")) ?? 3) + 2;
+    // OrcaSlicer's default "rib" wall squares the tower up: its first layer spans at least the
+    // tower's diagonal plus brim toward +x/+y from the tower position, and OrcaSlicer 2.5 refuses
+    // to slice when that leaves the bed. Pull a tower that close to the far edges back in.
+    const ribOn = fam === "orca" && ["1", "true"].includes(String(first(R.enable_prime_tower ?? "0"))) && String(first(R.wipe_tower_wall_type ?? "rib")) === "rib";
+    const ribSide = Math.SQRT2 * tw + 2 * (num(first(R.prime_tower_brim_width ?? "3")) ?? 3) + 3;
     pids.forEach((pid, i) => {
       const [dx, dy] = shifts.get(pid)!;
       const sx = num(ax[Math.min(i, ax.length - 1)]) ?? 15, sy = num(ay[Math.min(i, ay.length - 1)]) ?? 15;
@@ -1463,6 +1468,7 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
       const onBed = keep[0] >= dstArea.minx + 3 && keep[1] >= dstArea.miny + 3 && keep[0] + tw <= dstArea.minx + dstArea.w - 8 && keep[1] + Math.max(tw, 45) * tf <= dstArea.miny + dstArea.h - 3;
       // the tower grows in +y with purge depth, so test that whole footprint, not just a tw × tw square
       const keepDepth = Math.max(tw, 45) * tf;
+      let pickDepth = keepDepth;
       if (onBed && !pb0.some((o) => keep[0] < o[2] && keep[0] + tw > o[0] && keep[1] < o[3] && keep[1] + keepDepth > o[1])) { pick = keep; first0 = keep; }
       for (const [m, depth] of pick ? [] : tries) {
         const xlo = dstArea.minx + m, xhi = dstArea.minx + dstArea.w - tw - 2 * m;
@@ -1483,7 +1489,17 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
           pb.reduce((a, o) => a + Math.max(0, Math.min(x + tw, o[2]) - Math.max(x, o[0])) * Math.max(0, Math.min(y + depth, o[3]) - Math.max(y, o[1])), 0);
         fallback ??= cands.slice().sort((p1, p2) => overlap(p1) - overlap(p2))[0];
         pick = cands.find(([x, y]) => !hits(x, y));
+        pickDepth = depth;
         if (pick) break;
+      }
+      if (pick && ribOn) {
+        const limX = dstArea.minx + dstArea.w - ribSide - 6, limY = dstArea.miny + dstArea.h - ribSide - 6;
+        const rx = pick[0] > limX ? Math.max(dstArea.minx + 6, limX) : pick[0];
+        const ry = pick[1] > limY ? Math.max(dstArea.miny + 6, limY) : pick[1];
+        if ((rx !== pick[0] || ry !== pick[1]) && !pb0.some((o) => rx < o[2] && rx + tw > o[0] && ry < o[3] && ry + pickDepth > o[1])) {
+          if (pick === first0) first0 = [rx, ry];
+          pick = [rx, ry];
+        }
       }
       const [x, y] = pick || fallback!;
       if (pick && (pick[0] !== first0![0] || pick[1] !== first0![1])) moved++;
