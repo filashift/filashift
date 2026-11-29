@@ -31,3 +31,4 @@ dev/pause-report-accuracy	e3c758c507bbf4bea494579f31c9d339fa1d0ba5	e3c758c	self	
 dev/drop-kept-color-line	81e6f67fc5ed2d275db45e4778ca9915d11b0e33	81e6f67	self	2026-11-28
 dev/bambu-multinozzle-flush	cf4fc924902eb8efb155a1e9451351eb274be97e	0e64344	self	2026-11-28
 dev/klipper-replay-qidi-u1	3b7d11f644cb4fb02083bbe8e2501449ebaef410	0ef9be1	self	2026-11-28
+dev/bambu-filament-include	0f36fb68242c7a3c084e447a66ecd1efa11583bd	0f36fb6	self	2026-11-28
