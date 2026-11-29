@@ -5,6 +5,16 @@ ROOT = sys.argv[1]  # OrcaSlicer .../resources/profiles
 OUT = sys.argv[2]
 BAMBU_ROOT = sys.argv[3] if len(sys.argv) > 3 else None  # Bambu Studio .../resources/profiles (used for Bambu Lab printers)
 os.makedirs(OUT, exist_ok=True)
+COMMITTED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "client", "public", "profiles")
+_committed_cache = {}
+def committed(model, nozzle):
+    """The profile record already in client/public/profiles, used to break ties the same way on every
+    rebuild (glob order is filesystem-dependent). New printers fall back to name order."""
+    pid = re.sub(r"[^a-z0-9]+", "-", model.lower()).strip("-") + ("" if nozzle == "0.4" else f"-n{nozzle.replace('.', '')}")
+    if pid not in _committed_cache:
+        try: _committed_cache[pid] = json.load(open(os.path.join(COMMITTED, pid + ".json")))
+        except (OSError, ValueError): _committed_cache[pid] = {}
+    return _committed_cache[pid]
 
 VENDORS = ["BBL", "Snapmaker", "Flashforge", "Creality", "Elegoo", "Anycubic", "Prusa", "Qidi", "Sovol", "Voron", "Anker", "Artillery", "Kingroon", "Ratrig", "UltiMaker"]
 VENDORS.append("WonderMaker")
@@ -163,7 +173,7 @@ for vendor in VENDORS:
         def nz(n):
             m = res(n, "machine"); d = m.get("nozzle_diameter", ["0"]); return str(d[0] if isinstance(d, list) else d), m
         picks = {}
-        for n in cands:
+        for n in sorted(cands, key=lambda n: (committed(model, nz(n)[0]).get("machine") != n, n)):
             d, m = nz(n)
             v = str(m.get("printer_variant", ""))
             if d in NOZZLES and "+" not in v and "+" not in n and d not in picks: picks[d] = n
@@ -207,7 +217,8 @@ for vendor in VENDORS:
           dff = dff[0] if isinstance(dff, list) and dff else (dff if isinstance(dff, str) else "")
           fil_out = {}
           for t, lst in fils.items():
-              lst.sort(key=lambda x: score(x[0]))
+              _was = ((committed(model, nozzle).get("filaments") or {}).get(t) or {}).get("name")
+              lst.sort(key=lambda x: (score(x[0]), x[0] != _was, x[0]))
               if dff and any(fn == dff for fn, _ in lst): best = next(x for x in lst if x[0] == dff)
               else: best = lst[0]
               fn, F = best
@@ -217,7 +228,14 @@ for vendor in VENDORS:
               gname = f"Generic {t} @System"
               g = res(gname, "filament")
               if g: fil_out[t] = {"name": gname, "id": g.get("__filament_id") or "", "generic": True, "values": {k: v for k, v in g.items() if not k.startswith("__") and k not in ("compatible_printers", "compatible_printers_condition", "version")}}
-          procs.sort(key=lambda x: x[1])
+          # Processes: layer height, then the committed order (pickProcess keeps the first of equally
+          # scored presets, so this decides which process a conversion gets), then name.
+          # Filament types: committed order, then name.
+          _old = committed(model, nozzle)
+          _prev = {q["name"]: i for i, q in enumerate(_old.get("processes") or [])}
+          _fprev = {t: i for i, t in enumerate(_old.get("filaments") or {})}
+          fil_out = {t: fil_out[t] for t in sorted(fil_out, key=lambda t: (_fprev.get(t, len(_fprev)), t))}
+          procs.sort(key=lambda x: (x[1], _prev.get(x[0], len(_prev)), x[0]))
           proc_out = []
           for pn, lh, P in procs:
               proc_out.append({"name": pn, "layer_height": lh, "default": pn == dflt,
