@@ -93,7 +93,9 @@ def resolver(*pools):
         # Bambu Studio 2.9+ moves per-printer G-code (start/end, filament change, layer change,
         # time-lapse) into "<printer> template <key>" presets listed under "include". Without
         # them the printer silently inherits fdm_bbl_3dp_002_common's generic G-code.
-        for inc in (j.get("include") or []) if kind == "machine" and depth < 20 else []:
+        # Filament presets do the same with "fdm_filament_template_*" (per-extruder-variant
+        # values). Bambu Studio applies includes after "inherits" and before the preset's own keys.
+        for inc in (j.get("include") or []) if kind in ("machine", "filament") and depth < 20 else []:
             t = res(inc, kind, depth + 1) or res(inc, "?", depth + 1)  # template files carry no "type"
             if t is None:
                 sys.exit(f"{name}: include {inc!r} not found")

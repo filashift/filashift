@@ -31,6 +31,7 @@ npx tsx scripts/test-filament-review.ts
 npx --no-install tsx scripts/test-flash-studio-export.ts
 npx --no-install tsx scripts/test-qidi-shrink.ts
 python3 scripts/test-bambu-machine-gcode.py
+python3 scripts/test-filament-include.py
 python3 scripts/test-check-gcode.py
 npx --no-install tsx scripts/test-bambu-multinozzle-flush.ts
 node scripts/check-filament-review-ui.mjs "${TD:-$HOME/td}/x1c_paint.3mf" "${TD:-$HOME/td}/ad5x_project.3mf"
