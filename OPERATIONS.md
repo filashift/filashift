@@ -385,6 +385,10 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - CodeQL js/incomplete-sanitization #4, #5, #7, #8: string-to-regex now escapes every regex metacharacter (prusa-out.ts, engine.ts, check-qidi-flashprint-faq.mjs, check-file-filament-preview.mjs). Inputs were internal constants; no user-facing change.
 - Site counts updated to 239 (info page en/es/de/fr, README). WonderMaker public-file evidence re-run on 2.5.3 (17/18, identical); WonderMaker notes now say OrcaSlicer 2.5.3. The first release attempt stopped at check-header-theme (ZR PLA label hidden because the evidence still said 2.5.2); nothing was deployed.
 
+## 3.2.2 Localized sample links fixed (Nov 30 2026)
+
+Dev handoff dev/localized-asset-links b9ce4f2 (cherry-picked onto master). The sample download, sample/profile fetches and the test-record link on /es/, /de/ and /fr/ are root-absolute on path-routed pages (hash previews stay relative); prerender rewrites .3mf too. New release gate check-localized-assets.mjs (raw HTML, runs after prerender); check-evidence.mjs runs on each actual language route. Fixes the Search Console 404s for /{es,de,fr}/samples/filashift-nameplate.3mf. Planning runs Validate Fix.
+
 ## Caddy: localized sample redirect (Nov 30 2026)
 
 Search Console reported 404s for /es|de|fr/samples/filashift-nameplate.3mf (the sample link was relative; Dev is fixing it in code). Added a narrow 301 `@locsample ^/(es|de|fr)/samples/<file>$` -> /samples/<file> to /etc/caddy/Caddyfile and deploy/Caddyfile.filashift. Verified all three return 301 to the real file (200).
