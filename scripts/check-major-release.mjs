@@ -21,7 +21,20 @@ for(const mobile of [false,true]){
  const btn=()=>p.locator('[data-testid^="button-convert-f"]').first();
  const dl=()=>p.locator('[data-testid^="button-download-f"]').first();
  await load(large);await btn().waitFor();
- await btn().click();await p.getByTestId("cancel-operation").click();await p.waitForFunction(()=>!document.querySelector('[data-testid="cancel-operation"]'));
+ // The worker can finish while Playwright is scrolling to Cancel on a phone.
+ // Arm the listener after inspection, before Convert, and dispatch the real
+ // cancel action on the first DOM commit that makes it available.
+ await p.evaluate(()=>{
+   const selector='button[data-testid="cancel-operation"]';
+   if(document.querySelector(selector))throw Error("File inspection is still active");
+   const watch=new MutationObserver(()=>{
+     const cancel=document.querySelector(selector);
+     if(!cancel || cancel.disabled || !cancel.getClientRects().length)return;
+     watch.disconnect();cancel.click();document.body.dataset.cancelSmokeClicked="1";
+   });
+   watch.observe(document.body,{childList:true,subtree:true,attributes:true});
+ });
+ await btn().click();await p.waitForFunction(()=>document.body.dataset.cancelSmokeClicked==="1" && !document.querySelector('[data-testid="cancel-operation"]'));
  assert.equal(await dl().count(),0);assert(await btn().isEnabled());
  const start=await p.evaluate(()=>performance.now());await btn().click();await dl().waitFor({timeout:90000});
  const end=await p.evaluate(()=>performance.now());await p.waitForTimeout(100);
