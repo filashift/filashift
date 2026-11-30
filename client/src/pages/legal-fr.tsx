@@ -57,7 +57,8 @@ export function PRIVACY_FR(): Sec[] {
             les fichiers de FilaShift, jamais vos projets, et rien sur vous. Il ne contient aucun identifiant et ne sert pas à vous reconnaître. Vous
             pouvez le supprimer à tout moment en effaçant les données du site filashift.com dans les réglages de votre navigateur, ou en désinstallant
             l'application si vous l'avez installée. Vos choix de langue et de thème sont mémorisés dans le stockage local de votre navigateur et ne
-            nous sont jamais envoyés. Si vous utilisez « Suivre cette recherche » sur la page des prix du filament, les filtres de la recherche, le prix
+            nous sont jamais envoyés. Si vous changez l'imprimante, la buse ou le nombre d'emplacements dans le convertisseur, ces choix y sont
+            aussi conservés pour que le convertisseur s'ouvre avec eux la prochaine fois ; « Effacer les réglages d’imprimante enregistrés » les supprime. Si vous utilisez « Suivre cette recherche » sur la page des prix du filament, les filtres de la recherche, le prix
             au kg le plus bas à ce moment-là et la date d'enregistrement y sont aussi conservés, uniquement sur cet appareil, pour que la page puisse vous
             signaler une baisse de prix. La vérification utilise la même liste publique de prix que tout le monde télécharge ; rien sur vos recherches
             suivies ne nous est envoyé. Supprimez-les avec « Retirer » ou « Tout effacer » sur cette page, ou en effaçant les données du site.

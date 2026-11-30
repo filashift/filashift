@@ -57,7 +57,8 @@ export function PRIVACY_DE(): Sec[] {
             FilaShift, nie Ihre Projekte und nichts über Sie. Er enthält keine Kennung und wird nicht verwendet, um Sie wiederzuerkennen. Sie können
             ihn jederzeit entfernen, indem Sie in den Browsereinstellungen die Websitedaten für filashift.com löschen oder die App deinstallieren,
             falls Sie sie installiert haben. Ihre Sprach- und Designauswahl wird im lokalen Speicher Ihres Browsers gespeichert und nie an uns
-            gesendet. Wenn Sie auf der Seite mit den Filamentpreisen „Diese Suche beobachten“ nutzen, werden dort außerdem die Suchfilter, der zu diesem
+            gesendet. Wenn Sie im Konverter Drucker, Düse oder Anzahl der Slots ändern, werden diese Angaben ebenfalls dort gespeichert, damit der
+            Konverter beim nächsten Mal damit startet; „Gespeicherte Druckereinstellungen vergessen“ entfernt sie. Wenn Sie auf der Seite mit den Filamentpreisen „Diese Suche beobachten“ nutzen, werden dort außerdem die Suchfilter, der zu diesem
             Zeitpunkt niedrigste Preis pro kg und das Speicherdatum aufbewahrt, nur auf diesem Gerät, damit die Seite Ihnen zeigen kann, wenn es günstiger
             wird. Die Preisprüfung nutzt dieselbe öffentliche Preisliste, die alle herunterladen; über Ihre beobachteten Suchen wird nichts an uns
             gesendet. Entfernen Sie sie auf dieser Seite mit „Entfernen“ oder „Alle löschen“ oder indem Sie die Websitedaten löschen.

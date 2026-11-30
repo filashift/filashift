@@ -341,3 +341,8 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 ## Converter-wide file drop, E6 (Nov 29 2026)
 - The whole converter page accepts dropped files through the existing local intake. It only reacts to drags that carry files: text and link drags are ignored, and the "Release to add files" overlay clears on drop, leave or dragend. Dev handoff dev/e6-intake b777778 (cherry-picked onto master).
 - Ops checks: a dropped .txt is rejected ("Choose a 3MF project or STL model") with no card. A footer drop gives exactly one card. The file picker is unchanged.
+
+## Saved printer settings on this device, E7 (Nov 29 2026)
+- Printer, nozzle and slot count are saved to localStorage key `filashift-printer-v1`, and only after an explicit change. The stored value is validated on load, and invalid values are ignored. A guide's `?printer=` wins over it. "Forget saved printer settings" removes the key. Dev handoff dev/e7-device-settings 2161092 (cherry-picked as 791cbde).
+- Ops added a sentence to the privacy section in en/es/de/fr. It lists this saved choice next to language, theme and watched searches, and says it stays on the device.
+- Ops checks: on a fresh visit nothing is saved and no Forget button shows. With storage unavailable (localStorage throws), choosing, converting and downloading all still work, with no page errors.
