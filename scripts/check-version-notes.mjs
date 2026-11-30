@@ -16,7 +16,7 @@ try {
     // Production pages are long and have lazily rendered sections whose height changes while scrolling
     // past them (data-backed tables, content-visibility). Simulate that so the scroll must keep re-aligning.
     await p.evaluate(()=>{const f=document.querySelector("footer"), box=document.createElement("div");
-      for(let i=0;i<40;i++){const s=document.createElement("section");s.style.cssText="content-visibility:auto;contain-intrinsic-size:auto 20px";s.innerHTML='<div style="height:300px"></div>';box.appendChild(s);}
+      for(let i=0;i<40;i++){const s=document.createElement("section");s.style.cssText="content-visibility:auto;contain-intrinsic-size:auto 20px";const d=document.createElement("div");d.style.height="300px";s.appendChild(d);box.appendChild(s);}
       f.parentNode.insertBefore(box,f);});
     const before = p.url();
     assert.equal(await p.evaluate(()=>document.getElementById("release-notes").open), false);
