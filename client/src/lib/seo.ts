@@ -106,6 +106,16 @@ function localizeAppLd() {
 }
 
 /** JSON-LD block for a page (HowTo, FAQPage …). */
+export function useIndexBreadcrumb(path: "/parts" | "/filament" | "/guides", name: string, lang: Lang) {
+  useJsonLd("ld-index-breadcrumb", {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "FilaShift", item: siteUrl("/", lang) },
+      { "@type": "ListItem", position: 2, name, item: siteUrl(path, lang) },
+    ],
+  });
+}
+
 export function useJsonLd(id: string, data: object | null) {
   useEffect(() => {
     if (!data) return;

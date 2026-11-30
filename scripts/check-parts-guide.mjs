@@ -35,6 +35,8 @@ async function inspect(el,lang,tag,model){
   const i=langs.indexOf(lang);await el.locator("a[rel~=sponsored]").first().waitFor();
   const txt=await el.innerText();assert.ok(txt.includes(disclosures[i]));assert.doesNotMatch(txt,/(?:[$€£]\s*\d|\d[.,]\d{2}\s*(?:USD|EUR))/);
   const links=el.locator("a[rel~=sponsored]");assert.ok(await links.count()>=8);
+  const notes=el.locator("[data-buying-note]");
+  assert.equal(await notes.count(),await el.getAttribute("data-testid")==="page-parts"?await links.count():0);
   for(const a of await links.all()){const u=new URL(await a.getAttribute("href"));assert.equal(u.hostname,"www.amazon.com");assert.equal(u.searchParams.get("tag"),tag);assert.ok(u.searchParams.get("k").includes(model));assert.equal(await a.getAttribute("rel"),"sponsored nofollow noopener");assert.equal(await a.innerText(),labels[i]);}
 }
 try {

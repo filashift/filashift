@@ -18,7 +18,7 @@ function useLocal() {
   const L = (en: string) => tr(lang, en);
   return { lang, loc, L };
 }
-import { siteUrl, useJsonLd, usePageMeta } from "@/lib/seo";
+import { siteUrl, useIndexBreadcrumb, useJsonLd, usePageMeta } from "@/lib/seo";
 import NotFound from "./not-found";
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -36,6 +36,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 export function GuidesIndex() {
   const { lang, loc, L } = useLocal();
+  useIndexBreadcrumb("/guides", L("Guides"), lang);
   const topics = [
     { id: "mesh", label: L("Mesh export"), example: "STL / OBJ" },
     { id: "project", label: L("Printer conversion"), example: L("Slicers and colors") },

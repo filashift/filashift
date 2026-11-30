@@ -1,4 +1,4 @@
-import { usePageMeta } from "@/lib/seo";
+import { useIndexBreadcrumb, usePageMeta } from "@/lib/seo";
 import { ElegooStoreLink } from "@/components/elegoo-store-link";
 import { FlashforgeStoreLink } from "@/components/flashforge-store-link";
 import { buyingSlug } from "@/lib/filament-buying-guide";
@@ -41,8 +41,10 @@ function size(it: Item) {
 }
 
 export default function Filament() {
-  const partsLabel=partsCopy[usePartsLang()][0];
+  const lang = usePartsLang();
+  const partsLabel=partsCopy[lang][0];
   const T = useT();
+  useIndexBreadcrumb("/filament", T("Filament prices"), lang);
   const [data, setData] = useState<Data | null>(null);
   const [cfg, setCfg] = useState<Config>({});
   const [err, setErr] = useState("");

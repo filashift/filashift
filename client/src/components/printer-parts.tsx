@@ -4,6 +4,7 @@ import {useLang} from "@/lib/i18n";
 import {dataUrl} from "@/lib/seo";
 import {loadShopConfig} from "@/lib/shop";
 import {categoryIds,partsCopy} from "@/lib/parts-copy";
+import type {BuyingNotes} from "@/lib/parts-editorial";
 
 type Printer={id:string;model:string};
 const icons=[Drill,Layers,Waypoints,Flame,Wind,Brush,Droplet,Package,Cog];
@@ -21,7 +22,7 @@ async function load(){
   return {printers,cfg,map};
 }
 let cache:ReturnType<typeof load>|undefined;
-export function PrinterParts({target}:{target?:string}){
+export function PrinterParts({target,notes}:{target?:string;notes?:BuyingNotes}){
   const t=partsCopy[useLang()], [data,setData]=useState<Awaited<ReturnType<typeof load>>>(),[failed,setFailed]=useState(false);
   const [selected,setSelected]=useState(()=>new URLSearchParams(location.search).get("printer")||"flashforge-creator-5-pro");
   useEffect(()=>{let alive=true; (cache??=load()).then(d=>{if(alive)setData(d)}).catch(()=>{cache=undefined;if(alive)setFailed(true)});return()=>{alive=false}},[]);
@@ -36,6 +37,7 @@ export function PrinterParts({target}:{target?:string}){
     <p className="mt-2 text-sm">{t[5]}</p>
     <p className="my-2 text-sm text-muted-foreground">{t[4]}</p>
     {(failed||(data&&(!p||!usable)))&&<p>{t[16]}</p>}
+    {notes&&(!p||!usable)&&<dl className="mt-4 grid gap-3 sm:grid-cols-2">{categoryIds.map((id,idx)=><div key={id} className="rounded-lg border p-3"><dt className="font-semibold">{t[7+idx]}</dt><dd data-buying-note={id} className="mt-1 text-sm">{notes[id]}</dd></div>)}</dl>}
     {p&&data&&usable&&<ul className="grid gap-3 sm:grid-cols-2">{ids.map(id=>{
       const idx=categoryIds.findIndex(k=>k===id);if(idx<0)return null;const Icon=icons[idx];
       const exact=data.map.models[p.id]?.[id];
@@ -43,7 +45,7 @@ export function PrinterParts({target}:{target?:string}){
       const url=new URL(verified?`https://www.amazon.com/dp/${exact.asin}`:"https://www.amazon.com/s");
       if(!verified)url.searchParams.set("k",`${p.model} ${family[id]||data.map.categories[id]}`);
       url.searchParams.set("tag",tag!);
-      return <li key={id} className="rounded-lg border p-3"><Icon aria-hidden className="mr-2 inline h-4 w-4 text-primary"/><span className="font-semibold">{t[7+idx]}</span><br/>{verified?<a href={exact.source} className="text-xs underline">{t[6]}</a>:<span className="text-xs">{t[2]}</span>}<br/><a className="text-sm text-primary underline" href={url.href} rel="sponsored nofollow noopener" target="_blank">{t[3]}</a></li>;
+      return <li key={id} className="rounded-lg border p-3"><Icon aria-hidden className="mr-2 inline h-4 w-4 text-primary"/><span className="font-semibold">{t[7+idx]}</span>{notes?<p data-buying-note={id} className="my-2 text-sm">{notes[categoryIds[idx]]}</p>:<br/>}{verified?<a href={exact.source} className="text-xs underline">{t[6]}</a>:<span className="text-xs">{t[2]}</span>}<br/><a className="text-sm text-primary underline" href={url.href} rel="sponsored nofollow noopener" target="_blank">{t[3]}</a></li>;
     })}</ul>}
   </>;
   return target?<details className="mt-4 border-t pt-3" translate="no" data-testid="report-parts"><summary className="cursor-pointer font-semibold">{t[0]} · {target}</summary>{inner}</details>:<section translate="no" data-testid="page-parts"><Wrench aria-hidden className="mb-3 text-primary"/><h1 className="text-2xl font-bold">{t[0]}</h1>{inner}</section>;
