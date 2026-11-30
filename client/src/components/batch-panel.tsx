@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, ChevronDown, Download, Eye, Info, Layers, 
 import { Button } from "@/components/ui/button";
 import type { Analysis, ConvertReport } from "@/engine/types";
 import { DownloadSummary } from "./download-summary";
+import {PrinterParts} from "./printer-parts";
 import { fmtSize } from "@/components/file-card";
 import { cn } from "@/lib/utils";
 
@@ -182,6 +183,7 @@ function BatchRow({ item, index, onPreview }: { item: BatchItem; index: number; 
             ))}
         </ul>
       )}
+      {open && rep && <PrinterParts target={rep.target}/>}
     </li>
   );
 }

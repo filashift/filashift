@@ -10,7 +10,7 @@ import { chromium } from "playwright-core";
 const ROOT = path.resolve("dist/public");
 const SITE = "https://filashift.com";
 const guides = fs.readFileSync("client/src/lib/guides.ts", "utf8").match(/slug: "([a-z0-9-]+)"/g).map((s) => s.slice(7, -1));
-const EN_ROUTES = ["/", "/filament", "/faq", "/guides", ...guides.map((g) => `/guides/${g}`), "/tested", "/about", "/contact", "/creators", "/privacy", "/terms", "/source", "/404"];
+const EN_ROUTES = ["/", "/filament", "/parts", "/faq", "/guides", ...guides.map((g) => `/guides/${g}`), "/tested", "/about", "/contact", "/creators", "/privacy", "/terms", "/source", "/404"];
 // Every public, indexable route also exists at /es/…, /de/… and /fr/…, rendered in that language (see i18n.tsx
 // localePath). /source stays English-only; the 404 page gets a translated copy per language (/es/404 -> es/404.html,
 // served by Caddy for unknown /es/… paths), but no hreflang, no canonical, robots noindex and no sitemap entry.

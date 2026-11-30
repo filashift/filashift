@@ -13,6 +13,7 @@ const useHashPath = (): [string, (to: string, o?: { replace?: boolean }) => void
 };
 import Home from "@/pages/home";
 const Filament=lazy(()=>import("@/pages/filament"));
+const Parts=lazy(()=>import("@/pages/parts"));
 const Faq=lazy(()=>import("@/pages/faq"));
 const About=lazy(()=>import("@/pages/info").then(m=>({default:m.About})));
 const Source=lazy(()=>import("@/pages/info").then(m=>({default:m.Source})));
@@ -45,6 +46,7 @@ function AppRouter() {
     <Suspense fallback={<p role="status" className="p-4">Loading…</p>}><Switch>
       <Route path="/" component={Home} />
       <Route path="/filament" component={Filament} />
+      <Route path="/parts" component={Parts} />
       <Route path="/faq" component={Faq} />
       <Route path="/privacy" component={Privacy} />
       <Route path="/terms" component={Terms} />

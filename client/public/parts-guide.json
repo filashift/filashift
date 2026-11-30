@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "categories": {
+    "nozzle": "replacement nozzle",
+    "plate": "build plate sheet",
+    "tube": "PTFE tube coupler",
+    "hotend": "replacement hotend assembly",
+    "dryer": "filament dryer",
+    "clean": "printer cleaning tools",
+    "adhesion": "build plate adhesion aid",
+    "kit": "maintenance spare parts kit",
+    "feeder": "multi material feeder spare parts"
+  },
+  "common": ["nozzle", "plate", "tube", "hotend", "dryer", "clean", "adhesion", "kit"],
+  "families": {
+    "bambu-lab-x1": {"feeder": "original AMS replacement parts"},
+    "bambu-lab-a1": {"feeder": "AMS lite replacement parts"},
+    "creality-k2": {"feeder": "CFS replacement parts"},
+    "prusa-mk4s-mmu3": {"feeder": "MMU3 replacement parts"}
+  },
+  "models": {}
+}

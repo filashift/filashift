@@ -1,5 +1,6 @@
 import { Link, useRoute } from "wouter";
 import { limits, reelSpecs } from "@/lib/reel-fit";
+import {partsCopy} from "@/lib/parts-copy";
 import { ArrowRight, BookOpen, CheckCircle2, ChevronRight } from "lucide-react";
 import { useEffect } from "react";
 import { ElegooStoreLink } from "@/components/elegoo-store-link";
@@ -53,6 +54,7 @@ export function GuidesIndex() {
         {L("Short, tested workflows for moving 3D printing projects between slicers and printers, and for turning 3MF files into STL or OBJ.")}
       </p>
       <Link href={`/faq?topic=slicer-first${langParam(lang) ? `&${langParam(lang)}` : ""}`} className="mt-3 inline-block text-primary underline" data-testid="slicer-first-link">{slicerFirst[lang].link}</Link>
+      <p className="mt-2"><Link href="/parts" className="text-primary underline">{partsCopy[lang][0]}</Link></p>
       <nav aria-label={L("Browse guides by topic")} className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {topics.map(t => <button key={t.id} type="button" data-testid={`topic-${t.id}`} aria-controls={`guides-${t.id}`}
           onClick={() => { const target = document.getElementById(`guides-${t.id}`); target?.focus({ preventScroll: true }); target?.scrollIntoView({ block: "start" }); }}

@@ -40,7 +40,7 @@ export function localePath(path: string, lang: Lang): string {
 /** Public, indexable routes that exist in every language (prerendered at /, /es/, /de/ and /fr/). */
 export function isLocalizedRoute(path: string): boolean {
   const p = stripLocale(path).replace(/(.)\/$/, "$1");
-  return /^\/(?:|guides|guides\/[a-z0-9-]+|tested|filament|about|faq|creators|privacy|terms|contact)$/.test(p);
+  return /^\/(?:|guides|guides\/[a-z0-9-]+|tested|filament|parts|about|faq|creators|privacy|terms|contact)$/.test(p);
 }
 /** Language prefix in the current URL (real path on filashift.com, or the #/ path elsewhere). */
 function urlLang(): Exclude<Lang, "en"> | null {

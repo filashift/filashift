@@ -39,6 +39,8 @@ jobs:
         run: python3 scripts/test-tested-catalog.py
       - name: Demo downloads, feeder labels and slicer evidence
         run: node scripts/check-evidence.mjs
+      - name: Parts catalog, affiliate tag and ASIN checks
+        run: node scripts/check-parts-links.mjs
       - name: English mobile buying guide
         id: english
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}

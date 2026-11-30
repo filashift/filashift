@@ -2,6 +2,8 @@ import { usePageMeta } from "@/lib/seo";
 import { ElegooStoreLink } from "@/components/elegoo-store-link";
 import { FlashforgeStoreLink } from "@/components/flashforge-store-link";
 import { buyingSlug } from "@/lib/filament-buying-guide";
+import {partsCopy} from "@/lib/parts-copy";
+import {useLang as usePartsLang} from "@/lib/i18n";
 import { useT } from "@/lib/i18n";
 import { atomicReel, limits, reelSpecs, reelStatus, type Feeder } from "@/lib/reel-fit";
 import { Link } from "wouter";
@@ -39,6 +41,7 @@ function size(it: Item) {
 }
 
 export default function Filament() {
+  const partsLabel=partsCopy[usePartsLang()][0];
   const T = useT();
   const [data, setData] = useState<Data | null>(null);
   const [cfg, setCfg] = useState<Config>({});
@@ -121,6 +124,7 @@ export default function Filament() {
             store's public listings several times a day.
           </p>
           <Link href={`/guides/${buyingSlug}`} className="mt-3 inline-block text-sm text-primary underline">{T("Which spool should I buy? A guide for five printers")}</Link>
+          <p><Link href="/parts" className="text-sm text-primary underline">{partsLabel}</Link></p>
           {data && (
             <p className="mt-2 text-xs text-muted-foreground" data-testid="text-updated">
               {`${data.count.toLocaleString()} offers from ${storeCount} stores · updated ${ago(data.updated)}`}

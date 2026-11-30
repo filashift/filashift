@@ -30,6 +30,7 @@ import { ProjectFilament } from "@/components/project-filament";
 import { feederFor } from "@/lib/reel-fit";
 import { conversionDetails, openReport } from "@/components/report-dialog";
 import { DownloadSummary } from "./download-summary";
+import {PrinterParts} from "./printer-parts";
 import { quarterTurnFit } from "@/lib/quarter-turn-fit";
 
 export interface Job {
@@ -546,6 +547,7 @@ function ResultPanel({ job, onReset, onPreview, working }: { job: Job; onReset: 
           <Detail title="Taken from the printer profile instead" items={rep.discarded} />
         </CollapsibleContent>
       </Collapsible>
+      <PrinterParts target={rep.target}/>
     </div>
   );
 }

@@ -37,7 +37,7 @@ export type ShopData = { updated: string; stores: Record<string, number | string
  * }
  */
 export type Affiliate = { params?: Record<string, string>; template?: string; code?: string };
-export type ShopConfig = { amazonTag?: string; affiliates?: Record<string, Affiliate> };
+export type ShopConfig = { amazonTag?: string; amazonPartsReportTag?:string; amazonPartsPageTag?:string; partsCatalogExternal?:boolean; partsReportEnabled?:boolean; affiliates?: Record<string, Affiliate> };
 
 let dataP: Promise<ShopData> | null = null;
 let cfgP: Promise<ShopConfig> | null = null;
