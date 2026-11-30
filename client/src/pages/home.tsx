@@ -105,15 +105,29 @@ export default function Home() {
   usePageMeta("FilaShift — Free 3MF converter for Bambu Lab, Flashforge, Creality, Prusa and more");
   const [printers, setPrinters] = useState<PrinterIndexEntry[]>([]);
   // ?printer=<id> (used by the guides) preselects the target printer
-  const [targetId, setTargetId] = useState(() => {
+  const settingsStorage = "filashift-printer-v1";
+  const [saved] = useState(() => {
+    try {
+      const p = JSON.parse(localStorage.getItem(settingsStorage) || "null");
+      return p && typeof p.id === "string" && /^[a-z0-9-]+$/.test(p.id) &&
+        typeof p.nozzle === "string" && /^\d\.\d$/.test(p.nozzle) &&
+        Number.isInteger(p.slots) && p.slots >= 1 && p.slots <= 16
+        ? p as {id:string;nozzle:string;slots:number} : null;
+    } catch { return null; }
+  });
+  const [remembered, setRemembered] = useState(!!saved);
+  const [targetId, updateTarget] = useState(() => {
     try {
       const q = new URLSearchParams(window.location.search || window.location.hash.split("?")[1] || "").get("printer");
-      return q && /^[a-z0-9-]+$/.test(q) ? q : DEFAULT_PRINTER;
+      return q && /^[a-z0-9-]+$/.test(q) ? q : saved?.id || DEFAULT_PRINTER;
     } catch {
       return DEFAULT_PRINTER;
     }
   });
-  const [nozzle, setNozzle] = useState("0.4");
+  const [nozzle, setNozzle] = useState(saved?.id === targetId ? saved.nozzle : "0.4");
+  const restore = useRef(saved?.id === targetId ? saved : null);
+  const dirty = useRef(false);
+  const setTargetId = (id:string) => { dirty.current = true; restore.current = null; updateTarget(id); };
   const lastBase = useRef("");
   const [profile, setProfile] = useState<PrinterProfile | null>(null);
   const [slots, setSlots] = useState(4);
@@ -156,7 +170,7 @@ export default function Home() {
 
   const target = printers.find((p) => p.id === targetId);
   useEffect(() => {
-    if (printers.length && !target) setTargetId(DEFAULT_PRINTER);
+    if (printers.length && !target) updateTarget(DEFAULT_PRINTER);
   }, [printers, target]);
   const nozzles = target?.nozzles || ["0.4"];
   useEffect(() => {
@@ -173,7 +187,8 @@ export default function Home() {
         if (!live) return;
         setProfile(p);
         // switching only the nozzle keeps a slot count the visitor changed
-        if (lastBase.current !== (p.base || p.id)) setSlots(p.slots);
+        if (lastBase.current !== (p.base || p.id)) setSlots(restore.current?.id === (p.base || p.id) ? restore.current.slots : p.slots);
+        restore.current = null;
         lastBase.current = p.base || p.id;
       })
       .catch((e) => live && setLoadErr(e.message));
@@ -181,6 +196,11 @@ export default function Home() {
       live = false;
     };
   }, [profileId]);
+
+  useEffect(() => {
+    if (!dirty.current || !target || profile?.id !== profileId) return;
+    try { localStorage.setItem(settingsStorage, JSON.stringify({id:targetId, nozzle:nz, slots})); setRemembered(true); } catch {}
+  }, [target,profile,profileId,targetId,nz,slots]);
 
   // reset mappings when the target or slot count changes
   useEffect(() => {
@@ -614,7 +634,7 @@ export default function Home() {
                         type="button"
                         role="radio"
                         aria-checked={d === nz}
-                        onClick={() => setNozzle(d)}
+                        onClick={() => { dirty.current=true; setNozzle(d); }}
                         className={cn(
                           "rounded-md px-3 py-1 font-mono text-xs transition-colors",
                           d === nz ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
@@ -666,7 +686,7 @@ export default function Home() {
                     value={slots}
                     onChange={(e) => {
                       const n = Math.max(1, Math.min(16, parseInt(e.target.value) || 1));
-                      setSlots(n);
+                      dirty.current=true; setSlots(n);
                     }}
                     className="w-20 font-mono"
                     data-testid="input-slots"
@@ -677,6 +697,11 @@ export default function Home() {
                 </div>
               </div>
 
+              {remembered && <button type="button" className="min-h-11 text-left text-sm text-primary underline" onClick={() => {
+                dirty.current=false; restore.current=null;
+                try { localStorage.removeItem(settingsStorage); } catch {}
+                setRemembered(false);
+              }}>Forget saved printer settings</button>}
               <details className="group border-t border-card-border pt-4" data-testid="more-options">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">
                   More options
