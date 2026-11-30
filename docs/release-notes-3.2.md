@@ -21,5 +21,6 @@ Conversion runs in your browser as before and the downloaded project is unchange
 - **3.2.7 (Nov 30):** Faster first load and accessibility fixes from a Lighthouse review: the font list is built into the page instead of loading separately, the logo file is smaller, unused code was removed from the main script, pinch-zoom works on phones, two buttons have names for screen readers, and blue text on the dark header and footer is easier to read.
 - **3.2.8 (Nov 30):** The page script is about half its former size. The converter card loads when you point at or tap the file area, Spanish, German and French text loads only for visitors who use that language, and the converter page fetches its printer list sooner.
 - **3.2.9 (Nov 30):** Security and stability: the browser now refuses injected scripts and HTML (Trusted Types), secure connections are required on every filashift.com address, and the converter panel no longer jumps while the page loads.
+- **3.2.10 (Nov 30):** The page responds sooner while it starts up: the first render is split into short steps instead of one long one.
 
 None of these change conversion output, prices or affiliate settings.

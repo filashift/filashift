@@ -1,5 +1,6 @@
 import { loadLang, PATH_LANG, startDomTranslator, stripLocale } from "./lib/i18n";
 import { warmHome } from "./lib/home-data";
+import { startTransition } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
@@ -39,6 +40,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:" && /(^|\.)fil
 const homePage = PATH_ROUTING ? stripLocale(location.pathname) === "/" : /^#\/((es|de|fr)\/?)?(\?|$)/.test(location.hash);
 const capped = (p: Promise<unknown>) => Promise.race([p, new Promise((r) => setTimeout(r, 2500))]);
 Promise.allSettled([loadLang(), homePage ? capped(warmHome()) : null]).finally(() => {
-  createRoot(document.getElementById("root")!).render(<App />);
+  // a transition lets React split the first render into short slices instead of one long main-thread task
+  const root = createRoot(document.getElementById("root")!);
+  startTransition(() => root.render(<App />));
   startDomTranslator();
 });
