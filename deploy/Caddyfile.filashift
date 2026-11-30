@@ -59,7 +59,7 @@
 		@fonts path /fonts/*
 		header @fonts Cache-Control "public, max-age=2592000"
 		@images path *.webp *.png *.svg *.ico
-		header @images Cache-Control "public, max-age=604800"
+		header @images Cache-Control "public, max-age=2592000"
 		# pages are prerendered to /<route>/index.html; anything else gets the 404 page with a real 404 status
 		@page {
 			not file
