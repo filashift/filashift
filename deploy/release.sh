@@ -18,8 +18,21 @@ PREVIOUS=$($SSH "$HOST" 'cat /var/www/plateshift/release-commit.txt')
   echo "Live revision is not an ancestor of this candidate. Fetch and integrate it first." >&2; exit 1;
 }
 python3 scripts/release-attribution.py verify "$REV"
+# Release ID: every release carries a new package.json version (X.Y.Z) and gets tag vX.Y.Z.
+# Patch for fixes, content, profiles and tooling; minor for new features; major only on David's/PM's call.
+VERSION=$(node -p 'require("./package.json").version')
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "package.json version must be X.Y.Z (got $VERSION)." >&2; exit 1; }
+MAJOR=$(sed -n 's/^export const MAJOR_RELEASE = "\(.*\)";/\1/p' client/src/lib/release.ts)
+[[ "${VERSION%.*}" == "$MAJOR" ]] || { echo "MAJOR_RELEASE $MAJOR does not match version $VERSION." >&2; exit 1; }
+git fetch -q --tags droplet 2>/dev/null || true
+if TAGREV=$(git rev-parse -q --verify "refs/tags/v$VERSION^{commit}"); then
+  [[ "$TAGREV" == "$REV" ]] || { echo "v$VERSION was already released at ${TAGREV:0:7}. Bump package.json (npm version patch|minor --no-git-tag-version)." >&2; exit 1; }
+else
+  LATEST=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sed 's/^v//' | sort -V | tail -1)
+  [[ -z "$LATEST" || "$(printf '%s\n%s\n' "$LATEST" "$VERSION" | sort -V | tail -1)" == "$VERSION" ]] || { echo "Version $VERSION is lower than released v$LATEST." >&2; exit 1; }
+fi
 npx tsc --noEmit -p .
-VITE_RELEASE_SHA="$REV" npm run build
+VITE_RELEASE_SHA="$REV" VITE_APP_VERSION="$VERSION" npm run build
 mkdir -p dist/public/downloads
 git archive --format=tar.gz --prefix="filashift-$REV/" -o "dist/public/downloads/filashift-$REV.tar.gz" "$REV"
 [[ "$(gzip -dc "dist/public/downloads/filashift-$REV.tar.gz" | { git get-tar-commit-id; cat >/dev/null; })" == "$REV" ]]
@@ -88,7 +101,14 @@ SWAP
 for u in https://filashift.com/ https://filashift.com/faq https://filashift.com/guides/3mf-to-stl https://filashift.com/es/ https://filashift.com/de/guides/3mf-to-stl https://filashift.com/fr/faq https://filashift.com/sitemap.xml https://filashift.com/profiles/index.json https://filashift.com/fonts/fonts.css; do
   c=$(curl -s -o /dev/null -w '%{http_code}' "$u"); echo "$u $c"; [[ $c == 200 ]] || { echo "CHECK FAILED - run --rollback"; exit 1; }
 done
-$SSH "$HOST" "printf 'release %s %s\n' '$REV' \"\$(date -u +%FT%TZ)\" >> /var/log/filashift-releases.log"
+curl -s https://filashift.com/ | grep -q "v$VERSION" || { echo "CHECK FAILED - live header does not show v$VERSION; run --rollback"; exit 1; }
+$SSH "$HOST" "printf 'release %s v%s %s\n' '$REV' '$VERSION' \"\$(date -u +%FT%TZ)\" >> /var/log/filashift-releases.log"
 # IndexNow (Bing etc.): only after a passing smoke test, and never fatal; it logs the HTTP status.
 node scripts/indexnow.mjs || echo "IndexNow: ping failed (non-fatal)"
-echo "Released $REV."
+if ! git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+  GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-David Jackson}" GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-dgjackson05@gmail.com}" \
+    git tag -a "v$VERSION" "$REV" -m "FilaShift $VERSION: $(git log -1 --format=%s "$REV")"
+fi
+git push -q droplet "v$VERSION" || echo "Tag push to droplet failed; push v$VERSION by hand."
+git push -q github "v$VERSION" 2>/dev/null || echo "Tag push to github failed; push v$VERSION by hand."
+echo "Released $REV as v$VERSION."

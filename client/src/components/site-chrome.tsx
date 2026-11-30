@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { LANG_NAMES, LANGS, setLang, useLang, useT } from "@/lib/i18n";
 import { Assistant } from "./assistant-launcher";
-import { MAJOR_RELEASE } from "@/lib/release";
+import { MAJOR_RELEASE, APP_VERSION } from "@/lib/release";
 import { chooseDark } from "@/lib/theme";
 
 // public source repository (AGPL-3.0). VITE_SOURCE_URL overrides it at build time.
@@ -108,7 +108,7 @@ export function SiteHeader({ note }: { note?: ReactNode }) {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5" data-testid="link-home">
           <Logo />
-          <span className="text-base font-bold tracking-tight">FilaShift <sup className="text-[10px] font-semibold text-primary" translate="no">v{MAJOR_RELEASE}</sup></span>
+          <span className="text-base font-bold tracking-tight">FilaShift <sup className="text-[10px] font-semibold text-primary" translate="no" data-testid="app-version">v{APP_VERSION}</sup></span>
         </Link>
         <span className="flex items-center gap-2 border-l border-border pl-3" title="By Jackson Technology Solutions LLC">
           <span className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">by</span>
