@@ -1,0 +1,29 @@
+// Header version number opens the footer release notes in place (no navigation) on desktop and phone, all four languages.
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+const server = process.env.BASE ? null : await preview({configFile:false,build:{outDir:"dist/public"},preview:{host:"127.0.0.1",port:0}});
+const base = process.env.BASE || `http://127.0.0.1:${server.httpServer.address().port}`;
+const browser = await chromium.launch({executablePath:process.env.CHROME || `${process.env.HOME}/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome`});
+try {
+  for (const [lang,w,path] of [["",1280,"/"],["/es",390,"/parts"],["/de",1280,"/filament"],["/fr",390,"/guides"]]) {
+    const ctx = await browser.newContext({viewport:{width:w,height:800},serviceWorkers:"block"});
+    if (server) await ctx.addInitScript(()=>{window.__PRERENDER=true;});
+    const p = await ctx.newPage(), errs=[]; p.on("pageerror",e=>errs.push(e.message));
+    await p.goto(`${base}${lang}${path}`);
+    const v = p.getByTestId("app-version"); await v.waitFor();
+    assert.match(await v.innerText(), /^v\d+\.\d+/);
+    const before = p.url();
+    assert.equal(await p.evaluate(()=>document.getElementById("release-notes").open), false);
+    await v.click();
+    await p.waitForFunction(()=>{const d=document.getElementById("release-notes"),h=document.querySelector("header");
+      if(!d?.open) return false; const t=d.getBoundingClientRect().top; return t>=h.getBoundingClientRect().bottom-1 && t<innerHeight;});
+    assert.equal(p.url(), before);
+    assert.ok(await p.getByTestId("release-notes-latest").isVisible());
+    assert.ok(await p.getByTestId("release-notes-patches").isVisible());
+    assert.ok(await p.getByTestId("release-notes-3-1").isVisible());
+    assert.deepEqual(errs, []);
+    await ctx.close();
+  }
+  console.log("PASS version link opens release notes: en 1280, es 390, de 1280, fr 390");
+} finally { await browser.close(); await server?.httpServer.close(); }

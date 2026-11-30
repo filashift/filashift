@@ -648,5 +648,10 @@
   "On phones, the Convert button stays within reach and the slot controls are larger.": "En el móvil, el botón Convertir queda siempre a mano y los controles de ranura son más grandes.",
   "A redesigned home page.": "Una página de inicio renovada.",
   "New FAQ answers for three Bambu Studio and OrcaSlicer messages, and a guide on when converting is worth it.": "Nuevas respuestas en las preguntas frecuentes sobre tres mensajes de Bambu Studio y OrcaSlicer, y una guía sobre cuándo conviene convertir.",
-  "Filament-change pauses for colors at different heights, rechecked in Bambu Studio, OrcaSlicer and PrusaSlicer (slicer tests, not physical prints).": "Pausas de cambio de filamento para colores a distintas alturas, comprobadas de nuevo en Bambu Studio, OrcaSlicer y PrusaSlicer (pruebas de laminado, no impresiones físicas)."
+  "Filament-change pauses for colors at different heights, rechecked in Bambu Studio, OrcaSlicer and PrusaSlicer (slicer tests, not physical prints).": "Pausas de cambio de filamento para colores a distintas alturas, comprobadas de nuevo en Bambu Studio, OrcaSlicer y PrusaSlicer (pruebas de laminado, no impresiones físicas).",
+  "New in 3.1: when a plate is wider or deeper than your bed, the preview now says whether turning it 90° in your slicer would make it fit. It compares width and depth only.": "Novedad de la 3.1: si una placa es más ancha o más profunda que la cama, la vista previa indica si girarla 90° en el laminador haría que cupiera. Solo compara el ancho y la profundidad.",
+  "Since 3.2.0: Printer parts and Filament prices are in the top menu, and the home page links to both.": "Desde la 3.2.0: Repuestos y Precios de filamento están en el menú superior, y la página de inicio enlaza a ambos.",
+  "Since 3.2.0: the Parts page has short tips on choosing each part.": "Desde la 3.2.0: la página de repuestos incluye consejos breves para elegir cada pieza.",
+  "Since 3.2.0: the sample project download works on the Spanish, German and French pages.": "Desde la 3.2.0: la descarga del proyecto de ejemplo funciona en las páginas en español, alemán y francés.",
+  "3.1.1 updated printer profiles to OrcaSlicer 2.5.3 (239 printers).": "La 3.1.1 actualizó los perfiles de impresora a OrcaSlicer 2.5.3 (239 impresoras)."
 }

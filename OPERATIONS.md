@@ -385,6 +385,10 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - CodeQL js/incomplete-sanitization #4, #5, #7, #8: string-to-regex now escapes every regex metacharacter (prusa-out.ts, engine.ts, check-qidi-flashprint-faq.mjs, check-file-filament-preview.mjs). Inputs were internal constants; no user-facing change.
 - Site counts updated to 239 (info page en/es/de/fr, README). WonderMaker public-file evidence re-run on 2.5.3 (17/18, identical); WonderMaker notes now say OrcaSlicer 2.5.3. The first release attempt stopped at check-header-theme (ZR PLA label hidden because the evidence still said 2.5.2); nothing was deployed.
 
+## 3.2.5 Release notes catch-up and version link (Nov 30 2026)
+
+David asked to check that the footer release notes match the changes. The footer now lists the 3.2.x updates (top-menu links, parts tips, localized sample fix) and restores the 3.1 line (lost when 3.2 replaced it) plus 3.1.1 (OrcaSlicer 2.5.3, 239 printers); docs/release-notes-3.2.md has an "Updates since 3.2.0" section. The header version number is now a link: it opens the footer release notes in place (#release-notes, no navigation). New gate check-version-notes.mjs runs after check-header-theme. Keep the footer patch list current with each 3.2.x release.
+
 ## 3.2.4 Filament prices nav badge (Nov 30 2026)
 
 David asked for more visibility on Filament prices: the header nav item now carries the same small "New" pill as Printer parts (es Nuevo, de Neu, fr Nouveau). check-header-theme label list updated. Remove both pills together in a later patch when David says.

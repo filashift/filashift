@@ -8,4 +8,14 @@ A new Parts for your printer page (`/parts`, also in Spanish, German and French)
 
 Each link opens an Amazon search for that printer model and part. They are search results, not verified matches: check the exact model, nozzle type and size, and any optional feeder before ordering. FilaShift shows no prices, ratings or product photos, and the links are labelled as Amazon affiliate links ("As an Amazon Associate we earn from qualifying purchases").
 
-Nothing else changes. Conversion runs in your browser as before and the downloaded project is unchanged (four sample projects compared byte for byte with the list on and off). The page adds no trackers, cookies or third-party requests; a request goes to Amazon only if you open a link.
+Conversion runs in your browser as before and the downloaded project is unchanged (four sample projects compared byte for byte with the list on and off). The page adds no trackers, cookies or third-party requests; a request goes to Amazon only if you open a link.
+
+## Updates since 3.2.0
+
+- **3.2.1 (Nov 30):** Printer parts is in the top menu, right after Filament prices, with a small "New" label. The home page links to it as "Find parts for your printer".
+- **3.2.2 (Nov 30):** The sample project download, and the test record link, work on the Spanish, German and French pages. They used to point to a missing address. Old addresses now redirect to the real file.
+- **3.2.3 (Nov 30):** The Parts page has short tips on choosing each part type (for example, how to identify a nozzle or check PTFE tube dimensions) and clearer search titles in all four languages.
+- **3.2.4 (Nov 30):** Filament prices in the top menu also has the "New" label.
+- **3.2.5 (Nov 30):** The release notes in the footer list these updates and the 3.1 change. Clicking the version number next to the FilaShift name opens them.
+
+None of these change conversion output, prices or affiliate settings.

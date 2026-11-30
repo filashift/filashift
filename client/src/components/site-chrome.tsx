@@ -1,3 +1,4 @@
+import type React from "react";
 import { openReport } from "@/components/report-dialog";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
@@ -83,6 +84,7 @@ const NAV: { label: string; href?: string; section?: string; badge?: string }[] 
 ];
 
 export function SiteHeader({ note }: { note?: ReactNode }) {
+  const T = useT();
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
   const [loc] = useLocation();
   const goSection = useGoSection();
@@ -107,10 +109,13 @@ export function SiteHeader({ note }: { note?: ReactNode }) {
   return (
     <header className="dark sticky top-0 z-40 border-b border-white/5 bg-gunmetal text-foreground">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5" data-testid="link-home">
-          <Logo />
-          <span className="text-base font-bold tracking-tight">FilaShift <sup className="text-[10px] font-semibold text-primary" translate="no" data-testid="app-version">v{APP_VERSION}</sup></span>
-        </Link>
+        <span className="flex items-center">
+          <Link href="/" className="flex items-center gap-2.5" data-testid="link-home">
+            <Logo />
+            <span className="text-base font-bold tracking-tight">FilaShift</span>
+          </Link>
+          <a href="#release-notes" onClick={openReleaseNotes} className="ml-1 -mt-2.5 text-[10px] font-semibold text-primary hover:underline" translate="no" title={T("Release notes")} data-testid="app-version">v{APP_VERSION}</a>
+        </span>
         <span className="flex items-center gap-2 border-l border-border pl-3" title="By Jackson Technology Solutions LLC">
           <span className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">by</span>
           <JtsEmblem className="h-6" />
@@ -162,13 +167,25 @@ export function SiteHeader({ note }: { note?: ReactNode }) {
   );
 }
 
+/** Header version number: open the footer release notes and scroll to them (no navigation, works with hash routing). */
+function openReleaseNotes(e: React.MouseEvent<HTMLAnchorElement>) {
+  const d = document.getElementById("release-notes") as HTMLDetailsElement | null;
+  if (!d) return;
+  e.preventDefault();
+  d.open = true;
+  d.scrollIntoView({ behavior: "smooth", block: "start" });
+  d.querySelector("summary")?.focus({ preventScroll: true });
+}
+
 export function SiteFooter({ children }: { children?: ReactNode }) {
   const T=useT();
   return (
     <footer className="dark bg-gunmetal text-foreground">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <details className="mb-4 text-sm" translate="no"><summary className="w-fit cursor-pointer font-medium text-primary" data-testid="major-release">FilaShift {MAJOR_RELEASE} · {T("Release notes")}</summary>
+        <details id="release-notes" className="mb-4 scroll-mt-40 text-sm" translate="no"><summary className="w-fit cursor-pointer font-medium text-primary" data-testid="major-release">FilaShift {MAJOR_RELEASE} · {T("Release notes")}</summary>
           <p className="mt-2 max-w-prose text-muted-foreground" data-testid="release-notes-latest">{T("New in 3.2: Parts for your printer lists common spare parts with Amazon searches for your model. Search results are not verified matches, so check the exact part before ordering.")}</p>
+          <ul className="mt-1 max-w-prose list-disc space-y-1 pl-5 text-muted-foreground" data-testid="release-notes-patches"><li>{T("Since 3.2.0: Printer parts and Filament prices are in the top menu, and the home page links to both.")}</li><li>{T("Since 3.2.0: the Parts page has short tips on choosing each part.")}</li><li>{T("Since 3.2.0: the sample project download works on the Spanish, German and French pages.")}</li></ul>
+          <p className="mt-2 max-w-prose text-muted-foreground" data-testid="release-notes-3-1">{T("New in 3.1: when a plate is wider or deeper than your bed, the preview now says whether turning it 90° in your slicer would make it fit. It compares width and depth only.")} {T("3.1.1 updated printer profiles to OrcaSlicer 2.5.3 (239 printers).")}</p>
           <p className="mt-2 max-w-prose text-muted-foreground">{T("FilaShift 3.0 helps you check a project before you slice: see it against your bed, check your spool and convert more easily on a phone. Your projects stay on your device.")}</p>
           <p className="mt-2 text-muted-foreground">{T("Also new in 3.0:")}</p>
           <ul className="mt-1 max-w-prose list-disc space-y-1 pl-5 text-muted-foreground" data-testid="release-notes-list"><li>{T("See each plate's footprint against your printer's bed at the same scale, in the preview and in 3D. It checks width and depth, not height or clearance.")}</li><li>{T("Check whether your spool is enough, using the original project's filament estimates. Re-slice for the final amount.")}</li><li>{T("Drop files anywhere on the converter page.")}</li><li>{T("FilaShift remembers your printer, nozzle and slot count on this device. Use \"Forget saved printer settings\" to clear them.")}</li><li>{T("On phones, the Convert button stays within reach and the slot controls are larger.")}</li><li>{T("A redesigned home page.")}</li><li>{T("New FAQ answers for three Bambu Studio and OrcaSlicer messages, and a guide on when converting is worth it.")}</li><li>{T("Filament-change pauses for colors at different heights, rechecked in Bambu Studio, OrcaSlicer and PrusaSlicer (slicer tests, not physical prints).")}</li></ul></details>
