@@ -346,3 +346,7 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - Printer, nozzle and slot count are saved to localStorage key `filashift-printer-v1`, and only after an explicit change. The stored value is validated on load, and invalid values are ignored. A guide's `?printer=` wins over it. "Forget saved printer settings" removes the key. Dev handoff dev/e7-device-settings 2161092 (cherry-picked as 791cbde).
 - Ops added a sentence to the privacy section in en/es/de/fr. It lists this saved choice next to language, theme and watched searches, and says it stays on the device.
 - Ops checks: on a fresh visit nothing is saved and no Forget button shows. With storage unavailable (localStorage throws), choosing, converting and downloading all still work, with no page errors.
+
+## To-scale bed footprint, E1 (Nov 29 2026)
+- The conversion preview draws each plate's estimated XY footprint centred on the chosen bed at the same scale (`bed-scale`, one per plate). The 3D after-view grid is scaled to the bed size. Wording is unchanged: fit, oversize or "Footprint not verified". It is not a guarantee of height, clearance or final toolhead position. Dev handoff dev/e1-bed-scale 759338d.
+- Ops checks: the 2-plate badge shows two drawings. With no footprint, no drawing appears (only the "not verified" text). Exact fit counts as inside, because only `>` marks oversize. Desktop 1440 3D preview: the after-view shows the 350 mm K2 Plus grid around a 100 × 135 mm model.
