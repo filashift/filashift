@@ -653,5 +653,6 @@
   "Since 3.2.0: Printer parts and Filament prices are in the top menu, and the home page links to both.": "Desde la 3.2.0: Repuestos y Precios de filamento están en el menú superior, y la página de inicio enlaza a ambos.",
   "Since 3.2.0: the Parts page has short tips on choosing each part.": "Desde la 3.2.0: la página de repuestos incluye consejos breves para elegir cada pieza.",
   "Since 3.2.0: the sample project download works on the Spanish, German and French pages.": "Desde la 3.2.0: la descarga del proyecto de ejemplo funciona en las páginas en español, alemán y francés.",
-  "3.1.1 updated printer profiles to OrcaSlicer 2.5.3 (239 printers).": "La 3.1.1 actualizó los perfiles de impresora a OrcaSlicer 2.5.3 (239 impresoras)."
+  "3.1.1 updated printer profiles to OrcaSlicer 2.5.3 (239 printers).": "La 3.1.1 actualizó los perfiles de impresora a OrcaSlicer 2.5.3 (239 impresoras).",
+  "Since 3.2.0: pages load faster, especially on phones.": "Desde la 3.2.0: las páginas cargan más rápido, sobre todo en el móvil."
 }

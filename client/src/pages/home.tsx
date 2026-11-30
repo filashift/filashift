@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { PrinterPicker, slotLabel, TestedNote } from "@/components/printer-picker";
-import { FileCard, type Job } from "@/components/file-card";
+import type { Job } from "@/components/file-card";
 import { SampleProject } from "@/components/sample-project";
 import { openPrinterRequest } from "@/components/printer-request";
 import type { BatchItem } from "@/components/batch-panel";
@@ -60,6 +60,11 @@ async function getPrusaData(id: string): Promise<PrusaData> {
 }
 
 // only needed once a visitor adds extra printers
+// The converter card (and the report, filament and parts helpers it pulls in) loads on demand: on the first sign of intent
+// (pointer over or focus on the drop zone, a file dragged over the page) or, at the latest, when a file is added.
+const loadFileCard = () => import("@/components/file-card");
+const FileCard = lazy(() => loadFileCard().then((m) => ({ default: m.FileCard })));
+const prefetchFileCard = () => { void loadFileCard().catch(() => {}); };
 const BatchPanel = lazy(() => import("@/components/batch-panel").then((m) => ({ default: m.BatchPanel })));
 
 let seq = 0;
@@ -221,6 +226,7 @@ export default function Home() {
 
   const addFiles = useCallback(
     async (list: FileList | File[]) => {
+      prefetchFileCard();
       const all = Array.from(list).filter((f) => /\.(3mf|stl)$/i.test(f.name));
       const rejected = Array.from(list).length - all.length;
       const room = Math.max(0, MAX_FILES - jobsRef.current.length);
@@ -259,7 +265,7 @@ export default function Home() {
   useEffect(() => {
     let depth = 0;
     const files = (e: DragEvent) => Array.from(e.dataTransfer?.types || []).includes("Files");
-    const enter = (e: DragEvent) => { if (files(e)) { e.preventDefault(); depth++; setDrag(true); } };
+    const enter = (e: DragEvent) => { if (files(e)) { e.preventDefault(); prefetchFileCard(); depth++; setDrag(true); } };
     const over = (e: DragEvent) => { if (files(e)) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "copy"; } };
     const clear = () => { depth = 0; setDrag(false); };
     const leave = (e: DragEvent) => { if (files(e) && --depth <= 0) clear(); };
@@ -482,6 +488,9 @@ export default function Home() {
                 drag ? "border-primary bg-primary/5" : "border-border hover:border-primary/60 hover:bg-muted/40",
               )}
               data-testid="dropzone"
+              onPointerEnter={prefetchFileCard}
+              onTouchStart={prefetchFileCard}
+              onFocus={prefetchFileCard}
             >
               <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                 <Upload className="h-6 w-6 text-primary" />
@@ -544,6 +553,7 @@ export default function Home() {
               </Suspense>
             )}
 
+            <Suspense fallback={null}>
             {jobs.map((j) => (
               <FileCard
                 key={j.id}
@@ -587,6 +597,7 @@ export default function Home() {
                 }}
               />
             ))}
+            </Suspense>
 
           </div>
 

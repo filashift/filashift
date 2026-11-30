@@ -1,7 +1,4 @@
-import { PATH_LANG, startDomTranslator } from "./lib/i18n";
-import "./lib/es-patterns";
-import "./lib/de-patterns";
-import "./lib/fr-patterns";
+import { loadLang, PATH_LANG, startDomTranslator } from "./lib/i18n";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
@@ -35,5 +32,9 @@ if ("serviceWorker" in navigator && location.protocol === "https:" && /(^|\.)fil
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
-startDomTranslator();
+// The prerendered page stays on screen while the visitor's language chunk loads (English loads nothing).
+// If it fails (offline, blocked), render anyway: untranslated text falls back to English.
+loadLang().catch(() => {}).finally(() => {
+  createRoot(document.getElementById("root")!).render(<App />);
+  startDomTranslator();
+});

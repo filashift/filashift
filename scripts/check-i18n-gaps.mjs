@@ -51,9 +51,9 @@ const out = join(tmp, "out.mjs");
 writeFileSync(
   entry,
   `export { REPORTS, UI_PATTERNS } from ${JSON.stringify(join(LIB, "i18n.tsx"))};
-import ${JSON.stringify(join(LIB, "es-patterns.ts"))};
-import ${JSON.stringify(join(LIB, "de-patterns.ts"))};
-import ${JSON.stringify(join(LIB, "fr-patterns.ts"))};
+import ${JSON.stringify(join(LIB, "lang-es.ts"))};
+import ${JSON.stringify(join(LIB, "lang-de.ts"))};
+import ${JSON.stringify(join(LIB, "lang-fr.ts"))};
 export { GUIDES } from ${JSON.stringify(join(LIB, "guides.ts"))};
 export { GUIDE_TEXT } from ${JSON.stringify(join(LIB, "guides-local.ts"))};`,
 );

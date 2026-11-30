@@ -16,6 +16,8 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    // public maps: the source is already public (AGPL repo); browsers only fetch them when developer tools are open
+    sourcemap: true,
   },
   server: {
     fs: {

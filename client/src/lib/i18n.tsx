@@ -1,13 +1,8 @@
 // Tiny i18n: English strings are the keys; Spanish, German and French live in es.json / de.json / fr.json.
 // Missing keys fall back to English. Strings with numbers or names use the <lang>-patterns.ts files and
-// conversion report lines use report-<lang>.ts.
+// conversion report lines use report-<lang>.ts. Each language ships as its own chunk (lang-<lang>.ts) that main.tsx
+// loads before the first render, so English visitors download none of them.
 import { useSyncExternalStore } from "react";
-import es from "./es.json";
-import de from "./de.json";
-import fr from "./fr.json";
-import { REPORT_ES } from "./report-es";
-import { REPORT_DE } from "./report-de";
-import { REPORT_FR } from "./report-fr";
 import type { Rep, Rules } from "./report-types";
 
 export const LANGS = ["en", "es", "de", "fr"] as const;
@@ -17,7 +12,7 @@ export const LANG_NAMES: Record<Lang, string> = { en: "English", es: "Español",
 /** BCP 47 locale for dates and numbers. */
 export const LOCALES: Record<Lang, string> = { en: "en-US", es: "es-ES", de: "de-DE", fr: "fr-FR" };
 const KEY = "filashift-lang";
-const DICTS: Record<Lang, Record<string, string>> = { en: {}, es, de, fr };
+const DICTS: Record<Lang, Record<string, string>> = { en: {}, es: {}, de: {}, fr: {} };
 const isLang = (x: unknown): x is Lang => (LANGS as readonly unknown[]).includes(x);
 
 // ---- locale URL prefixes (/es/, /de/, /fr/; English stays unprefixed) ----
@@ -160,7 +155,22 @@ export const pl = (n: number, one: string, many: string) => (n === 1 ? one : man
 
 // ---- conversion report lines (generated in English by the engine) ----
 // Patterns are tried in order; `$1`… refer to the English capture groups.
-export const REPORTS: Record<Exclude<Lang, "en">, Rules> = { es: REPORT_ES, de: REPORT_DE, fr: REPORT_FR };
+export const REPORTS: Record<Exclude<Lang, "en">, Rules> = { es: [], de: [], fr: [] };
+
+/** Called by lang-<lang>.ts when its chunk loads. */
+export function installLang(l: Exclude<Lang, "en">, dict: Record<string, string>, rules: Rules) {
+  DICTS[l] = dict;
+  REPORTS[l] = rules;
+}
+const PACKS: Record<Exclude<Lang, "en">, () => Promise<unknown>> = {
+  es: () => import("./lang-es"),
+  de: () => import("./lang-de"),
+  fr: () => import("./lang-fr"),
+};
+/** Load the current language's dictionary, patterns and report rules (nothing for English). */
+export function loadLang(): Promise<unknown> {
+  return current === "en" ? Promise.resolve() : PACKS[current]();
+}
 
 export function trReport(lang: Lang, text: string): string {
   if (lang === "en") return text;

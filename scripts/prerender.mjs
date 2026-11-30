@@ -109,6 +109,17 @@ for (const route of ROUTES) {
       if (!en || (head.title === en.title && !SAME_TITLE.has(route)) || head.desc === en.desc) untranslated.push(`${route}: ${head.title === en?.title ? "title " + head.title : ""} ${head.desc === en?.desc ? "desc " + head.desc : ""}`);
     }
   }
+  // only the converter home pages need the profile preloads
+  if (plain !== "/") html = html.replace(/\s*<!-- home-preload:[\s\S]*?<!-- \/home-preload -->/, "");
+  if ((plain === "/") !== html.includes("/home-preload")) throw new Error(`${route}: home preload block ${plain === "/" ? "missing" : "left in"}`);
+  // /es/, /de/ and /fr/ pages wait for their language chunk before React renders; fetch it alongside the main script
+  if (lang !== "en") {
+    const chunk = fs.readdirSync(path.join(ROOT, "assets")).filter((f) => new RegExp(`^lang-${lang}-[\\w-]+\\.js$`).test(f));
+    if (chunk.length !== 1) throw new Error(`${route}: expected one lang-${lang} chunk, found ${chunk.length}`);
+    const tag = /<script type="module" crossorigin(?:="")? src="[^"]*assets\/index-[\w-]+\.js"><\/script>/;
+    if (!tag.test(html)) throw new Error(`${route}: main script tag not found`);
+    html = html.replace(tag, (m) => `${m}\n    <link rel="modulepreload" crossorigin href="./assets/${chunk[0]}">`);
+  } else if (/lang-(es|de|fr)-/.test(html)) throw new Error(`${route}: English page preloads a language chunk`);
   // the inline script writes <base href="/"> at runtime; drop the copy it wrote during prerendering
   html = html.replace(/(<\/script>)\s*<base href="\/">/, "$1");
   // nested pages are only served on filashift.com, so their asset URLs can be absolute
