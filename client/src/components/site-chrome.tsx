@@ -40,6 +40,7 @@ export function JtsEmblem({ className = "h-6" }: { className?: string }) {
         srcSet="./jts-emblem-48.webp 1x, ./jts-emblem-96.webp 2x, ./jts-emblem-192.webp 4x"
         alt="Jackson Technology Solutions"
         className={cn("w-auto", className)}
+        style={{ aspectRatio: "71 / 48" }}
         width={71}
         height={48}
       />

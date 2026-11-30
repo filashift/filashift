@@ -1,4 +1,5 @@
-import { loadLang, PATH_LANG, startDomTranslator } from "./lib/i18n";
+import { loadLang, PATH_LANG, startDomTranslator, stripLocale } from "./lib/i18n";
+import { warmHome } from "./lib/home-data";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
@@ -32,9 +33,12 @@ if ("serviceWorker" in navigator && location.protocol === "https:" && /(^|\.)fil
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
 
-// The prerendered page stays on screen while the visitor's language chunk loads (English loads nothing).
-// If it fails (offline, blocked), render anyway: untranslated text falls back to English.
-loadLang().catch(() => {}).finally(() => {
+// The prerendered page stays on screen while the visitor's language chunk loads (English loads nothing) and, on the
+// converter home pages, while the preloaded printer files arrive, so React's first render matches it (no layout shift).
+// Failures render anyway (untranslated text falls back to English); printer files slower than 2.5 s show the loading state.
+const homePage = PATH_ROUTING ? stripLocale(location.pathname) === "/" : /^#\/((es|de|fr)\/?)?(\?|$)/.test(location.hash);
+const capped = (p: Promise<unknown>) => Promise.race([p, new Promise((r) => setTimeout(r, 2500))]);
+Promise.allSettled([loadLang(), homePage ? capped(warmHome()) : null]).finally(() => {
   createRoot(document.getElementById("root")!).render(<App />);
   startDomTranslator();
 });

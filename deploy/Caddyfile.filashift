@@ -10,7 +10,7 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options DENY
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-4GB+togjbPOstglo9IUDssYkVTQmkJw1vfTbs0dWDAk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'sha256-5OGyp1ZDxiP6Qccn4I8SfqYE0oOA5jlgMT/XxiTHuNE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; require-trusted-types-for 'script'; trusted-types default; upgrade-insecure-requests"
 		Cross-Origin-Opener-Policy same-origin
 		-Server
 	}
@@ -94,7 +94,7 @@
 # HTTPS certificates are issued automatically once DNS points here
 filashift.com {
 	import site
-	header Strict-Transport-Security "max-age=31536000"
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 }
 
 www.filashift.com {

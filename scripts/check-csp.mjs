@@ -27,6 +27,7 @@ try{
   await ctx.addInitScript(()=>document.addEventListener("securitypolicyviolation",e=>console.error("CSPV "+e.violatedDirective+" "+e.blockedURI+" "+(e.sourceFile||"")+":"+e.lineNumber)));
   const p=await ctx.newPage();
   p.on("console",m=>{if(/CSPV|Content Security Policy|Refused to/.test(m.text()))v.push(p.url()+" "+m.text())});
+  p.on("pageerror",e=>{if(/TrustedHTML|TrustedScript|Trusted Type|blocked/i.test(String(e)))v.push(p.url()+" "+e)});
   for(const u of pages){await p.goto(base+u,{waitUntil:"networkidle"});}
   await p.goto(base+"/",{waitUntil:"networkidle"});
   await p.getByTestId("input-file").setInputFiles(process.env.SAMPLE||`${process.env.HOME}/td/x1c_paint.3mf`);

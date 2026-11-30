@@ -21,25 +21,13 @@ import type { ConvertOptions, PrinterIndexEntry, PrinterProfile } from "@/engine
 import type { PrusaData } from "@/engine/prusa-out";
 import { cn } from "@/lib/utils";
 
-const DEFAULT_PRINTER = "flashforge-creator-5-pro";
+import { DEFAULT_PRINTER, indexNow, loadIndex, loadProfile, profileNow } from "@/lib/home-data";
 /** batch limits: files in the list and printers per batch (the main target counts as one) */
 export const MAX_FILES = 10;
 export const MAX_PRINTERS = 10;
 const QUICK = [DEFAULT_PRINTER, "snapmaker-u1", "flashforge-ad5x", "flashforge-creator-5", "bambu-lab-x1-carbon", "bambu-lab-a1", "bambu-lab-p1s", "creality-k2-plus"];
 
-const profileCache = new Map<string, Promise<PrinterProfile>>();
-function getProfile(id: string) {
-  if (!profileCache.has(id)) {
-    profileCache.set(
-      id,
-      fetch(`./profiles/${id}.json`).then((r) => {
-        if (!r.ok) throw new Error(`Could not load the ${id} profile.`);
-        return r.json();
-      }),
-    );
-  }
-  return profileCache.get(id)!;
-}
+const getProfile = loadProfile;
 
 const jsonCache = new Map<string, Promise<any>>();
 function getJson(path: string) {
@@ -108,7 +96,7 @@ function previewBudget() {
 
 export default function Home() {
   usePageMeta("FilaShift — Free 3MF converter for Bambu Lab, Flashforge, Creality, Prusa and more");
-  const [printers, setPrinters] = useState<PrinterIndexEntry[]>([]);
+  const [printers, setPrinters] = useState<PrinterIndexEntry[]>(() => indexNow() ?? []);
   // ?printer=<id> (used by the guides) preselects the target printer
   const settingsStorage = "filashift-printer-v1";
   const [saved] = useState(() => {
@@ -134,7 +122,12 @@ export default function Home() {
   const dirty = useRef(false);
   const setTargetId = (id:string) => { dirty.current = true; restore.current = null; updateTarget(id); };
   const lastBase = useRef("");
-  const [profile, setProfile] = useState<PrinterProfile | null>(null);
+  // main.tsx waits for the default printer's files, so the first render usually has them (no layout shift)
+  const [profile, setProfile] = useState<PrinterProfile | null>(() => {
+    const t = indexNow()?.find((p) => p.id === targetId);
+    const n = t?.nozzles?.includes(nozzle) ? nozzle : "0.4";
+    return profileNow(n === "0.4" ? targetId : `${targetId}-n${n.replace(".", "")}`) ?? null;
+  });
   const [slots, setSlots] = useState(4);
   const [keepSpeeds, setKeepSpeeds] = useState(false);
   const [recenter, setRecenter] = useState(true);
@@ -167,8 +160,7 @@ export default function Home() {
   slotsRef.current = slots;
 
   useEffect(() => {
-    fetch("./profiles/index.json")
-      .then((r) => r.json())
+    loadIndex()
       .then(setPrinters)
       .catch(() => setLoadErr("The printer list could not be loaded. Refresh the page to try again."));
   }, []);
@@ -186,17 +178,19 @@ export default function Home() {
 
   useEffect(() => {
     let live = true;
-    setProfile(null);
-    getProfile(profileId)
-      .then((p) => {
-        if (!live) return;
+    const apply = (p: PrinterProfile) => {
         setProfile(p);
         // switching only the nozzle keeps a slot count the visitor changed
         if (lastBase.current !== (p.base || p.id)) setSlots(restore.current?.id === (p.base || p.id) ? restore.current.slots : p.slots);
         restore.current = null;
         lastBase.current = p.base || p.id;
-      })
-      .catch((e) => live && setLoadErr(e.message));
+    };
+    const ready = profileNow(profileId);
+    if (ready) apply(ready);
+    else {
+      setProfile(null);
+      getProfile(profileId).then((p) => live && apply(p)).catch((e) => live && setLoadErr(e.message));
+    }
     return () => {
       live = false;
     };

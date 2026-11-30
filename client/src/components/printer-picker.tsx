@@ -9,6 +9,7 @@ import { useT } from "@/lib/i18n";
 import demo from "../../public/samples/test-results.json";
 import { verifiedZrPla, ZR_PLA_LABEL, ZR_MIX_NOTE } from "@/lib/zr-verification";
 import { RequestPrinterButton } from "@/components/printer-request";
+import { loadTested, testedNow } from "@/lib/home-data";
 
 /** Shown first, in this order, under "Popular". */
 const FEATURED = ["flashforge-creator-5-pro", "snapmaker-u1", "flashforge-ad5x", "flashforge-adventurer-5m", "flashforge-creator-5"];
@@ -28,15 +29,11 @@ export interface TestedDoc {
   samples: string[];
   printers: Record<string, { date?: string; ok: boolean; passed: number; tests: number; note?: string; slicer?: string; outputs?: Record<string, { ok: boolean; passed: number; tests: number; note?: string }> }>;
 }
-let testedP: Promise<TestedDoc | null> | null = null;
 /** Baseline matrix plus separately dated evidence; only passes from the standard suite count. */
 export function useTested(): TestedDoc | null {
-  const [d, setD] = useState<TestedDoc | null>(null);
+  const [d, setD] = useState<TestedDoc | null>(() => testedNow() ?? null);
   useEffect(() => {
-    testedP ??= fetch("./profiles/tested.json")
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null);
-    testedP.then(setD);
+    loadTested().then(setD);
   }, []);
   return d;
 }

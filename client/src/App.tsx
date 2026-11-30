@@ -34,9 +34,13 @@ function AppRouter() {
     const key = path.split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
     if (lastPath.current === key) return;
     lastPath.current = key;
-    void fetch("/api/page-view", {
+    const send = () => void fetch("/api/page-view", {
       method: "POST", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", keepalive: true,
     }).catch(() => {}); // No retries or offline queue; never delay conversion.
+    // after the page has loaded and the browser is idle, so the counter never competes with first paint
+    const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(send, { timeout: 5000 }) : setTimeout(send, 1000));
+    if (document.readyState === "complete") idle();
+    else addEventListener("load", idle, { once: true });
   }, [path]);
   return (
     <Suspense fallback={<p role="status" className="p-4">Loading…</p>}><Switch>
