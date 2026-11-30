@@ -48,6 +48,9 @@
 		redir /es/filament/ /es/filament permanent
 		redir /de/filament/ /de/filament permanent
 		redir /fr/filament/ /fr/filament permanent
+		# old relative sample links (pre-3.2.2) resolved under the language prefix; send them to the real file
+		@locsample path_regexp locsample ^/(es|de|fr)/samples/([A-Za-z0-9._-]+)$
+		redir @locsample /samples/{re.locsample.2} permanent
 		@assets path /assets/*
 		header @assets Cache-Control "public, max-age=31536000, immutable"
 		@profiles path /profiles/*
