@@ -30,6 +30,7 @@ import { ProjectFilament } from "@/components/project-filament";
 import { feederFor } from "@/lib/reel-fit";
 import { conversionDetails, openReport } from "@/components/report-dialog";
 import { DownloadSummary } from "./download-summary";
+import { quarterTurnFit } from "@/lib/quarter-turn-fit";
 
 export interface Job {
   stage?: string;
@@ -207,10 +208,12 @@ export function FileCard({
             <p><b>{T("Changed: ")}</b>{targetName || "…"} · {usedCount} {T("used colors")} → {new Set(a.filaments.filter(f=>f.used).map(f=>job.map[f.index-1]).filter(Boolean)).size} {T("mapped slots")}{job.pauses?(T("+ pauses")):""}.</p>
             <p className="mt-2 font-semibold">{T("Needs your attention")}</p>
             <ul className="list-disc pl-5">{a.plates.map((plate,i)=>{
-              const size=plate.footprint,over=size&&bed&&(size[0]>bed[0]||size[1]>bed[1]);
-              return <li key={`${plate.id}-${i}`}>{T("Plate")} {plate.id}{plate.name?` · ${plate.name}`:""}: {size&&bed?`${T("Estimated footprint")} ${size[0].toFixed(1)} × ${size[1].toFixed(1)} mm / ${bed.join(" × ")} mm. ${over?(T("Exceeds the bed in this orientation.")):(T("Within the bed rectangle; verify height and clearances."))}`:(T("Footprint not verified; check fit in your slicer."))}
-                {over && <span className="block" data-testid="bed-fit-next-step">{T("To keep the original size, try rotating the model in your slicer. For separate parts, try Arrange or move some to another plate. Check the layout before slicing.")}</span>}
-                {size && bed && <svg aria-hidden="true" data-testid="bed-scale" className="my-2 h-24 w-44 max-w-full" viewBox={`${-Math.max(size[0],bed[0])/2-4} ${-Math.max(size[1],bed[1])/2-4} ${Math.max(size[0],bed[0])+8} ${Math.max(size[1],bed[1])+8}`}>
+              const size=plate.footprint, fit=quarterTurnFit(size,bed);
+              const known=size && bed && fit!=="unknown";
+              return <li key={`${plate.id}-${i}`}>{T("Plate")} {plate.id}{plate.name?` · ${plate.name}`:""}: {known?`${T("Estimated footprint")} ${size[0].toFixed(1)} × ${size[1].toFixed(1)} mm / ${bed.join(" × ")} mm. ${fit==="within"?T("Within the bed rectangle; verify height and clearances."):T("Exceeds the bed in this orientation.")}`:T("Footprint not verified; check fit in your slicer.")}
+                {fit==="quarter-turn" && <span className="block" data-testid="bed-fit-next-step">{T("A 90° turn puts this footprint inside the bed rectangle. Rotate the layout in your slicer and check clearances.")}</span>}
+                {fit==="neither" && <span className="block" data-testid="bed-fit-next-step">{T("A 90° turn alone is not enough. For separate parts, try Arrange or move some to another plate.")}</span>}
+                {known && <svg aria-hidden="true" data-testid="bed-scale" className="my-2 h-24 w-44 max-w-full" viewBox={`${-Math.max(size[0],bed[0])/2-4} ${-Math.max(size[1],bed[1])/2-4} ${Math.max(size[0],bed[0])+8} ${Math.max(size[1],bed[1])+8}`}>
                   <rect x={-bed[0]/2} y={-bed[1]/2} width={bed[0]} height={bed[1]} className="fill-muted stroke-muted-foreground" vectorEffect="non-scaling-stroke"/>
                   <rect x={-size[0]/2} y={-size[1]/2} width={size[0]} height={size[1]} className="fill-primary/20 stroke-primary" vectorEffect="non-scaling-stroke"/>
                 </svg>}
