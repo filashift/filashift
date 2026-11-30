@@ -55,6 +55,11 @@
 		header @assets Cache-Control "public, max-age=31536000, immutable"
 		@profiles path /profiles/*
 		header @profiles Cache-Control "public, max-age=86400"
+		# self-hosted fonts and site images have fixed names but rarely change (Lighthouse cache-lifetime finding)
+		@fonts path /fonts/*
+		header @fonts Cache-Control "public, max-age=2592000"
+		@images path *.webp *.png *.svg *.ico
+		header @images Cache-Control "public, max-age=604800"
 		# pages are prerendered to /<route>/index.html; anything else gets the 404 page with a real 404 status
 		@page {
 			not file

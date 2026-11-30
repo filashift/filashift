@@ -1,10 +1,6 @@
 import { Switch, Route, Router, useLocation } from "wouter";
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { useHashLocation } from "wouter/use-hash-location";
-import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 // hash routing (preview hosts): ignore "?query" after the hash path so "#/?printer=x" still matches "/"
 const useHashPath = (): [string, (to: string, o?: { replace?: boolean }) => void] => {
@@ -64,9 +60,7 @@ function AppRouter() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
+    <>
         <ReportDialog />
         <PrinterRequestDialog />
         {PATH_ROUTING ? (
@@ -79,8 +73,7 @@ function App() {
             <AppRouter />
           </Router>
         )}
-      </TooltipProvider>
-    </QueryClientProvider>
+    </>
   );
 }
 

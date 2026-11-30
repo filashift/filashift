@@ -169,6 +169,7 @@ export function PrinterPicker({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          aria-label={current ? current.model : printers.length ? placeholder : "Loading printers…"}
           className="h-auto w-full justify-between py-2.5 text-left"
           data-testid={testId}
         >

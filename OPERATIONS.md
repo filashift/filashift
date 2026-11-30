@@ -385,6 +385,10 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - CodeQL js/incomplete-sanitization #4, #5, #7, #8: string-to-regex now escapes every regex metacharacter (prusa-out.ts, engine.ts, check-qidi-flashprint-faq.mjs, check-file-filament-preview.mjs). Inputs were internal constants; no user-facing change.
 - Site counts updated to 239 (info page en/es/de/fr, README). WonderMaker public-file evidence re-run on 2.5.3 (17/18, identical); WonderMaker notes now say OrcaSlicer 2.5.3. The first release attempt stopped at check-header-theme (ZR PLA label hidden because the evidence still said 2.5.2); nothing was deployed.
 
+## 3.2.7 Lighthouse fixes (Nov 30 2026)
+
+From David's Lighthouse report (mobile: performance 0.95, accessibility 0.87 before). index.html inlines the @font-face rules (fonts/fonts.css kept and still served); maximum-scale=1 removed from the viewport (zoom allowed); aria-label on the install button and the printer picker combobox; dark-theme --primary 68% -> 76% lightness for 4.5:1 contrast on gunmetal (version link, active nav, release-notes summary); JTS emblem webps recompressed (q60, 33 KB -> 14 KB total); unused React Query, Toaster and TooltipProvider removed from App (main bundle 268 -> 255 KB gzip). Caddy (live before the release, deploy/Caddyfile.filashift): /fonts/* max-age 30 days, *.webp/png/svg/ico 7 days. Not done: unused CSS/JS on first load is mostly React/Tailwind and the converter UI on the home page; lazy-loading the file card is a larger change for Development.
+
 ## 3.2.6 Version link on long pages (Nov 30 2026)
 
 Post-release live check of 3.2.5 failed on long pages (/, /es/parts, /de/filament): the smooth scroll stopped short because lazily rendered sections change height while scrolling. The link now scrolls instantly and re-aligns each frame until the notes stay put. check-version-notes.mjs now inserts 40 content-visibility sections above the footer to reproduce this (fails on 3.2.5 code, passes on 3.2.6). Lesson: local gates run without /data, so pages are shorter than production; run BASE=https://filashift.com node scripts/check-version-notes.mjs after release.

@@ -323,6 +323,7 @@ function InstallButton() {
         force((n) => n + 1);
         await d?.prompt?.();
       }}
+      aria-label="Install app"
       data-testid="button-install"
     >
       <Download className="h-3.5 w-3.5" />

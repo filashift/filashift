@@ -18,5 +18,6 @@ Conversion runs in your browser as before and the downloaded project is unchange
 - **3.2.4 (Nov 30):** Filament prices in the top menu also has the "New" label.
 - **3.2.5 (Nov 30):** The release notes in the footer list these updates and the 3.1 change. Clicking the version number next to the FilaShift name opens them.
 - **3.2.6 (Nov 30):** The version number link now reaches the notes on long pages too.
+- **3.2.7 (Nov 30):** Faster first load and accessibility fixes from a Lighthouse review: the font list is built into the page instead of loading separately, the logo file is smaller, unused code was removed from the main script, pinch-zoom works on phones, two buttons have names for screen readers, and blue text on the dark header and footer is easier to read.
 
 None of these change conversion output, prices or affiliate settings.
