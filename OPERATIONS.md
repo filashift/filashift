@@ -359,3 +359,8 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 ## Mobile convert action, E8 (Nov 29 2026)
 - On phones the per-file Convert button sits in a sticky bar (`mobile-convert-bar`, bottom safe-area aware, at least 44 px), and the slot selectors are 44 px. From the sm breakpoint up, desktop is static as before. This covers mobile web and the installed PWA only. The native SwiftUI preview is unchanged. Dev handoff dev/e8-mobile-actions e856201 + 456efcf.
 - Release gate: `node scripts/check-completion-scope.mjs` (en/es/fr/de at 390 px: footer drop gives one card, restore/forget, guide override, bed scale, grams, sticky 44 px convert, then download), after check-slicer-error-faq.
+
+## FilaShift 3.0 (Nov 29 2026)
+- Scope: home revamp (f02f40a), E4 slicer-message FAQ (c924b49), E5 Why convert guide (e8f2cb0), E2 pause evidence (d07e7f8), E6 page drop (8adef07), E7 saved printer settings (6364eeb), E1 bed scale (7592918), E3 spool check (46ec1ac) and E8 mobile convert bar (071d063). Each shipped off-cycle after its own Ops regression.
+- MAJOR_RELEASE is "3.0" and package.json is 3.0.0. The footer notes list the 3.0 items in en/es/de/fr, and the unused 2.2 note strings were removed. check-major-release expects 3.0. Full notes: docs/release-notes-3.0.md (adapted from the PM/Dev draft and reconciled with Ops results). Tag v3.0.0.
+- Final live checks on 071d063 (virtual bench, not hardware evidence): offline after service-worker install, at 390 and 1440 px. Converter, bed scale, spool check, convert to download and the 3D preview all work. No external requests, no page errors, no overflow. Sticky convert bar on phone, static on desktop.
