@@ -5,10 +5,10 @@ import { preview } from "vite";
 const server = process.env.BASE ? null : await preview({configFile:false,build:{outDir:"dist/public"},preview:{host:"127.0.0.1",port:0}});
 const base = process.env.BASE || `http://127.0.0.1:${server.httpServer.address().port}`;
 const labels = {
-  en:["Converter","How it works","Printers","Filament prices","Guides","FAQ"],
-  es:["Convertidor","Cómo funciona","Impresoras","Precios de filamento","Guías","Preguntas"],
-  de:["Konverter","So funktioniert's","Drucker","Filamentpreise","Anleitungen","FAQ"],
-  fr:["Convertisseur","Fonctionnement","Imprimantes","Prix du filament","Guides","FAQ"]
+  en:["Converter","How it works","Printers","Filament prices","Printer partsNew","Guides","FAQ"],
+  es:["Convertidor","Cómo funciona","Impresoras","Precios de filamento","RepuestosNuevo","Guías","Preguntas"],
+  de:["Konverter","So funktioniert's","Drucker","Filamentpreise","ErsatzteileNeu","Anleitungen","FAQ"],
+  fr:["Convertisseur","Fonctionnement","Imprimantes","Prix du filament","Pièces détachéesNouveau","Guides","FAQ"]
 };
 let browser;
 try {

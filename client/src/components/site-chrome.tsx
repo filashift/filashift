@@ -72,11 +72,12 @@ export function useGoSection() {
   };
 }
 
-const NAV: { label: string; href?: string; section?: string }[] = [
+const NAV: { label: string; href?: string; section?: string; badge?: string }[] = [
   { href: "/", label: "Converter" },
   { section: "how", label: "How it works" },
   { section: "printers", label: "Printers" },
   { href: "/filament", label: "Filament prices" },
+  { href: "/parts", label: "Printer parts", badge: "New" },
   { href: "/guides", label: "Guides" },
   { href: "/faq", label: "FAQ" },
 ];
@@ -133,6 +134,7 @@ export function SiteHeader({ note }: { note?: ReactNode }) {
                 else cancelSectionJump?.();
               }}>
                 {n.label}
+                {n.badge && <span className="ml-1.5 rounded-full bg-sky-brand/20 px-1.5 py-px align-middle text-[10px] font-semibold uppercase tracking-wide text-sky-brand">{n.badge}</span>}
               </Link>
             ) : (
               <button key={n.label} type="button" onClick={() => goSection(n.section!)} className={cls} data-testid={tid}>

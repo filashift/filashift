@@ -2,7 +2,7 @@ import { useJsonLd, usePageMeta } from "@/lib/seo";
 import { tr, useLang, useT } from "@/lib/i18n";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { ArrowLeftRight, ChevronRight, Cpu, Download, FolderOpen, Layers, Loader2, Lock, Printer, Search, ShieldCheck, Sparkles, Tag, Upload, X } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, Cpu, Download, FolderOpen, Layers, Loader2, Lock, Printer, Search, ShieldCheck, Sparkles, Tag, Upload, Wrench, X } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -899,6 +899,12 @@ function Hero({ printers, brands }: { printers: number; brands: number }) {
               <Link href="/filament" className="flex items-center gap-1.5 font-semibold text-white underline-offset-4 hover:underline" data-testid="link-hero-filament">
                 <Tag className="h-4 w-4 text-sky-brand" />
                 Compare filament prices
+              </Link>
+            </li>
+            <li>
+              <Link href="/parts" className="flex items-center gap-1.5 font-semibold text-white underline-offset-4 hover:underline" data-testid="link-hero-parts">
+                <Wrench className="h-4 w-4 text-sky-brand" />
+                Find parts for your printer
               </Link>
             </li>
           </ul>
