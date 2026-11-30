@@ -2,7 +2,7 @@ import { useJsonLd, usePageMeta } from "@/lib/seo";
 import { tr, useLang, useT } from "@/lib/i18n";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { ArrowLeftRight, Check, Cpu, Download, FolderOpen, Layers, Loader2, Lock, Printer, Search, ShieldCheck, Sparkles, Tag, Upload, X } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, Cpu, Download, FolderOpen, Layers, Loader2, Lock, Printer, Search, ShieldCheck, Sparkles, Tag, Upload, X } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -424,24 +424,12 @@ export default function Home() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
 
-      <Hero
-        printers={printers.length || 237}
-        brands={new Set(printers.map((p) => p.vendor)).size || 16}
-        onChoose={() => inputRef.current?.click()}
-      />
+      <Hero printers={printers.length || 237} brands={new Set(printers.map((p) => p.vendor)).size || 16} />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-        <Stepper
-          steps={[
-            { label: "Add a project", short: "Add file", detail: jobs.length ? `${jobs.length} file${jobs.length > 1 ? "s" : ""} added` : "Choose a 3MF or STL", done: jobs.length > 0, target: "add" },
-            { label: "Pick your printer", short: "Printer", detail: target ? target.model : "Choose a target", done: jobs.length > 0 && !!profile, target: "settings" },
-            { label: "Convert and download", short: "Convert", detail: done ? `${done} ready to download` : "Map colors, then convert", done: done > 0, target: "files" },
-          ]}
-        />
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-8 sm:px-6">
+        <div className="relative -mt-8 grid grid-cols-1 gap-5 sm:-mt-12 lg:grid-cols-[minmax(0,1fr)_340px]" data-testid="converter-grid">
           <div className="order-2 min-w-0 space-y-4 lg:order-1">
-            <details className="rounded-xl border border-card-border bg-card p-4 text-sm" data-testid="mobile-import-help">
+            <details className="card-lift rounded-xl border border-card-border bg-card p-4 text-sm" data-testid="mobile-import-help">
               <summary className="cursor-pointer font-semibold">Start with a download from a printer app</summary>
               <ul className="mt-3 space-y-2">
                 <li><strong>Bambu Handy:</strong> Open the shared MakerWorld listing, select the print profile and choose Download 3MF.</li>
@@ -464,7 +452,7 @@ export default function Home() {
                 if (e.dataTransfer.files?.length) addFiles(e.dataTransfer.files);
               }}
               className={cn(
-                "flex scroll-mt-24 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-card px-6 text-center transition-colors",
+                "card-lift flex scroll-mt-24 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-card bg-gradient-to-b from-primary/[0.06] to-transparent to-70% px-6 text-center transition-colors",
                 jobs.length ? "py-6" : "py-14",
                 drag ? "border-primary bg-primary/5" : "border-border hover:border-primary/60 hover:bg-muted/40",
               )}
@@ -578,7 +566,7 @@ export default function Home() {
           </div>
 
           <aside id="settings" className="order-1 min-w-0 scroll-mt-24 lg:order-2">
-            <div className="space-y-5 rounded-xl border border-card-border bg-card p-4 shadow-sm lg:sticky lg:top-20">
+            <div className="card-lift space-y-5 rounded-xl border border-card-border bg-card p-4 lg:sticky lg:top-20">
               <div>
                 <h2 className="mb-2 text-sm font-medium">Target printer</h2>
                 <PrinterPicker printers={printers} value={targetId} onChange={setTargetId} showWonderMakerShortcut />
@@ -685,22 +673,30 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <Label htmlFor="keep-speeds" className="text-sm font-normal leading-snug">
-                    Keep the designer's speeds
-                    <span className="block text-xs text-muted-foreground">Off: use your printer's speeds, but never faster than the designer chose.</span>
-                  </Label>
-                  <Switch id="keep-speeds" checked={keepSpeeds} onCheckedChange={setKeepSpeeds} data-testid="switch-keep-speeds" />
+              <details className="group border-t border-card-border pt-4" data-testid="more-options">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                  More options
+                  <ChevronRight aria-hidden="true" className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-90" />
+                </summary>
+                <div className="mt-3">
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <Label htmlFor="keep-speeds" className="text-sm font-normal leading-snug">
+                      Keep the designer's speeds
+                      <span className="block text-xs text-muted-foreground">Off: use your printer's speeds, but never faster than the designer chose.</span>
+                    </Label>
+                    <Switch id="keep-speeds" checked={keepSpeeds} onCheckedChange={setKeepSpeeds} data-testid="switch-keep-speeds" />
+                  </div>
+                  <div className="flex items-start justify-between gap-3">
+                    <Label htmlFor="recenter" className="text-sm font-normal leading-snug">
+                      Center models on the new bed
+                      <span className="block text-xs text-muted-foreground">Moves each plate's objects together, keeping their layout.</span>
+                    </Label>
+                    <Switch id="recenter" checked={recenter} onCheckedChange={setRecenter} data-testid="switch-recenter" />
+                  </div>
                 </div>
-                <div className="flex items-start justify-between gap-3">
-                  <Label htmlFor="recenter" className="text-sm font-normal leading-snug">
-                    Center models on the new bed
-                    <span className="block text-xs text-muted-foreground">Moves each plate's objects together, keeping their layout.</span>
-                  </Label>
-                  <Switch id="recenter" checked={recenter} onCheckedChange={setRecenter} data-testid="switch-recenter" />
                 </div>
-              </div>
+              </details>
 
               {target && (
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-1 border-t border-card-border pt-4 text-xs">
@@ -721,6 +717,8 @@ export default function Home() {
         </div>
         <ColourPreviewDialog request={preview} onClose={() => setPreview(null)} load={loadMesh} />
 
+        <ProofStrip />
+        <WhyConvert />
         <HowItWorks />
         <Brands
           printers={printers}
@@ -807,35 +805,36 @@ function BatchPrinters({ printers, main, extras, onChange, disabled }: { printer
   );
 }
 
-function Swoosh() {
-  // echoes the swoosh rings of the JTS emblem
+// Hero art: our own two-color FS nameplate sample moving from one printer bed to another, colors kept in separate slots
+function NameplateArt() {
+  const plate = (x: number, y: number) => (
+    <g transform={`translate(${x} ${y})`}>
+      <rect width="100" height="44" rx="8" fill="#2463EB" />
+      <text x="50" y="32" textAnchor="middle" fontWeight="800" fontSize="28" fill="#F28C28" fontFamily="Manrope, ui-sans-serif, system-ui, sans-serif">FS</text>
+    </g>
+  );
   return (
-    <svg
-      viewBox="0 0 800 420"
-      className="pointer-events-none absolute -right-40 -top-10 h-[130%] w-auto opacity-70 sm:-right-24 md:right-0 md:opacity-100"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 420 250" className="hidden w-full max-w-[420px] justify-self-end md:block" aria-hidden="true" data-testid="hero-art">
       <defs>
-        <linearGradient id="sw-blue" x1="0" x2="1">
-          <stop offset="0" stopColor="hsl(var(--primary))" stopOpacity="0" />
-          <stop offset=".45" stopColor="hsl(var(--primary))" stopOpacity=".55" />
-          <stop offset="1" stopColor="hsl(var(--primary))" stopOpacity=".05" />
-        </linearGradient>
-        <linearGradient id="sw-steel" x1="0" x2="1">
-          <stop offset="0" stopColor="#9aa0a8" stopOpacity="0" />
-          <stop offset=".5" stopColor="#9aa0a8" stopOpacity=".55" />
-          <stop offset="1" stopColor="#9aa0a8" stopOpacity="0" />
-        </linearGradient>
+        <pattern id="hero-bed" width="14" height="14" patternUnits="userSpaceOnUse">
+          <path d="M14 0H0V14" stroke="#fff" strokeOpacity=".14" strokeWidth="1" fill="none" />
+        </pattern>
       </defs>
-      <path d="M120 330 C 60 170, 260 40, 520 50 C 660 56, 760 110, 790 150" fill="none" stroke="url(#sw-blue)" strokeWidth="22" strokeLinecap="round" />
-      <path d="M190 300 C 150 180, 310 90, 520 92 C 640 94, 720 130, 760 160" fill="none" stroke="url(#sw-steel)" strokeWidth="8" strokeLinecap="round" />
-      <path d="M260 380 C 420 430, 660 400, 760 300" fill="none" stroke="url(#sw-blue)" strokeWidth="14" strokeLinecap="round" />
-      <path d="M300 360 C 440 395, 620 380, 700 320" fill="none" stroke="url(#sw-steel)" strokeWidth="5" strokeLinecap="round" />
+      <rect x="8" y="40" width="160" height="150" rx="10" fill="url(#hero-bed)" stroke="#fff" strokeOpacity=".35" />
+      <text x="88" y="214" textAnchor="middle" fontSize="12" fill="hsl(var(--on-dark-muted))" fontFamily="JetBrains Mono, ui-monospace, monospace">X1 Carbon</text>
+      <rect x="236" y="20" width="176" height="176" rx="10" fill="url(#hero-bed)" stroke="hsl(var(--sky-brand))" strokeWidth="2" />
+      <text x="324" y="220" textAnchor="middle" fontSize="12" fill="hsl(var(--on-dark-muted))" fontFamily="JetBrains Mono, ui-monospace, monospace">Creator 5 Pro</text>
+      {plate(38, 92)}
+      <path d="M178 114h46" stroke="hsl(var(--sky-brand))" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="4 5" />
+      <path d="M218 106l9 8-9 8" stroke="hsl(var(--sky-brand))" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {plate(274, 86)}
+      <rect x="288" y="146" width="30" height="16" rx="4" fill="#fff" /><rect x="294" y="150" width="8" height="8" rx="2" fill="#F28C28" /><text x="306" y="158" fontSize="10" fill="#1F272C" fontFamily="JetBrains Mono, ui-monospace, monospace">1</text>
+      <rect x="330" y="146" width="30" height="16" rx="4" fill="#fff" /><rect x="336" y="150" width="8" height="8" rx="2" fill="#2463EB" /><text x="348" y="158" fontSize="10" fill="#1F272C" fontFamily="JetBrains Mono, ui-monospace, monospace">2</text>
     </svg>
   );
 }
 
-function Hero({ printers, brands, onChoose }: { printers: number; brands: number; onChoose: () => void }) {
+function Hero({ printers, brands }: { printers: number; brands: number }) {
   const stats = [
     { icon: Printer, text: `${printers} printers` },
     { icon: Cpu, text: `${brands} brands` },
@@ -843,84 +842,40 @@ function Hero({ printers, brands, onChoose }: { printers: number; brands: number
     { icon: Sparkles, text: "Free" },
   ];
   return (
-    <section id="converter" tabIndex={-1} className="relative overflow-hidden border-b border-border bg-gradient-to-br from-primary/[0.09] via-background to-background">
-      <Swoosh />
-      <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-background/70 px-3 py-1 text-xs font-medium text-primary">
-          <ArrowLeftRight className="h-3.5 w-3.5" />
-          <span className="sm:hidden">Any brand to any brand, both ways</span>
-          <span className="hidden sm:inline">Bambu, Flashforge, Snapmaker, Creality, Prusa and back again</span>
-        </span>
-        <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-          Convert any 3MF project for <span className="text-primary">any 3D printer</span>.
-        </h1>
-        <p className="mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">
-          Drop a project from Bambu Studio, OrcaSlicer, PrusaSlicer, MakerWorld or Printables, choose the printer you own, and FilaShift swaps in its profiles
-          while keeping the model, painted colors and print settings. Need a plain mesh? Export 3MF to STL or OBJ. Nothing is uploaded.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Button size="lg" onClick={onChoose} data-testid="button-hero-choose">
-            <Upload className="mr-2 h-4 w-4" />
-            Choose 3MF files
-          </Button>
-          <Button size="lg" variant="outline" className="bg-background/70" asChild>
-            <Link href="/filament" data-testid="link-hero-filament">
-              <Tag className="mr-2 h-4 w-4" />
-              Compare filament prices
-            </Link>
-          </Button>
-        </div>
-        <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-          {stats.map((s) => (
-            <li key={s.text} className="flex items-center gap-1.5">
-              <s.icon className="h-4 w-4 text-primary" />
-              {s.text}
+    <section id="converter" tabIndex={-1} className="dark relative overflow-hidden bg-navy text-foreground" data-testid="hero">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] bg-[size:24px_24px]" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pb-14 pt-8 sm:px-6 sm:pb-20 sm:pt-12 md:grid-cols-[1.15fr_.85fr]">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1 text-xs font-semibold text-sky-brand">
+            <ArrowLeftRight className="h-3.5 w-3.5" />
+            <span className="sm:hidden">Any brand to any brand, both ways</span>
+            <span className="hidden sm:inline">Bambu, Flashforge, Snapmaker, Creality, Prusa and back again</span>
+          </span>
+          <h1 className="mt-4 max-w-2xl text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-[2.75rem]">
+            Convert any 3MF project for <span className="text-sky-brand">any 3D printer</span>.
+          </h1>
+          <p className="mt-4 max-w-xl text-sm text-gunmetal-muted sm:text-base">
+            Drop a project from Bambu Studio, OrcaSlicer, PrusaSlicer, MakerWorld or Printables, choose the printer you own, and FilaShift swaps in its profiles
+            while keeping the model, painted colors and print settings. Need a plain mesh? Export 3MF to STL or OBJ. Nothing is uploaded.
+          </p>
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gunmetal-muted">
+            {stats.map((s) => (
+              <li key={s.text} className="flex items-center gap-1.5">
+                <s.icon className="h-4 w-4 text-sky-brand" />
+                {s.text}
+              </li>
+            ))}
+            <li>
+              <Link href="/filament" className="flex items-center gap-1.5 font-semibold text-white underline-offset-4 hover:underline" data-testid="link-hero-filament">
+                <Tag className="h-4 w-4 text-sky-brand" />
+                Compare filament prices
+              </Link>
             </li>
-          ))}
-        </ul>
+          </ul>
+        </div>
+        <NameplateArt />
       </div>
     </section>
-  );
-}
-
-function Stepper({ steps }: { steps: { label: string; short: string; detail: string; done: boolean; target: string }[] }) {
-  const current = steps.findIndex((s) => !s.done);
-  return (
-    <ol className="mb-6 grid grid-cols-3 gap-2" aria-label="Progress">
-      {steps.map((s, i) => {
-        const state = s.done ? "done" : i === current ? "current" : "todo";
-        return (
-          <li key={s.label}>
-            <button
-              type="button"
-              onClick={() => document.getElementById(s.target)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-              className={cn(
-                "flex w-full flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center transition-colors sm:flex-row sm:gap-3 sm:p-3 sm:text-left",
-                state === "current" ? "border-primary/50 bg-primary/[0.06]" : "border-card-border bg-card hover:border-primary/30",
-              )}
-              aria-current={state === "current" ? "step" : undefined}
-              data-testid={`step-${i + 1}`}
-            >
-              <span
-                className={cn(
-                  "flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-medium",
-                  state === "done" && "bg-primary text-primary-foreground",
-                  state === "current" && "border-2 border-primary text-primary",
-                  state === "todo" && "border border-border text-muted-foreground",
-                )}
-              >
-                {state === "done" ? <Check className="h-4 w-4" /> : i + 1}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-xs font-medium sm:hidden">{s.short}</span>
-                <span className="hidden truncate text-sm font-medium sm:block">{s.label}</span>
-                <span className="hidden truncate text-xs text-muted-foreground sm:block">{s.detail}</span>
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 
@@ -930,6 +885,42 @@ function SectionTitle({ id, kicker, title }: { id: string; kicker: string; title
       <div className="text-xs font-medium uppercase tracking-[0.14em] text-primary">{kicker}</div>
       <h2 className="mt-1 text-xl font-bold tracking-tight">{title}</h2>
     </div>
+  );
+}
+
+function ProofStrip() {
+  return (
+    <section aria-label="Privacy and testing" className="dark mt-10 rounded-xl bg-gunmetal px-5 py-4 text-sm text-gunmetal-muted" data-testid="proof-strip">
+      <ul className="flex flex-wrap items-center gap-x-8 gap-y-2">
+        <li className="flex items-center gap-2"><Lock aria-hidden="true" className="h-4 w-4 text-sky-brand" /><span><strong className="font-semibold text-white">Files stay on your device</strong> · Nothing is uploaded</span></li>
+        <li className="flex items-center gap-2"><Sparkles aria-hidden="true" className="h-4 w-4 text-sky-brand" /><strong className="font-semibold text-white">Free, no account needed</strong></li>
+        <li className="flex items-center gap-2"><ShieldCheck aria-hidden="true" className="h-4 w-4 text-sky-brand" /><strong className="font-semibold text-white">Slicer test results for every printer</strong></li>
+        <li className="sm:ml-auto"><Link href="/tested" className="font-semibold text-sky-brand underline-offset-4 hover:underline" data-testid="link-proof-tested">See the test results →</Link></li>
+      </ul>
+    </section>
+  );
+}
+
+function WhyConvert() {
+  const cards = [
+    { icon: Layers, title: "Colors land in your slots", text: "The designer's filaments are mapped to your printer's slots, and you can check each one before you convert." },
+    { icon: FolderOpen, title: "Plates and settings stay", text: "Plates, painted colors and print settings from the source project carry over onto your printer's profile." },
+    { icon: Printer, title: "Your printer's own profile", text: "Bed size, nozzle and start and end G-code come from your printer's own profile, not the designer's printer." },
+  ];
+  return (
+    <section className="mt-14" data-testid="why-convert">
+      <SectionTitle id="why" kicker="Why convert" title="Why not just open the 3MF in my slicer?" />
+      <p className="-mt-2 mb-5 max-w-2xl text-sm text-muted-foreground sm:text-base">For a simple single-color model, opening the file in your slicer and switching printers is often enough. Multicolor and multi-plate projects are where a conversion helps.</p>
+      <ul className="grid gap-4 sm:grid-cols-3">
+        {cards.map((c) => (
+          <li key={c.title} className="card-lift rounded-xl border border-card-border bg-card p-5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gunmetal text-white"><c.icon aria-hidden="true" className="h-[18px] w-[18px]" /></span>
+            <h3 className="mt-3 text-base font-semibold">{c.title}</h3>
+            <p className="mt-1.5 text-sm text-muted-foreground">{c.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -959,7 +950,7 @@ function HowItWorks() {
       <SectionTitle id="how" kicker="How it works" title="How to convert a 3MF for another printer" />
       <ol className="grid gap-3 sm:grid-cols-3">
         {steps.map((s, i) => (
-          <li key={i} className="rounded-xl border border-card-border bg-card p-5">
+          <li key={i} className="card-lift rounded-xl border border-card-border bg-card p-5">
             <div className="flex items-center gap-3">
               <span data-testid="how-step-number" aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-base font-bold tabular-nums text-primary-foreground">{i + 1}</span>
               <h3 className="flex-1 text-base font-semibold">{s.title}</h3>

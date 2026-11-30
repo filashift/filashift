@@ -111,7 +111,7 @@ export default function Filament() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader note={<span className="mr-2 hidden sm:inline">Prices from brand stores</span>} />
+      <SiteHeader note={<span className="mr-2 hidden xl:inline">Prices from brand stores</span>} />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <section className="mb-6 max-w-2xl">

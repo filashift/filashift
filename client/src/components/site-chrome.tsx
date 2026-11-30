@@ -104,8 +104,8 @@ export function SiteHeader({ note }: { note?: ReactNode }) {
     return () => ro.disconnect();
   }, [loc]);
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 sm:px-6">
+    <header className="dark sticky top-0 z-40 border-b border-white/5 bg-gunmetal text-foreground">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5" data-testid="link-home">
           <Logo />
           <span className="text-base font-bold tracking-tight">FilaShift <sup className="text-[10px] font-semibold text-primary" translate="no">v{MAJOR_RELEASE}</sup></span>
@@ -116,13 +116,13 @@ export function SiteHeader({ note }: { note?: ReactNode }) {
         </span>
         <nav
           ref={navRef}
-          className="order-3 -mx-1 flex w-full gap-0.5 overflow-x-auto pb-1 [scrollbar-width:none] md:order-none md:mx-0 md:ml-4 md:w-auto md:pb-0"
+          className="order-3 -mx-1 flex w-full gap-0.5 overflow-x-auto pb-1 [scrollbar-width:none] md:order-none md:mx-0 md:ml-2 md:w-auto md:pb-0"
           aria-label="Main"
         >
           {NAV.map((n) => {
             const active = n.href ? (n.href === "/" ? loc === "/" : loc.startsWith(n.href)) : false;
             const cls = cn(
-              "shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition-colors sm:px-3",
+              "shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition-colors",
               active ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
             );
             const tid = `nav-${n.href === "/" ? "converter" : (n.href?.slice(1) ?? n.section)}`;
@@ -144,8 +144,8 @@ export function SiteHeader({ note }: { note?: ReactNode }) {
         <div className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
           {note ?? (
             <>
-              <Lock className="mr-1 hidden h-3.5 w-3.5 lg:block" />
-              <span className="mr-2 hidden lg:inline">Files stay on your device</span>
+              <Lock className="mr-1 hidden h-3.5 w-3.5 xl:block" />
+              <span className="mr-2 hidden xl:inline">Files stay on your device</span>
             </>
           )}
           <Assistant />
@@ -163,7 +163,7 @@ export function SiteHeader({ note }: { note?: ReactNode }) {
 export function SiteFooter({ children }: { children?: ReactNode }) {
   const T=useT();
   return (
-    <footer className="border-t border-border bg-card/60">
+    <footer className="dark bg-gunmetal text-foreground">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <details className="mb-4 text-sm" translate="no"><summary className="w-fit cursor-pointer font-medium text-primary" data-testid="major-release">FilaShift {MAJOR_RELEASE} · {T("Release notes")}</summary>
           <p className="mt-2 max-w-prose text-muted-foreground">{T("FilaShift 2.2 fixes converted projects in QIDI Studio and Flashforge Flash Studio, and helps you find your printer and check each filament before you convert. Your projects stay on your device.")}</p>

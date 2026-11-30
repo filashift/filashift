@@ -69,6 +69,15 @@ export default {
           border: "var(--destructive-border)",
         },
         ring: "hsl(var(--ring) / <alpha-value>)",
+        // FilaShift brand surfaces (header, hero, proof strip, footer)
+        navy: "hsl(var(--navy) / <alpha-value>)",
+        gunmetal: {
+          DEFAULT: "hsl(var(--gunmetal) / <alpha-value>)",
+          2: "hsl(var(--gunmetal-2) / <alpha-value>)",
+          foreground: "hsl(var(--on-dark) / <alpha-value>)",
+          muted: "hsl(var(--on-dark-muted) / <alpha-value>)",
+        },
+        sky: { brand: "hsl(var(--sky-brand) / <alpha-value>)" },
         chart: {
           "1": "hsl(var(--chart-1) / <alpha-value>)",
           "2": "hsl(var(--chart-2) / <alpha-value>)",

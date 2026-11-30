@@ -616,5 +616,20 @@
   "Fixed: QIDI Studio could close when opening a converted QIDI project. Convert older QIDI files again.": "Corrigé : QIDI Studio pouvait se fermer à l'ouverture d'un projet QIDI converti. Convertissez à nouveau les anciens fichiers QIDI.",
   "Fixed: some Flashforge projects, including the Creator 5 Pro, failed to slice in Flash Studio's command-line tool.": "Corrigé : certains projets Flashforge, dont la Creator 5 Pro, ne se découpaient pas avec l'outil en ligne de commande de Flash Studio.",
   "New FAQ answers for QIDI Studio and FlashPrint.": "Nouvelles réponses dans la FAQ sur QIDI Studio et FlashPrint.",
-  "Fixed: Bambu Lab printers used Bambu's generic start and end G-code instead of each printer's own. Convert files made since November 24 again.": "Corrigé : les imprimantes Bambu Lab utilisaient le G-code de début et de fin générique de Bambu au lieu de celui de chaque imprimante. Convertissez à nouveau les fichiers créés depuis le 24 novembre."
+  "Fixed: Bambu Lab printers used Bambu's generic start and end G-code instead of each printer's own. Convert files made since November 24 again.": "Corrigé : les imprimantes Bambu Lab utilisaient le G-code de début et de fin générique de Bambu au lieu de celui de chaque imprimante. Convertissez à nouveau les fichiers créés depuis le 24 novembre.",
+  "More options": "Plus d'options",
+  "Privacy and testing": "Confidentialité et tests",
+  "Nothing is uploaded": "Rien n'est envoyé",
+  "Free, no account needed": "Gratuit, sans compte",
+  "Slicer test results for every printer": "Résultats de test en slicer pour chaque imprimante",
+  "See the test results →": "Voir les résultats →",
+  "Why convert": "Pourquoi convertir",
+  "Why not just open the 3MF in my slicer?": "Pourquoi ne pas simplement ouvrir le 3MF dans mon slicer ?",
+  "For a simple single-color model, opening the file in your slicer and switching printers is often enough. Multicolor and multi-plate projects are where a conversion helps.": "Pour un modèle simple d'une seule couleur, il suffit souvent d'ouvrir le fichier dans votre slicer et de changer d'imprimante. La conversion est utile pour les projets multicolores et à plusieurs plateaux.",
+  "Colors land in your slots": "Les couleurs vont dans vos emplacements",
+  "The designer's filaments are mapped to your printer's slots, and you can check each one before you convert.": "Les filaments du créateur sont associés aux emplacements de votre imprimante, et vous pouvez vérifier chacun avant de convertir.",
+  "Plates and settings stay": "Plateaux et réglages conservés",
+  "Plates, painted colors and print settings from the source project carry over onto your printer's profile.": "Les plateaux, les couleurs peintes et les réglages d'impression du projet source passent sur le profil de votre imprimante.",
+  "Your printer's own profile": "Le profil de votre imprimante",
+  "Bed size, nozzle and start and end G-code come from your printer's own profile, not the designer's printer.": "La taille du plateau, la buse et le G-code de début et de fin viennent du profil de votre imprimante, pas de celle du créateur."
 }
