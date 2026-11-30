@@ -21,15 +21,20 @@ for(const [lang,width] of [["en",1280],["es",320],["de",390],["fr",320]]) {
    if(server) await ctx.addInitScript(()=>{window.__PRERENDER=true;});
    const p=await ctx.newPage(), errors=[],posts=[];
    p.on("pageerror",e=>errors.push(e.message));p.on("request",r=>{if(r.method()==="POST")posts.push(r.url());});
-   await p.goto(`${base}/?lang=${lang}`);
+   await p.goto(`${base}${lang==="en"?"/":`/${lang}/`}`);
    const sample=p.getByTestId("sample-panel");
    await sample.locator("summary").click();
-   const original=await ctx.request.get(new URL(await sample.locator("a[download]").getAttribute("href"),p.url()).href);
+   const samplePath=await sample.locator("a[download]").getAttribute("href");
+   assert.equal(samplePath,"/samples/filashift-nameplate.3mf");
+   const original=await ctx.request.get(new URL(samplePath,p.url()).href);
    assert.equal(createHash("sha256").update(await original.body()).digest("hex"),"0cb710127ae5e4541ee05ae3357788b661d1dc3fedd99a9759472c1c962d78ab");
    posts.length=0;
    for (const [i,id] of targets.entries()) {
     await p.getByTestId("sample-target").selectOption(String(i));
-    await p.getByTestId("sample-run").click();
+    const [modelResponse]=await Promise.all([
+      p.waitForResponse(r=>new URL(r.url()).pathname===`/profiles/${id}.json`),
+      p.getByTestId("sample-run").click(),
+    ]);assert.equal(modelResponse.status(),200);
     const d=p.getByTestId("sample-download");await d.waitFor();
     const result=await p.getByTestId("sample-result").innerText();
     assert.match(result,/#ff8000/i);assert.match(result,/#1e7fd8/i);

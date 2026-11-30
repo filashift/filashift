@@ -6,6 +6,10 @@ import { defaultMapping } from "@/engine/mapping";
 import type { Analysis, ConvertReport, PrinterProfile } from "@/engine/types";
 import { DownloadSummary } from "./download-summary";
 import evidence from "../../public/samples/test-results.json";
+import { PATH_ROUTING } from "@/routing";
+// Real routes share a root sample. Keep portable hash previews relative.
+const assetRoot = PATH_ROUTING ? "/" : "./";
+const sampleUrl = `${assetRoot}samples/filashift-nameplate.3mf`;
 const destinations = evidence.results;
 
 export function SampleProject() {
@@ -32,7 +36,7 @@ export function SampleProject() {
     clear(); setDone(null); setError(false); setBusy(true);
     const ctl=new AbortController(); active.current=ctl;
     try {
-      const responses=await Promise.all(["./samples/filashift-nameplate.3mf",`./profiles/${id}.json`].map(url=>fetch(url,{signal:ctl.signal})));
+      const responses=await Promise.all([sampleUrl,`${assetRoot}profiles/${id}.json`].map(url=>fetch(url,{signal:ctl.signal})));
       if(responses.some(r=>!r.ok)) throw Error();
       const [file,profile]:[Blob,PrinterProfile]=await Promise.all([responses[0].blob(),responses[1].json()]);
       if(ctl.signal.aborted) return;
@@ -48,7 +52,7 @@ export function SampleProject() {
   return <details ref={panel} className="rounded-xl border border-card-border bg-card p-4 text-sm" translate="no" data-testid="sample-panel">
     <summary className="cursor-pointer font-semibold text-primary">{T("Try a sample project")}</summary>
     <p className="my-3">{T("Convert our two-color FS nameplate without uploading a file. Choose a destination tested with this exact sample.")}</p>
-    <a className="mb-3 inline-block text-primary underline" href="./samples/filashift-nameplate.3mf" download>{T("Download the PrusaSlicer original (.3mf)")}</a>
+    <a className="mb-3 inline-block text-primary underline" href={sampleUrl} download>{T("Download the PrusaSlicer original (.3mf)")}</a>
     <div className="flex flex-wrap items-end gap-2"><label className="grid gap-1">{T("Destination printer")}
       <select className="rounded border bg-background p-2" data-testid="sample-target" value={pick} disabled={busy} onChange={e=>{clear();setDone(null);setError(false);setPick(Number(e.target.value));}}>
         {destinations.map((d,i)=><option value={i} key={d.id}>{d.model}</option>)}</select></label>
@@ -60,7 +64,7 @@ export function SampleProject() {
       <p><b>{T("Check next: ")}</b>{T("In {slicer}, use File → Open Project (not Import). Check the two color assignments and first layer before printing.",{slicer})}</p>
       {done.report.lines.filter(l=>l.level==="warn").map((l,i)=><p key={i} className="text-xs">{trReport(lang,l.text)}</p>)}
       <a className="inline-block rounded bg-primary px-3 py-2 font-medium text-primary-foreground" href={done.url} download={done.report.outputName} data-testid="sample-download">{T("Download converted project (.3mf)")}</a>
-      <p className="text-xs text-muted-foreground">{T("Sample sliced in the destination software.")} {slicer} {version} · {evidence.date}. <a href="./samples/test-results.json" className="underline">{T("View test record")}</a></p>
+      <p className="text-xs text-muted-foreground">{T("Sample sliced in the destination software.")} {slicer} {version} · {evidence.date}. <a href={`${assetRoot}samples/test-results.json`} className="underline">{T("View test record")}</a></p>
     </div>}
   </details>;
 }

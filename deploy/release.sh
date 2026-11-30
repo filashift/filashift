@@ -37,6 +37,7 @@ mkdir -p dist/public/downloads
 git archive --format=tar.gz --prefix="filashift-$REV/" -o "dist/public/downloads/filashift-$REV.tar.gz" "$REV"
 [[ "$(gzip -dc "dist/public/downloads/filashift-$REV.tar.gz" | { git get-tar-commit-id; cat >/dev/null; })" == "$REV" ]]
 node scripts/prerender.mjs
+node scripts/check-localized-assets.mjs
 node scripts/check-us-english.mjs
 bash scripts/test-slice-classification.sh
 python3 scripts/test-tested-catalog.py
