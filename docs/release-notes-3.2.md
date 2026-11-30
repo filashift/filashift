@@ -22,5 +22,6 @@ Conversion runs in your browser as before and the downloaded project is unchange
 - **3.2.8 (Nov 30):** The page script is about half its former size. The converter card loads when you point at or tap the file area, Spanish, German and French text loads only for visitors who use that language, and the converter page fetches its printer list sooner.
 - **3.2.9 (Nov 30):** Security and stability: the browser now refuses injected scripts and HTML (Trusted Types), secure connections are required on every filashift.com address, and the converter panel no longer jumps while the page loads.
 - **3.2.10 (Nov 30):** The page responds sooner while it starts up: the first render is split into short steps instead of one long one.
+- **3.2.11 (Nov 30):** Undoes the 3.2.10 startup change, which could ignore a very quick first click or tap. A file chosen while the page is still starting up is now kept.
 
 None of these change conversion output, prices or affiliate settings.

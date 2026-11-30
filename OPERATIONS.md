@@ -385,6 +385,10 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - CodeQL js/incomplete-sanitization #4, #5, #7, #8: string-to-regex now escapes every regex metacharacter (prusa-out.ts, engine.ts, check-qidi-flashprint-faq.mjs, check-file-filament-preview.mjs). Inputs were internal constants; no user-facing change.
 - Site counts updated to 239 (info page en/es/de/fr, README). WonderMaker public-file evidence re-run on 2.5.3 (17/18, identical); WonderMaker notes now say OrcaSlicer 2.5.3. The first release attempt stopped at check-header-theme (ZR PLA label hidden because the evidence still said 2.5.2); nothing was deployed.
 
+## 3.2.11 Revert time-sliced first render (Nov 30 2026)
+
+The 3.2.10 master-push run of the live checks failed check-header-theme and check-guide-seo on production: they click right after the load event, and with startTransition the first commit lands after load (synchronous render committed before it), so the click hit inert prerendered markup. Real visitors on slow phones could lose an early tap the same way. Lighthouse mobile reruns showed TBT 0-20 ms either way, so the long-task gain was not worth it. main.tsx renders synchronously again (comment explains why); the early file-pick handoff from 3.2.10 stays. Lesson: local release gates run on a fast machine; startup-timing changes need the live checks (workflow_dispatch) or a CPU-throttled run before release.
+
 ## GitHub live-release workflow trigger (Nov 30 2026)
 
 .github/workflows/live-release.yml ran on every master push and compared the live release-commit.txt with that commit, so each docs or tooling commit pushed after a release (not deployed) failed and emailed David (runs for 1cf94b9, 1fe8e3a, 5b9fb63). It now runs on the vX.Y.Z tag push that release.sh makes after deploying (plus manual runs). assert-live-release.sh takes the expected commit from the checked-out HEAD, so annotated tags resolve to their commit.

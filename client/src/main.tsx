@@ -1,6 +1,5 @@
 import { loadLang, PATH_LANG, startDomTranslator, stripLocale } from "./lib/i18n";
 import { warmHome } from "./lib/home-data";
-import { startTransition } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
@@ -48,8 +47,8 @@ earlyInput?.addEventListener("change", () => {
 });
 const capped = (p: Promise<unknown>) => Promise.race([p, new Promise((r) => setTimeout(r, 2500))]);
 Promise.allSettled([loadLang(), homePage ? capped(warmHome()) : null]).finally(() => {
-  // a transition lets React split the first render into short slices instead of one long main-thread task
-  const root = createRoot(document.getElementById("root")!);
-  startTransition(() => root.render(<App />));
+  // Render synchronously, not in startTransition: a transition commits after the load event, and clicks on the
+  // prerendered markup in that gap are lost (3.2.10, caught by the live header and guide checks).
+  createRoot(document.getElementById("root")!).render(<App />);
   startDomTranslator();
 });
