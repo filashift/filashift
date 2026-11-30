@@ -1,7 +1,9 @@
 name: FilaShift live release checks
+# Runs when release.sh pushes the vX.Y.Z tag (after the deploy), not on every master push: docs and tooling commits
+# land on master without a deploy and would always "fail" the live-commit match. Run by hand for any other check.
 on:
   push:
-    branches: [master]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:

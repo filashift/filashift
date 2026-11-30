@@ -385,6 +385,10 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - CodeQL js/incomplete-sanitization #4, #5, #7, #8: string-to-regex now escapes every regex metacharacter (prusa-out.ts, engine.ts, check-qidi-flashprint-faq.mjs, check-file-filament-preview.mjs). Inputs were internal constants; no user-facing change.
 - Site counts updated to 239 (info page en/es/de/fr, README). WonderMaker public-file evidence re-run on 2.5.3 (17/18, identical); WonderMaker notes now say OrcaSlicer 2.5.3. The first release attempt stopped at check-header-theme (ZR PLA label hidden because the evidence still said 2.5.2); nothing was deployed.
 
+## GitHub live-release workflow trigger (Nov 30 2026)
+
+.github/workflows/live-release.yml ran on every master push and compared the live release-commit.txt with that commit, so each docs or tooling commit pushed after a release (not deployed) failed and emailed David (runs for 1cf94b9, 1fe8e3a, 5b9fb63). It now runs on the vX.Y.Z tag push that release.sh makes after deploying (plus manual runs). assert-live-release.sh takes the expected commit from the checked-out HEAD, so annotated tags resolve to their commit.
+
 ## 3.2.10 Time-sliced first render (Nov 30 2026)
 
 From David's Lighthouse "long main-thread tasks". main.tsx renders the app inside startTransition, so React yields during the first render. Measured locally (4x CPU throttle, home page, 3 runs): long tasks 206+237, 187+251, 121+106+267 ms -> 215+53+79, 184+69, 189+75 ms; the ~250 ms render task is gone. The remaining ~190 ms task is parsing and evaluating the main script. CLS stays 0. The first release attempt failed check-filament-review-ui: the test picks a file right at load, and the later commit replaced the prerendered input, losing the pick (a real visitor could too, from a picker opened before React took over). Fix: main.tsx listens on the static #file-input and hands early picks to home.tsx (window.__earlyFiles plus a filashift-early-files event). Not done (Ops recommendation, David did not ask to proceed): JetBrains Mono swap shift (0.001) and inlining CSS for the LCP render delay.

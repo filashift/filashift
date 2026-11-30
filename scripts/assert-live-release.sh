@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Exact comparison: a missing marker, fallback HTML or stale release must fail.
 set -euo pipefail
-: "${BASE:?Set the production origin}" "${GITHUB_SHA:?Set the expected commit}"
+: "${BASE:?Set the production origin}"
+# the checked-out commit (an annotated release tag's commit, or the branch tip for a manual run)
+GITHUB_SHA=$(git rev-parse HEAD^{commit})
 [[ $GITHUB_SHA =~ ^[0-9a-f]{40}$ ]]
 marker=$(curl --fail --silent --show-error --connect-timeout 10 --max-time 25 \
   --retry 2 -H 'Cache-Control: no-cache' \
