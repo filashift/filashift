@@ -169,7 +169,12 @@ const PACKS: Record<Exclude<Lang, "en">, () => Promise<unknown>> = {
 };
 /** Load the current language's dictionary, patterns and report rules (nothing for English). */
 export function loadLang(): Promise<unknown> {
-  return current === "en" ? Promise.resolve() : PACKS[current]();
+  switch (current) {
+    case "es": return PACKS.es();
+    case "de": return PACKS.de();
+    case "fr": return PACKS.fr();
+    default: return Promise.resolve();
+  }
 }
 
 export function trReport(lang: Lang, text: string): string {
