@@ -170,7 +170,7 @@ MAP = {
     "prusa-mk4": "Original Prusa MK4 Input Shaper {n} nozzle", "prusa-mk4-mmu3": "Original Prusa MK4 MMU3 {n} nozzle",
     "prusa-mk4-mmu3-hf": "Original Prusa MK4 MMU3 HF{n} nozzle",
     "prusa-mk4s": "Original Prusa MK4S {n} nozzle", "prusa-mk4s-hf": "Original Prusa MK4S HF{n} nozzle",
-    "prusa-mk4s-mmu3": "Original Prusa MK4S MMU3 {n} nozzle",
+    "prusa-mk4s-mmu3": "Original Prusa MK4S MMU3 {n} nozzle", "prusa-mk4s-mmu3-hf": "Original Prusa MK4S MMU3 HF{n} nozzle",
     "prusa-xl": "Original Prusa XL Input Shaper {n} nozzle", "prusa-xl-2t": "Original Prusa XL - 2T Input Shaper {n} nozzle",
     "prusa-xl-5t": "Original Prusa XL - 5T Input Shaper {n} nozzle",
 }
@@ -293,7 +293,8 @@ byid = {e["id"]: e for e in index}
 count = 0
 for pid in MAP:
     extra = EXTRA.get(pid)
-    if pid in byid and extra is None:
+    if pid in byid:  # OrcaSlicer has its own profile now (e.g. MK4S MMU3 since 2.5.3): native preset on the Orca base
+        extra = None
         e = byid[pid]
         nozzles = e.get("nozzles") or ["0.4"]
     elif extra and pid not in byid:

@@ -904,7 +904,7 @@ export function pickProcess(profile: PrinterProfile, lh: number): ProcessPreset 
 
 // ---------- conversion ----------
 function setMeta(xml: string, key: string, value: string | null): string {
-  const re = new RegExp(`\\s*<metadata name="${key.replace(/[:]/g, "\\$&")}">[^<]*</metadata>`);
+  const re = new RegExp(`\\s*<metadata name="${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">[^<]*</metadata>`);
   if (re.test(xml)) return value === null ? xml.replace(re, "") : xml.replace(re, (m) => m.replace(/>[^<]*</, `>${value}<`));
   if (value === null) return xml;
   return xml.replace(/(<model\b[^>]*>)/, `$1\n <metadata name="${key}">${value}</metadata>`);

@@ -30,7 +30,7 @@ try {
     assert.equal(faq.mainEntity.filter((e) => /QIDI/.test(e.name)).length, 1);
     await page.goto(`${root}${prefix}/guides/makerworld-to-flashforge`);
     await page.getByText(fq, { exact: true }).first().waitFor();
-    assert(await page.getByText(new RegExp(fa.replace(/\./g, "\\."))).first().isVisible() || (await page.content()).includes(fa));
+    assert(await page.getByText(new RegExp(fa.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))).first().isVisible() || (await page.content()).includes(fa));
     const gfaq = (await ld(page, "FAQPage"))[0];
     assert(gfaq && gfaq.mainEntity.some((e) => e.name === fq), "FlashPrint entry in guide FAQPage JSON-LD");
     await page.goto(`${root}${prefix}/guides/makerworld-to-creality`);

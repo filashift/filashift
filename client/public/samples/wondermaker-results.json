@@ -1,10 +1,11 @@
 {
-  "testedOn": "2026-11-25",
-  "destination": "OrcaSlicer 2.5.2",
+  "testedOn": "2026-11-30",
+  "destination": "OrcaSlicer 2.5.3",
   "nozzleMm": 0.4,
   "physicallyPrinted": false,
   "manufacturerSlicer": {
     "name": "Wonderprint-Orca 2.3.2 (Windows CLI under Wine)",
+    "testedOn": "2026-11-25",
     "control": "Original Bookmark.3mf produced G-code with two filaments.",
     "convertedBookmark": "ZR and ZR Ultra S rejected the project version before slicing. Do not use this workflow with Wonderprint-Orca."
   },

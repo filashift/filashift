@@ -517,6 +517,47 @@
 ]
 },
 {
+"id": "anycubic-kobra-3-max-v2",
+"vendor": "Anycubic",
+"model": "Anycubic Kobra 3 Max V2",
+"short": "Kobra 3 Max V2",
+"machine": "Anycubic Kobra 3 Max V2 0.4 nozzle",
+"bed": [
+426.0,
+420.0
+],
+"height": 501.0,
+"extruders": 1,
+"slots": 4,
+"slotUnit": "ACE Pro",
+"slicer": "OrcaSlicer",
+"popular": false,
+"processes": 6,
+"filamentTypes": [
+"ABS",
+"ASA",
+"BVOH",
+"HIPS",
+"PA",
+"PA-CF",
+"PC",
+"PCTG",
+"PEBA",
+"PETG",
+"PETG-CF",
+"PLA",
+"PLA-CF",
+"PP",
+"PVA",
+"TPU"
+],
+"nozzles": [
+"0.4",
+"0.6",
+"0.8"
+]
+},
+{
 "id": "anycubic-kobra-3-v2",
 "vendor": "Anycubic",
 "model": "Anycubic Kobra 3 V2",
@@ -6709,7 +6750,7 @@
 "vendor": "Prusa",
 "model": "Prusa MK4S MMU3",
 "short": "MK4S MMU3",
-"machine": "Original Prusa MK4S MMU3 0.4 nozzle",
+"machine": "Prusa MK4S MMU3 0.4 nozzle",
 "bed": [
 250.0,
 210.0
@@ -6718,9 +6759,9 @@
 "extruders": 1,
 "slots": 5,
 "slotUnit": "MMU3",
-"slicer": "PrusaSlicer",
+"slicer": "OrcaSlicer",
 "popular": false,
-"processes": 1,
+"processes": 6,
 "filamentTypes": [
 "ABS",
 "ASA",
@@ -6738,12 +6779,47 @@
 "PVA",
 "TPU"
 ],
-"prusa": true,
-"prusaOnly": true,
 "nozzles": [
 "0.4",
 "0.6"
-]
+],
+"prusa": true
+},
+{
+"id": "prusa-mk4s-mmu3-hf",
+"vendor": "Prusa",
+"model": "Prusa MK4S MMU3 HF",
+"short": "MK4S MMU3 HF",
+"machine": "Prusa MK4S MMU3 HF0.4 nozzle",
+"bed": [
+250.0,
+210.0
+],
+"height": 220.0,
+"extruders": 1,
+"slots": 5,
+"slotUnit": "MMU3",
+"slicer": "OrcaSlicer",
+"popular": false,
+"processes": 9,
+"filamentTypes": [
+"ABS",
+"ASA",
+"BVOH",
+"HIPS",
+"PA",
+"PA-CF",
+"PC",
+"PCTG",
+"PETG",
+"PETG-CF",
+"PLA",
+"PLA-CF",
+"PP",
+"PVA",
+"TPU"
+],
+"prusa": true
 },
 {
 "id": "prusa-xl",

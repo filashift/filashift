@@ -64,7 +64,7 @@ const num = (v: number) => {
 };
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const unesc = (s: string) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#10;/g, "\n").replace(/&#13;/g, "\r").replace(/&amp;/g, "&");
-const attr = (tag: string, k: string) => new RegExp(`\\s${k.replace(/:/g, "\\:")}="([^"]*)"`).exec(tag)?.[1];
+const attr = (tag: string, k: string) => new RegExp(`\\s${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}="([^"]*)"`).exec(tag)?.[1];
 
 // ---------- PrusaSlicer config serialisation (escape_strings_cstyle & co) ----------
 export function escapeStrings(v: string[]): string {

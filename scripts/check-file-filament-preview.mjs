@@ -28,7 +28,7 @@ try {
       await row(n).waitFor();
       assert.equal((await row(n).innerText()).trim(), `${label} ${n}: ${name}`);
     }
-    assert.match(await p.getByTestId("physical-slot-note").innerText(), new RegExp(note.replace(/\./g, "\\.")));
+    assert.match(await p.getByTestId("physical-slot-note").innerText(), new RegExp(note.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
     // wait until the printer profile has loaded (convert enabled): a profile load resets mappings
     await p.waitForFunction(() => { const b = document.querySelector('[data-testid^="button-convert-"]'); return b && !b.disabled; });
     await p.waitForLoadState("networkidle");

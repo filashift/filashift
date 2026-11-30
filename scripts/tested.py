@@ -6,6 +6,7 @@ For the 2026-11-24 baseline, incorporate the dated November 25 evidence.
 For a new run, every printer and required output must have its own complete logs.
 """
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -16,6 +17,9 @@ STANDARD = {"x1c", "ad5x", "prusa"}
 ALIASES = {"paint": "x1c", "psynth": "prusa"}
 BASELINE = {"OrcaSlicer": "2.5.2", "Bambu Studio": "02.09.02.62", "PrusaSlicer": "2.9.4"}
 MATRIX_NOTE = "The November 24 OrcaSlicer and Bambu Studio matrix allowed mixed filament temperatures. Its passes do not verify stock temperature checks."
+# New runs where stock OrcaSlicer rejected the mixed PLA/PETG sample (rc -62) and those cases were
+# re-sliced with --allow-mix-temp, as in the November 24 baseline. Set ALLOW_MIX_TEMP_NOTE to this text.
+MIX_NOTES = {"2026-11-30": "The November 30 OrcaSlicer matrix allowed mixed filament temperatures for the mixed PLA/PETG sample. Those passes do not verify stock temperature checks."}
 RETEST_NOTES = {
     "voron-0-1": ("OrcaSlicer", [0, -52, -52], "Two saved layouts exceeded the bed. Both sliced at full size after rearranging the objects; the original failures still count."),
     "prusa-core-one-mmu3": ("PrusaSlicer", [0] * 8 + [139, 139], "PrusaSlicer stopped during two exports. The project sliced at full size on two plates with both tested nozzles; the original failures still count."),
@@ -115,7 +119,7 @@ def build(logs, orca, bambu, date, prusa):
         printers[pid] = {"date": "2026-11-25", **row} if pid in added else row
     if results:
         raise ValueError(f"Unexpected printer/output in the matrix: {next(iter(results))}")
-    return {"date": date, "slicers": slicers, **({"baselineNote": MATRIX_NOTE} if historical else {}),
+    return {"date": date, "slicers": slicers, **({"baselineNote": MATRIX_NOTE} if historical else {"baselineNote": MIX_NOTES[date]} if os.environ.get("ALLOW_MIX_TEMP") == "1" else {}),
             "samples": SAMPLES, "printers": printers}
 
 

@@ -12,13 +12,13 @@ All conversion happens in the browser tab. Project files are never uploaded; the
 
 ## Supported printers
 
-237 printers from 16 brands. Bambu Lab presets come from Bambu Studio, the native Prusa presets from PrusaSlicer, the WonderMaker ZR Ultra presets from [Wonderprint-Orca 2.3.2](https://github.com/Wondermaker/Wonderprint-Orca/releases/tag/V2.3.2-Pre), and the remaining presets from OrcaSlicer. Bambu projects target Bambu Studio 2.9.1 or newer; Prusa projects default to PrusaSlicer 2.9 or newer. Use OrcaSlicer 2.5.2 for the ZR Ultra with four 0.4 mm nozzles. A vendor-supplied preset is not evidence that the vendor's slicer or physical printer has passed.
+239 printers from 16 brands. Bambu Lab presets come from Bambu Studio, the native Prusa presets from PrusaSlicer, the WonderMaker ZR Ultra presets from [Wonderprint-Orca 2.3.2](https://github.com/Wondermaker/Wonderprint-Orca/releases/tag/V2.3.2-Pre), and the remaining presets from OrcaSlicer. Bambu projects target Bambu Studio 2.9.1 or newer; Prusa projects default to PrusaSlicer 2.9 or newer. Use stock OrcaSlicer (tested with 2.5.2 and 2.5.3) for the ZR Ultra with four 0.4 mm nozzles. A vendor-supplied preset is not evidence that the vendor's slicer or physical printer has passed.
 
 ## How it was tested
 
 `scripts/matrix.ts` converts source projects and `scripts/slice-matrix.sh` checks them with the destination slicer. The November 24, 2026 baseline recorded 676/678 passes in OrcaSlicer 2.5.2 and Bambu Studio 2.9.2 combined, and 313/315 in native PrusaSlicer 2.9.4. The OrcaSlicer and Bambu Studio baseline allowed mixed filament temperatures; do not take its passes as verification of stock temperature checks.
 
-With the three WonderMaker profiles tested separately on November 25, **234 of 237 profiles passed every recorded test (997/1,002 slices)**. Voron 0.1 passed 1/3; Prusa CORE One MMU3 passed 8/10 native PrusaSlicer exports and 3/3 OrcaSlicer slices; base WonderMaker ZR passed 2/3. Targeted checks of alternative layouts and a separate all-PLA project do not replace the original failures. See [the catalog](client/public/profiles/tested.json) for the results and limitations. These are software tests, not physical prints.
+In the November 30 matrix (OrcaSlicer 2.5.3, Bambu Studio 02.09.02.62, PrusaSlicer 2.9.4), **236 of 239 profiles passed every recorded test (1,011/1,016 slices)**. Voron 0.1 passed 1/3 (a saved layout exceeds its bed); Prusa CORE One MMU3 passed 8/10 native PrusaSlicer exports and 3/3 OrcaSlicer slices; base WonderMaker ZR passed 2/3 (stock OrcaSlicer rejects the mixed PLA/PETG sample). For other printers, stock OrcaSlicer rejected the mixed PLA/PETG sample on 72 multi-color profile variants because of its filament temperature check; those cases were re-sliced with mixed temperatures allowed, as in the November 24 baseline, so they do not verify stock temperature checks. See [the catalog](client/public/profiles/tested.json) for the results and limitations. These are software tests, not physical prints.
 
 ## Known limits
 

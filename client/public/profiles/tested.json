@@ -1,11 +1,11 @@
 {
-"date": "2026-11-24",
+"date": "2026-11-30",
 "slicers": {
-"OrcaSlicer": "2.5.2",
+"OrcaSlicer": "2.5.3",
 "Bambu Studio": "02.09.02.62",
 "PrusaSlicer": "2.9.4"
 },
-"baselineNote": "The November 24 OrcaSlicer and Bambu Studio matrix allowed mixed filament temperatures. Its passes do not verify stock temperature checks.",
+"baselineNote": "The November 30 OrcaSlicer matrix allowed mixed filament temperatures for the mixed PLA/PETG sample. Those passes do not verify stock temperature checks.",
 "samples": [
 "4-color painted Bambu Studio project (X1 Carbon, PLA and PETG)",
 "4-color OrcaSlicer project (Flashforge AD5X, PLA)",
@@ -92,6 +92,12 @@
 "slicer": "OrcaSlicer"
 },
 "anycubic-kobra-3-max": {
+"ok": true,
+"passed": 3,
+"tests": 3,
+"slicer": "OrcaSlicer"
+},
+"anycubic-kobra-3-max-v2": {
 "ok": true,
 "passed": 3,
 "tests": 3,
@@ -960,13 +966,11 @@
 "passed": 11,
 "tests": 13,
 "slicer": "PrusaSlicer",
-"note": "PrusaSlicer stopped during two exports. The project sliced at full size on two plates with both tested nozzles; the original failures still count.",
 "outputs": {
 "PrusaSlicer": {
 "ok": false,
 "passed": 8,
-"tests": 10,
-"note": "PrusaSlicer stopped during two exports. The project sliced at full size on two plates with both tested nozzles; the original failures still count."
+"tests": 10
 },
 "OrcaSlicer": {
 "ok": true,
@@ -1169,9 +1173,39 @@
 },
 "prusa-mk4s-mmu3": {
 "ok": true,
+"passed": 13,
+"tests": 13,
+"slicer": "PrusaSlicer",
+"outputs": {
+"PrusaSlicer": {
+"ok": true,
 "passed": 10,
-"tests": 10,
-"slicer": "PrusaSlicer"
+"tests": 10
+},
+"OrcaSlicer": {
+"ok": true,
+"passed": 3,
+"tests": 3
+}
+}
+},
+"prusa-mk4s-mmu3-hf": {
+"ok": true,
+"passed": 8,
+"tests": 8,
+"slicer": "PrusaSlicer",
+"outputs": {
+"PrusaSlicer": {
+"ok": true,
+"passed": 5,
+"tests": 5
+},
+"OrcaSlicer": {
+"ok": true,
+"passed": 3,
+"tests": 3
+}
+}
 },
 "prusa-xl": {
 "ok": true,
@@ -1568,7 +1602,7 @@
 "passed": 1,
 "tests": 3,
 "slicer": "OrcaSlicer",
-"note": "Two saved layouts exceeded the bed. Both sliced at full size after rearranging the objects; the original failures still count."
+"note": "The sample layout exceeds the bed. Try rearranging objects or using another plate before resizing."
 },
 "voron-2-4-250": {
 "ok": true,
@@ -1613,22 +1647,18 @@
 "slicer": "OrcaSlicer"
 },
 "wondermaker-zr": {
-"date": "2026-11-25",
 "ok": false,
 "passed": 2,
 "tests": 3,
-"slicer": "OrcaSlicer",
-"note": "OrcaSlicer rejected the mixed PLA/PETG project. A separate four-color PLA project sliced with the stock temperature check enabled."
+"slicer": "OrcaSlicer"
 },
 "wondermaker-zr-ultra": {
-"date": "2026-11-25",
 "ok": true,
 "passed": 3,
 "tests": 3,
 "slicer": "OrcaSlicer"
 },
 "wondermaker-zr-ultra-s": {
-"date": "2026-11-25",
 "ok": true,
 "passed": 3,
 "tests": 3,

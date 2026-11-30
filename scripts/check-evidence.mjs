@@ -44,7 +44,7 @@ for(const [lang,width] of [["en",1280],["es",320],["de",390],["fr",320]]) {
    }
    assert.deepEqual(posts.filter(s=>!new URL(s).pathname.includes("pageview")),[]);
    const evidence=p.getByTestId("text-tested-note");await evidence.locator("summary").click();
-   assert.match(await evidence.innerText(),/OrcaSlicer 2\.5\.2/);
+   assert.match(await evidence.innerText(),/OrcaSlicer 2\.5\.3/);
    assert.match(await evidence.innerText(),evidenceScope[lang]);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
    if(catalog.date==="2026-11-24"){

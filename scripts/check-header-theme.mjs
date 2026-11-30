@@ -43,7 +43,7 @@ try {
       await p.getByTestId("brand-wondermaker").click();
       const preflight = p.getByTestId("wondermaker-check");
       await preflight.waitFor();
-      assert.match(await preflight.innerText(), /OrcaSlicer 2\.5\.2/);
+      assert.match(await preflight.innerText(), /OrcaSlicer 2\.5\.3/);
       assert.match(await preflight.innerText(), /not the Ultra S/);
       if (!osDark) {
         for (const [lang, [row, pla, phrase]] of Object.entries({
@@ -74,7 +74,7 @@ try {
           await badge.filter({hasText:row}).waitFor();
           assert.ok(!(await badge.innerText()).includes(phrase));
           await badge.click();
-          assert.match(await p.getByTestId("text-tested-note").innerText(), /OrcaSlicer 2\.5\.2/);
+          assert.match(await p.getByTestId("text-tested-note").innerText(), /OrcaSlicer 2\.5\.3/);
         }
       }
       for (const id of ["wondermaker-zr","wondermaker-zr-ultra-s"]) {
