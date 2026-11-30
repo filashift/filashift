@@ -385,6 +385,10 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - CodeQL js/incomplete-sanitization #4, #5, #7, #8: string-to-regex now escapes every regex metacharacter (prusa-out.ts, engine.ts, check-qidi-flashprint-faq.mjs, check-file-filament-preview.mjs). Inputs were internal constants; no user-facing change.
 - Site counts updated to 239 (info page en/es/de/fr, README). WonderMaker public-file evidence re-run on 2.5.3 (17/18, identical); WonderMaker notes now say OrcaSlicer 2.5.3. The first release attempt stopped at check-header-theme (ZR PLA label hidden because the evidence still said 2.5.2); nothing was deployed.
 
+## 3.2.4 Filament prices nav badge (Nov 30 2026)
+
+David asked for more visibility on Filament prices: the header nav item now carries the same small "New" pill as Printer parts (es Nuevo, de Neu, fr Nouveau). check-header-theme label list updated. Remove both pills together in a later patch when David says.
+
 ## 3.2.3 Parts SEO notes (Nov 30 2026)
 
 PM-approved dev/parts-seo-notes 4a1783c (cherry-picked onto master). /parts gets page-only buying notes for 9 categories (feeder optional), localized titles and descriptions, and two-level BreadcrumbList JSON-LD on /parts, /filament and /guides in all languages. New gate check-parts-seo.mjs. No sitemap date policy, affiliate config or converter change.

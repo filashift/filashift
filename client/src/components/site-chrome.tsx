@@ -76,7 +76,7 @@ const NAV: { label: string; href?: string; section?: string; badge?: string }[] 
   { href: "/", label: "Converter" },
   { section: "how", label: "How it works" },
   { section: "printers", label: "Printers" },
-  { href: "/filament", label: "Filament prices" },
+  { href: "/filament", label: "Filament prices", badge: "New" },
   { href: "/parts", label: "Printer parts", badge: "New" },
   { href: "/guides", label: "Guides" },
   { href: "/faq", label: "FAQ" },
