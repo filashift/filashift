@@ -331,15 +331,15 @@ export function FileCard({
             </ul>
           )}
 
-          <Button
-            className="sticky bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 mt-4 min-h-11 w-full shadow-md sm:static sm:min-h-0 sm:shadow-none"
+          <div className="sticky bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 mt-4 sm:static" data-testid="mobile-convert-bar"><Button
+            className="min-h-11 w-full shadow-md sm:min-h-0 sm:shadow-none"
             onClick={onConvert}
             disabled={!canConvert || working}
             data-testid={`button-convert-${job.id}`}
           >
             {job.status === "converting" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
             <span>{`Convert for ${targetName || "printer"}`}</span>
-          </Button>
+          </Button></div>
         </div>
       )}
 
