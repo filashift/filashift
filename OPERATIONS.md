@@ -330,3 +330,6 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - /faq adds three entries titled with the exact slicer messages: Bambu Studio "not from Bambu Lab, load geometry data and color data only", OrcaSlicer "not supported by OrcaSlicer, loading geometry data only", and OrcaSlicer "Invalid values found in the 3MF". es/de/fr titles use each slicer's own .mo translation (Ops checked them against Bambu Studio 02.09.02.62 and OrcaSlicer 2.5.2). Evidence: docs/slicer-error-faq-tests-2026-11-29.md (virtual bench, not hardware evidence). Dev handoff dev/e4-slicer-error-faq c138704.
 - Release gate: `node scripts/check-slicer-error-faq.mjs`, after check-qidi-flashprint-faq.
 - If a slicer release changes one of these messages, update the entry title in all four languages.
+
+## Why convert explainer (Nov 29 2026)
+- New guide /guides/why-convert-3mf (en/es/de/fr), linked from the home "Why convert" section (testid link-why-convert). It quotes the E4-tested slicer messages and reuses existing site claims, with no new slicing claims. check-guide-seo now expects 10 printer-conversion guides. It isn't in release.sh, so run it against production after the release. Dev handoff dev/e5-why-convert 55949d0, rebased onto c924b49 as 6a891db (Ops resolved the es/de/fr JSON append conflict).
