@@ -56,6 +56,18 @@ const FAQ = [
     q: "QIDI Studio closes when I open a file I converted with FilaShift. What should I do?",
     a: "Reload FilaShift and convert the original file again. Files converted before the November 27, 2026 update can close QIDI Studio when opened. In our virtual test with QIDI Studio 2.07.02.73, newly converted files for the Q2, X-Plus 4 and Q1 Pro opened normally.",
   },
+  {
+    q: "Bambu Studio says \"The 3mf is not from Bambu Lab, load geometry data and color data only.\" What does it mean?",
+    a: "Bambu Studio shows this when a project was saved by another slicer, for example PrusaSlicer. It keeps the shapes and colors but not the printer or print settings. Convert the project with FilaShift for your Bambu printer, then open it with File → Open Project. The new file is saved as a Bambu Studio project, so the printer and print settings come along. In our virtual test with Bambu Studio 02.09.01.70, a PrusaSlicer project loaded without a printer, and the same project converted for the Bambu Lab A1 loaded with the A1 profile and sliced.",
+  },
+  {
+    q: "OrcaSlicer says \"The 3MF is not supported by OrcaSlicer, loading geometry data only.\" What should I do?",
+    a: "OrcaSlicer shows this when you open a PrusaSlicer project. Only the shapes load, without the printer or print settings. Convert the project with FilaShift for your printer first, then open it with File → Open Project. In our virtual test with OrcaSlicer 2.5.2, a PrusaSlicer project showed this message, and the same project converted for the Creality K2 Plus opened without it, with the K2 Plus printer, filament and process settings.",
+  },
+  {
+    q: "OrcaSlicer shows \"Invalid values found in the 3MF\" when I open a Bambu Studio project. Is the file broken?",
+    a: "No. Newer Bambu Studio versions save some settings with values that OrcaSlicer does not accept, so OrcaSlicer lists them and asks you to correct them in its settings tabs. In our virtual test, a Bambu Studio 2.9 project opened in OrcaSlicer 2.5.2 showed this notice for raft_first_layer_expansion. After converting it with FilaShift for the Creality K2 Plus and the Flashforge Creator 5 Pro, both files opened without the notice. If you keep the original file, correct the listed values before slicing.",
+  },
 ];
 
 export default function FaqPage() {
