@@ -387,7 +387,7 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 
 ## 3.2.10 Time-sliced first render (Nov 30 2026)
 
-From David's Lighthouse "long main-thread tasks". main.tsx renders the app inside startTransition, so React yields during the first render. Measured locally (4x CPU throttle, home page, 3 runs): long tasks 206+237, 187+251, 121+106+267 ms -> 215+53+79, 184+69, 189+75 ms; the ~250 ms render task is gone. The remaining ~190 ms task is parsing and evaluating the main script. CLS stays 0. Not done (David's call, Nov 30): JetBrains Mono swap shift (0.001) and inlining CSS for the LCP render delay; both judged not worth the trade-off.
+From David's Lighthouse "long main-thread tasks". main.tsx renders the app inside startTransition, so React yields during the first render. Measured locally (4x CPU throttle, home page, 3 runs): long tasks 206+237, 187+251, 121+106+267 ms -> 215+53+79, 184+69, 189+75 ms; the ~250 ms render task is gone. The remaining ~190 ms task is parsing and evaluating the main script. CLS stays 0. The first release attempt failed check-filament-review-ui: the test picks a file right at load, and the later commit replaced the prerendered input, losing the pick (a real visitor could too, from a picker opened before React took over). Fix: main.tsx listens on the static #file-input and hands early picks to home.tsx (window.__earlyFiles plus a filashift-early-files event). Not done (Ops recommendation, David did not ask to proceed): JetBrains Mono swap shift (0.001) and inlining CSS for the LCP render delay.
 
 ## 3.2.9 Trusted Types, HSTS includeSubDomains, no home layout shift (Nov 30 2026)
 

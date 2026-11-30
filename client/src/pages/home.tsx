@@ -256,6 +256,18 @@ export default function Home() {
     },
     [],
   );
+  // files picked before React took over the prerendered page (main.tsx)
+  useEffect(() => {
+    const w = window as Window & { __earlyFiles?: File[] };
+    const take = () => {
+      const f = w.__earlyFiles;
+      w.__earlyFiles = undefined;
+      if (f?.length) void addFiles(f);
+    };
+    take();
+    window.addEventListener("filashift-early-files", take);
+    return () => window.removeEventListener("filashift-early-files", take);
+  }, [addFiles]);
   useEffect(() => {
     let depth = 0;
     const files = (e: DragEvent) => Array.from(e.dataTransfer?.types || []).includes("Files");

@@ -38,6 +38,14 @@ if ("serviceWorker" in navigator && location.protocol === "https:" && /(^|\.)fil
 // converter home pages, while the preloaded printer files arrive, so React's first render matches it (no layout shift).
 // Failures render anyway (untranslated text falls back to English); printer files slower than 2.5 s show the loading state.
 const homePage = PATH_ROUTING ? stripLocale(location.pathname) === "/" : /^#\/((es|de|fr)\/?)?(\?|$)/.test(location.hash);
+// A file chosen in the prerendered page before React takes over (or in a picker opened from it) would be lost when
+// React replaces the markup, so the static file input hands it to the converter (home.tsx picks it up).
+const earlyInput = document.getElementById("file-input") as HTMLInputElement | null;
+earlyInput?.addEventListener("change", () => {
+  if (!earlyInput.files?.length) return;
+  (window as Window & { __earlyFiles?: File[] }).__earlyFiles = Array.from(earlyInput.files);
+  window.dispatchEvent(new Event("filashift-early-files"));
+});
 const capped = (p: Promise<unknown>) => Promise.race([p, new Promise((r) => setTimeout(r, 2500))]);
 Promise.allSettled([loadLang(), homePage ? capped(warmHome()) : null]).finally(() => {
   // a transition lets React split the first render into short slices instead of one long main-thread task
