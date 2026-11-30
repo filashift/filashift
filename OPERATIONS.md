@@ -322,3 +322,11 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
   - `--fork-commands names.txt` stubs commands that a vendor's Klipper fork registers in its own modules (one name per line). Only the names the G-code uses are stubbed.
   - When the vendor config has `[gcode_arcs]`, `[virtual_sdcard]`, `[bed_mesh]`, `[z_tilt]`, `[quad_gantry_level]` or `[screws_tilt_adjust]`, the replay mirrors or stubs those commands.
   - QIDI and Snapmaker U1 run (Nov 28 2026). Configs came from QIDITECH/QIDI_Q1_Pro, QIDI_PLUS4, QIDI_Q2 and QIDI_MAX4, and Snapmaker/u1-klipper (`lava/*.cfg`). Stock copies for the X-Plus 5 and X-Max 3 came from user repos. Fork command lists were built from the QIDITECH/klipper branches, the QIDI_Q2 and QIDI_MAX4 klippy trees, and Snapmaker/u1-klipper. The Q1 Pro and X-Max 3 pass. The X-Plus 4, Q2, X-Max 4, X-Plus 5 and U1 fail only on commands in the vendors' own stock Orca start or end G-code that no published config or fork defines (`UNLOAD_FILAMENT`, `G92_`, `SET_PRINT_AUTO_BED_LEVELING`, `SET_TIME_LAPSE_CAMERA`). These are vendor-side gaps, not FilaShift output. QIDI publishes no box config for the X-Max 4, so that run borrowed the Q2's `box1.cfg`.
+
+## Home page revamp (Nov 29 2026)
+- Navy hero, gunmetal header, Manrope variable font served from filashift.com (OFL in client/public/fonts, credited in NOTICE.md). No converter or worker change. Dev handoff dev/home-revamp d9c0261, live as f02f40a.
+
+## Slicer-message FAQ entries (Nov 29 2026)
+- /faq adds three entries titled with the exact slicer messages: Bambu Studio "not from Bambu Lab, load geometry data and color data only", OrcaSlicer "not supported by OrcaSlicer, loading geometry data only", and OrcaSlicer "Invalid values found in the 3MF". es/de/fr titles use each slicer's own .mo translation (Ops checked them against Bambu Studio 02.09.02.62 and OrcaSlicer 2.5.2). Evidence: docs/slicer-error-faq-tests-2026-11-29.md (virtual bench, not hardware evidence). Dev handoff dev/e4-slicer-error-faq c138704.
+- Release gate: `node scripts/check-slicer-error-faq.mjs`, after check-qidi-flashprint-faq.
+- If a slicer release changes one of these messages, update the entry title in all four languages.
