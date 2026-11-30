@@ -333,3 +333,7 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 
 ## Why convert explainer (Nov 29 2026)
 - New guide /guides/why-convert-3mf (en/es/de/fr), linked from the home "Why convert" section (testid link-why-convert). It quotes the E4-tested slicer messages and reuses existing site claims, with no new slicing claims. check-guide-seo now expects 10 printer-conversion guides. It isn't in release.sh, so run it against production after the release. Dev handoff dev/e5-why-convert 55949d0, rebased onto c924b49 as 6a891db (Ops resolved the es/de/fr JSON append conflict).
+
+## Swap-pause evidence, E2 (Nov 29 2026)
+- Bench-only tooling, with no change to the site or the converter. `scripts/make-pause-control.py` turns the Prusa fixture's A1 conversion into a 20+20 mm two-part tower with any source pause removed. `SLOTS=1 npx tsx scripts/pauses.ts` then plans exactly one swap at 20 mm. `OUTPUT=prusa` writes native PrusaSlicer output (slice with `PRUSA_ADAPTER=$PWD/scripts/prusa-slicer-wrapper.sh`).
+- Ops recheck (virtual bench, not hardware evidence): A1/Bambu gives M400 U1, Ender-3 V3 SE/Orca gives M25, MK4S native/Prusa gives M600. Each was one pause before the first 20.2 mm layer, rc 0, check-gcode PASS. This shows only these three printers. No catalog-wide or hardware claim. Dev handoff dev/e2-pause-evidence 8e32065.
