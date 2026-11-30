@@ -13,6 +13,11 @@ try {
     await p.goto(`${base}${lang}${path}`);
     const v = p.getByTestId("app-version"); await v.waitFor();
     assert.match(await v.innerText(), /^v\d+\.\d+/);
+    // Production pages are long and have lazily rendered sections whose height changes while scrolling
+    // past them (data-backed tables, content-visibility). Simulate that so the scroll must keep re-aligning.
+    await p.evaluate(()=>{const f=document.querySelector("footer"), box=document.createElement("div");
+      for(let i=0;i<40;i++){const s=document.createElement("section");s.style.cssText="content-visibility:auto;contain-intrinsic-size:auto 20px";s.innerHTML='<div style="height:300px"></div>';box.appendChild(s);}
+      f.parentNode.insertBefore(box,f);});
     const before = p.url();
     assert.equal(await p.evaluate(()=>document.getElementById("release-notes").open), false);
     await v.click();

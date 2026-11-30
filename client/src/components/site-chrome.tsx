@@ -173,8 +173,17 @@ function openReleaseNotes(e: React.MouseEvent<HTMLAnchorElement>) {
   if (!d) return;
   e.preventDefault();
   d.open = true;
-  d.scrollIntoView({ behavior: "smooth", block: "start" });
   d.querySelector("summary")?.focus({ preventScroll: true });
+  // Lazily rendered sections above the footer change height as they scroll past, so keep
+  // re-aligning for a short while until the notes stay put under the sticky header.
+  let last = NaN, still = 0, frames = 0;
+  const step = () => {
+    d.scrollIntoView({ block: "start" });
+    const top = Math.round(d.getBoundingClientRect().top);
+    still = top === last ? still + 1 : 0; last = top;
+    if (still < 5 && ++frames < 120) requestAnimationFrame(step);
+  };
+  step();
 }
 
 export function SiteFooter({ children }: { children?: ReactNode }) {

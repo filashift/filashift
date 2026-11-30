@@ -17,5 +17,6 @@ Conversion runs in your browser as before and the downloaded project is unchange
 - **3.2.3 (Nov 30):** The Parts page has short tips on choosing each part type (for example, how to identify a nozzle or check PTFE tube dimensions) and clearer search titles in all four languages.
 - **3.2.4 (Nov 30):** Filament prices in the top menu also has the "New" label.
 - **3.2.5 (Nov 30):** The release notes in the footer list these updates and the 3.1 change. Clicking the version number next to the FilaShift name opens them.
+- **3.2.6 (Nov 30):** The version number link now reaches the notes on long pages too.
 
 None of these change conversion output, prices or affiliate settings.

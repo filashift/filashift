@@ -385,6 +385,10 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - CodeQL js/incomplete-sanitization #4, #5, #7, #8: string-to-regex now escapes every regex metacharacter (prusa-out.ts, engine.ts, check-qidi-flashprint-faq.mjs, check-file-filament-preview.mjs). Inputs were internal constants; no user-facing change.
 - Site counts updated to 239 (info page en/es/de/fr, README). WonderMaker public-file evidence re-run on 2.5.3 (17/18, identical); WonderMaker notes now say OrcaSlicer 2.5.3. The first release attempt stopped at check-header-theme (ZR PLA label hidden because the evidence still said 2.5.2); nothing was deployed.
 
+## 3.2.6 Version link on long pages (Nov 30 2026)
+
+Post-release live check of 3.2.5 failed on long pages (/, /es/parts, /de/filament): the smooth scroll stopped short because lazily rendered sections change height while scrolling. The link now scrolls instantly and re-aligns each frame until the notes stay put. check-version-notes.mjs now inserts 40 content-visibility sections above the footer to reproduce this (fails on 3.2.5 code, passes on 3.2.6). Lesson: local gates run without /data, so pages are shorter than production; run BASE=https://filashift.com node scripts/check-version-notes.mjs after release.
+
 ## 3.2.5 Release notes catch-up and version link (Nov 30 2026)
 
 David asked to check that the footer release notes match the changes. The footer now lists the 3.2.x updates (top-menu links, parts tips, localized sample fix) and restores the 3.1 line (lost when 3.2 replaced it) plus 3.1.1 (OrcaSlicer 2.5.3, 239 printers); docs/release-notes-3.2.md has an "Updates since 3.2.0" section. The header version number is now a link: it opens the footer release notes in place (#release-notes, no navigation). New gate check-version-notes.mjs runs after check-header-theme. Keep the footer patch list current with each 3.2.x release.
