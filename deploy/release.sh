@@ -43,6 +43,7 @@ node scripts/check-filament-fit.mjs
 node scripts/check-printers-search.mjs
 node scripts/check-qidi-flashprint-faq.mjs
 node scripts/check-slicer-error-faq.mjs
+node scripts/check-completion-scope.mjs
 node scripts/check-file-filament-preview.mjs
 node scripts/check-download-summary.mjs
 node scripts/check-flashforge-guide-demo.mjs
