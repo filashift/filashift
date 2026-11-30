@@ -61,6 +61,8 @@ node scripts/check-file-filament-preview.mjs
 node scripts/check-download-summary.mjs
 node scripts/check-flashforge-guide-demo.mjs
 node scripts/check-bulk-pack-total.mjs
+node scripts/check-parts-links.mjs
+TD="${TD:-$HOME/td}" PRUSA_FIXTURE="${PRUSA_FIXTURE:-${TD:-$HOME/td}/prusa_synth.3mf}" node scripts/check-parts-guide.mjs
 # Always validate this candidate, never a BASE override pointing at the old site.
 BASE= node scripts/check-converter-width.mjs
 BASE= node scripts/check-evidence.mjs
