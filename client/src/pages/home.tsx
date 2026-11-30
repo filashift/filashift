@@ -236,6 +236,19 @@ export default function Home() {
     },
     [],
   );
+  useEffect(() => {
+    let depth = 0;
+    const files = (e: DragEvent) => Array.from(e.dataTransfer?.types || []).includes("Files");
+    const enter = (e: DragEvent) => { if (files(e)) { e.preventDefault(); depth++; setDrag(true); } };
+    const over = (e: DragEvent) => { if (files(e)) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "copy"; } };
+    const clear = () => { depth = 0; setDrag(false); };
+    const leave = (e: DragEvent) => { if (files(e) && --depth <= 0) clear(); };
+    const drop = (e: DragEvent) => { clear(); if (files(e)) { e.preventDefault(); void addFiles(Array.from(e.dataTransfer!.files)); } };
+    window.addEventListener("dragenter", enter); window.addEventListener("dragover", over);
+    window.addEventListener("dragleave", leave); window.addEventListener("drop", drop); window.addEventListener("dragend", clear);
+    return () => { window.removeEventListener("dragenter", enter); window.removeEventListener("dragover", over);
+      window.removeEventListener("dragleave", leave); window.removeEventListener("drop", drop); window.removeEventListener("dragend", clear); };
+  }, [addFiles]);
   const runConvert = async (id: string) => {
     const job = jobsRef.current.find((j) => j.id === id);
     const session = pool.get(id);
@@ -423,6 +436,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
+      {drag && <div className="pointer-events-none fixed inset-1 z-[100] grid place-items-center rounded-xl border-4 border-dashed border-primary bg-background/75" data-testid="drop-active"><span className="rounded bg-card p-4 font-semibold shadow">Release to add files</span></div>}
 
       <Hero printers={printers.length || 237} brands={new Set(printers.map((p) => p.vendor)).size || 16} />
 
@@ -441,16 +455,6 @@ export default function Home() {
             <label
               id="add"
               htmlFor="file-input"
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDrag(true);
-              }}
-              onDragLeave={() => setDrag(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDrag(false);
-                if (e.dataTransfer.files?.length) addFiles(e.dataTransfer.files);
-              }}
               className={cn(
                 "card-lift flex scroll-mt-24 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-card bg-gradient-to-b from-primary/[0.06] to-transparent to-70% px-6 text-center transition-colors",
                 jobs.length ? "py-6" : "py-14",
