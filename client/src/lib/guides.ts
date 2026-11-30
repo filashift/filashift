@@ -469,6 +469,54 @@ export const GUIDES: Guide[] = [
     ],
     updated: "2026-11-25",
   },
+  {
+    slug: "why-convert-3mf",
+    title: "Why convert a 3MF instead of just opening it in your slicer?",
+    meta: "Why convert a 3MF for another 3D printer? | FilaShift",
+    desc: "When opening a 3MF in your slicer is enough, and when converting it keeps the colors, plates and print settings that another slicer would drop. With the exact messages Bambu Studio and OrcaSlicer show.",
+    intro: "A 3MF project made for one printer often opens in another slicer, so why convert it? For a simple single-color model, opening it and switching printers is often enough. Projects saved by a different slicer, and multicolor or multi-plate projects, are where a conversion helps.",
+    steps: [
+      "Check which slicer saved the project and which slicer you print with.",
+      "If it is the same slicer and the model prints in one color, open it with File → Open Project and switch to your printer.",
+      "Otherwise, drop the 3MF into FilaShift, pick your printer and check where each color goes.",
+      "Convert and " + OPEN.charAt(0).toLowerCase() + OPEN.slice(1),
+    ],
+    cta: "Open the converter",
+    sections: [
+      {
+        h: "When opening the file is enough",
+        p: ["If the project was saved by the slicer you use and prints in one color, open it with File → Open Project, choose your printer and slice. Check the print settings, because they were chosen for the designer's printer."],
+      },
+      {
+        h: "What another slicer may drop",
+        list: [
+          "Bambu Studio 02.09.01.70 opens projects saved by other slicers, such as PrusaSlicer, with only the shapes and colors: \"The 3mf is not from Bambu Lab, load geometry data and color data only.\"",
+          "OrcaSlicer 2.5.2 opens PrusaSlicer projects with only the shapes: \"The 3MF is not supported by OrcaSlicer, loading geometry data only.\"",
+          "OrcaSlicer 2.5.2 flags some values in newer Bambu Studio projects as invalid and asks you to correct them before slicing.",
+        ],
+      },
+      {
+        h: "What a conversion keeps",
+        list: [
+          "Painted colors and filament assignments, mapped to your printer's slots. You can check each one before converting.",
+          "Every plate, re-centered on your bed.",
+          "The designer's print settings, adapted to your printer, with every change listed in the report. From PrusaSlicer projects, speeds and line widths use your printer's defaults.",
+          "Your printer's own bed size, nozzle and start and end G-code.",
+        ],
+      },
+      {
+        h: "What it can't do",
+        list: [
+          "Make every printer print the same: different printers need different speeds, temperatures and limits. Always check the preview and slice it yourself.",
+          "Add slots: with fewer slots than colors, similar colors share a slot, or FilaShift can add filament-change pauses when colors sit at different heights.",
+        ],
+      },
+    ],
+    faq: [
+      { q: "Do I need FilaShift if my slicer opens the file?", a: "Not always. If the project opened with its printer and print settings and prints in one color, you can switch printers in your slicer. If the slicer showed a geometry-only message, or the colors and plates matter, convert the original 3MF instead." },
+    ],
+    updated: "2026-11-29",
+  },
 ];
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);

@@ -448,4 +448,50 @@ export const GUIDES_DE: Record<string, GuideText> = {
       },
     ],
   },
+  "why-convert-3mf": {
+    title: "Warum eine 3MF-Datei konvertieren, statt sie einfach im Slicer zu öffnen?",
+    meta: "Warum eine 3MF-Datei für einen anderen 3D-Drucker konvertieren? | FilaShift",
+    desc: "Wann das Öffnen einer 3MF-Datei im Slicer reicht und wann eine Konvertierung Farben, Druckplatten und Druckeinstellungen erhält, die ein anderer Slicer verwerfen würde. Mit den genauen Meldungen von Bambu Studio und OrcaSlicer.",
+    intro: "Ein 3MF-Projekt für einen Drucker lässt sich oft auch in einem anderen Slicer öffnen. Warum also konvertieren? Bei einem einfachen einfarbigen Modell reicht es oft, die Datei zu öffnen und den Drucker zu wechseln. Bei Projekten aus einem anderen Slicer und bei mehrfarbigen Projekten oder Projekten mit mehreren Druckplatten hilft eine Konvertierung.",
+    steps: [
+      "Prüfen Sie, mit welchem Slicer das Projekt gespeichert wurde und mit welchem Slicer Sie drucken.",
+      "Ist es derselbe Slicer und wird das Modell einfarbig gedruckt, öffnen Sie es mit Datei → Projekt öffnen und wechseln Sie zu Ihrem Drucker.",
+      "Andernfalls ziehen Sie die 3MF-Datei in FilaShift, wählen Ihren Drucker und prüfen, wohin jede Farbe kommt.",
+      "Konvertieren und " + OPEN.charAt(0).toLowerCase() + OPEN.slice(1),
+    ],
+    cta: "Zum Konverter",
+    sections: [
+      {
+        h: "Wann das Öffnen der Datei reicht",
+        p: ["Wenn das Projekt mit Ihrem Slicer gespeichert wurde und einfarbig gedruckt wird, öffnen Sie es mit Datei → Projekt öffnen, wählen Ihren Drucker und slicen. Prüfen Sie die Druckeinstellungen, denn sie wurden für den Drucker des Designers gewählt."],
+      },
+      {
+        h: "Was ein anderer Slicer verwerfen kann",
+        list: [
+          "Bambu Studio 02.09.01.70 öffnet Projekte aus anderen Slicern wie PrusaSlicer nur mit Formen und Farben: „Die 3MF-Datei stammt nicht von Bambu Lab, nur Geometrie- und Farbdaten werden geladen.“",
+          "OrcaSlicer 2.5.2 öffnet PrusaSlicer-Projekte nur mit den Formen: „Der 3MF stammt nicht vom OrcaSlicer, lade nur die Geometriedaten.“",
+          "OrcaSlicer 2.5.2 markiert einige Werte in neueren Bambu-Studio-Projekten als ungültig und bittet Sie, sie vor dem Slicen zu korrigieren.",
+        ],
+      },
+      {
+        h: "Was eine Konvertierung erhält",
+        list: [
+          "Bemalte Farben und Filamentzuordnungen, auf die Slots Ihres Druckers verteilt. Sie können jede vor dem Konvertieren prüfen.",
+          "Jede Druckplatte, neu auf Ihrem Druckbett zentriert.",
+          "Die Druckeinstellungen des Designers, an Ihren Drucker angepasst, mit jeder Änderung im Bericht. Bei PrusaSlicer-Projekten verwenden Geschwindigkeiten und Linienbreiten die Standardwerte Ihres Druckers.",
+          "Bettgröße, Düse sowie Start- und End-G-Code aus dem Profil Ihres Druckers.",
+        ],
+      },
+      {
+        h: "Was sie nicht kann",
+        list: [
+          "Jeden Drucker gleich drucken lassen: Verschiedene Drucker brauchen unterschiedliche Geschwindigkeiten, Temperaturen und Grenzen. Prüfen Sie immer die Vorschau und slicen Sie selbst.",
+          "Slots hinzufügen: Bei weniger Slots als Farben teilen sich ähnliche Farben einen Slot, oder FilaShift fügt Filamentwechsel-Pausen ein, wenn die Farben auf verschiedenen Höhen liegen.",
+        ],
+      },
+    ],
+    faq: [
+      { q: "Brauche ich FilaShift, wenn mein Slicer die Datei öffnet?", a: "Nicht immer. Wenn sich das Projekt mit seinem Drucker und seinen Druckeinstellungen geöffnet hat und einfarbig gedruckt wird, können Sie den Drucker im Slicer wechseln. Wenn der Slicer eine Meldung gezeigt hat, dass nur die Geometrie geladen wird, oder wenn Farben und Druckplatten wichtig sind, konvertieren Sie die originale 3MF-Datei." },
+    ],
+  },
 };

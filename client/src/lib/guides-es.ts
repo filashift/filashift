@@ -450,4 +450,50 @@ export const GUIDES_ES: Record<string, GuideText> = {
       },
     ],
   },
+  "why-convert-3mf": {
+    title: "¿Por qué convertir un 3MF en lugar de abrirlo en tu laminador?",
+    meta: "¿Por qué convertir un 3MF para otra impresora 3D? | FilaShift",
+    desc: "Cuándo basta con abrir un 3MF en tu laminador y cuándo convertirlo conserva los colores, las placas y los ajustes de impresión que otro laminador descartaría. Con los avisos exactos de Bambu Studio y OrcaSlicer.",
+    intro: "Un proyecto 3MF hecho para una impresora a menudo se abre en otro laminador, así que ¿por qué convertirlo? Para un modelo sencillo de un solo color, suele bastar con abrirlo y cambiar de impresora. La conversión ayuda con proyectos guardados por otro laminador y con proyectos multicolor o de varias placas.",
+    steps: [
+      "Comprueba qué laminador guardó el proyecto y con qué laminador imprimes.",
+      "Si es el mismo laminador y el modelo se imprime en un color, ábrelo con Archivo → Abrir proyecto y cambia a tu impresora.",
+      "Si no, suelta el 3MF en FilaShift, elige tu impresora y revisa a dónde va cada color.",
+      "Convierte y " + OPEN.charAt(0).toLowerCase() + OPEN.slice(1),
+    ],
+    cta: "Abrir el convertidor",
+    sections: [
+      {
+        h: "Cuándo basta con abrir el archivo",
+        p: ["Si el proyecto se guardó con el laminador que usas y se imprime en un color, ábrelo con Archivo → Abrir proyecto, elige tu impresora y lamina. Revisa los ajustes de impresión, porque se eligieron para la impresora del diseñador."],
+      },
+      {
+        h: "Lo que otro laminador puede descartar",
+        list: [
+          "Bambu Studio 02.09.01.70 abre los proyectos guardados por otros laminadores, como PrusaSlicer, solo con las formas y los colores: «El 3mf no es de Bambu Lab, solo se cargan los datos de geometría y color.»",
+          "OrcaSlicer 2.5.2 abre los proyectos de PrusaSlicer solo con las formas: «El 3MF no es de Orca Slicer, cargando sólo datos de geometría.»",
+          "OrcaSlicer 2.5.2 marca como inválidos algunos valores de los proyectos recientes de Bambu Studio y te pide corregirlos antes de laminar.",
+        ],
+      },
+      {
+        h: "Lo que conserva una conversión",
+        list: [
+          "Los colores pintados y las asignaciones de filamento, asignados a las ranuras de tu impresora. Puedes revisar cada uno antes de convertir.",
+          "Todas las placas, centradas de nuevo en tu cama.",
+          "Los ajustes de impresión del diseñador, adaptados a tu impresora, con cada cambio indicado en el informe. En los proyectos de PrusaSlicer, las velocidades y los anchos de línea usan los valores predeterminados de tu impresora.",
+          "El tamaño de cama, la boquilla y el G-code de inicio y fin propios de tu impresora.",
+        ],
+      },
+      {
+        h: "Lo que no puede hacer",
+        list: [
+          "Hacer que todas las impresoras impriman igual: cada impresora necesita velocidades, temperaturas y límites distintos. Revisa siempre la vista previa y lamina tú mismo.",
+          "Añadir ranuras: con menos ranuras que colores, los colores parecidos comparten ranura, o FilaShift puede añadir pausas para cambio de filamento cuando los colores están a distintas alturas.",
+        ],
+      },
+    ],
+    faq: [
+      { q: "¿Necesito FilaShift si mi laminador abre el archivo?", a: "No siempre. Si el proyecto se abrió con su impresora y sus ajustes de impresión y se imprime en un color, puedes cambiar de impresora en tu laminador. Si el laminador mostró un aviso de solo geometría, o te importan los colores y las placas, convierte el 3MF original." },
+    ],
+  },
 };

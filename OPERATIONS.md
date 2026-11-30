@@ -173,7 +173,7 @@ is live. The workflow cannot deploy, push, or roll back a release.
 ## Test results page, printer requests, Nov 2026 guides (branch feat/content-pages)
 - `/tested` (client/src/pages/tested.tsx) reads `/profiles/tested.json` and `/profiles/index.json` in the browser: summary, plain-language test method (software slice tests, not physical prints), searchable table with brand/slicer filters (`?q=`, `?brand=`, `?slicer=`), Dataset JSON-LD, prerendered and in the sitemap. Linked from the home Brands section and the footer.
 - "Request a printer" (client/src/components/printer-request.tsx) opens from the printer picker's empty search state, the home Brands section and `/tested`. It has no email field. Needs the updated deploy/filashift-api.py; the old API rejects requests.
-- Three guides dated 2026-11-25 in guides.ts / guides-es.ts: `creality-print-to-bambu`, `bambu-to-prusaslicer-mmu3-xl`, `bambu-h3c-p3c-multicolour` (Printer conversion topic; check-guide-seo expects 9 there).
+- Three guides dated 2026-11-25 in guides.ts / guides-es.ts: `creality-print-to-bambu`, `bambu-to-prusaslicer-mmu3-xl`, `bambu-h3c-p3c-multicolour` (Printer conversion topic; check-guide-seo expects 10 there, including `why-convert-3mf` (2026-11-29)).
 - Test: `npm run build && node scripts/prerender.mjs && node scripts/check-content-pages.mjs` (EN/ES at 1280, 320 and iPhone 13 webkit; mocks `/api/report`; `SHOTS=dir` saves screenshots).
 
 ## Batch conversion and 3D colour preview (branch feat/converter-batch-preview)

@@ -920,6 +920,7 @@ function WhyConvert() {
           </li>
         ))}
       </ul>
+      <Link href="/guides/why-convert-3mf" className="mt-4 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline" data-testid="link-why-convert">Read the full explainer →</Link>
     </section>
   );
 }

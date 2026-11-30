@@ -448,4 +448,50 @@ export const GUIDES_FR: Record<string, GuideText> = {
       },
     ],
   },
+  "why-convert-3mf": {
+    title: "Pourquoi convertir un 3MF au lieu de l'ouvrir dans votre trancheur ?",
+    meta: "Pourquoi convertir un 3MF pour une autre imprimante 3D ? | FilaShift",
+    desc: "Quand il suffit d'ouvrir un 3MF dans votre trancheur, et quand la conversion garde les couleurs, les plateaux et les réglages d'impression qu'un autre trancheur abandonnerait. Avec les messages exacts de Bambu Studio et d'OrcaSlicer.",
+    intro: "Un projet 3MF fait pour une imprimante s'ouvre souvent dans un autre trancheur : pourquoi le convertir ? Pour un modèle simple d'une seule couleur, il suffit souvent de l'ouvrir et de changer d'imprimante. La conversion aide pour les projets enregistrés par un autre trancheur et pour les projets multicolores ou à plusieurs plateaux.",
+    steps: [
+      "Vérifiez quel trancheur a enregistré le projet et avec quel trancheur vous imprimez.",
+      "S'il s'agit du même trancheur et que le modèle s'imprime en une couleur, ouvrez-le avec Fichier → Ouvrir un projet et passez à votre imprimante.",
+      "Sinon, déposez le 3MF dans FilaShift, choisissez votre imprimante et vérifiez où va chaque couleur.",
+      "Convertissez et " + OPEN.charAt(0).toLowerCase() + OPEN.slice(1),
+    ],
+    cta: "Ouvrir le convertisseur",
+    sections: [
+      {
+        h: "Quand il suffit d'ouvrir le fichier",
+        p: ["Si le projet a été enregistré avec votre trancheur et s'imprime en une couleur, ouvrez-le avec Fichier → Ouvrir un projet, choisissez votre imprimante et tranchez. Vérifiez les réglages d'impression, car ils ont été choisis pour l'imprimante du créateur."],
+      },
+      {
+        h: "Ce qu'un autre trancheur peut abandonner",
+        list: [
+          "Bambu Studio 02.09.01.70 ouvre les projets enregistrés par d'autres trancheurs, comme PrusaSlicer, avec seulement les formes et les couleurs : « Le 3mf ne provient pas de Bambu Lab, seules les données géométriques et de couleur seront chargées. »",
+          "OrcaSlicer 2.5.2 ouvre les projets PrusaSlicer avec seulement les formes : « Le 3MF n'est pas pris en charge par OrcaSlicer, chargement des données géométriques uniquement. »",
+          "OrcaSlicer 2.5.2 signale comme invalides certaines valeurs des projets Bambu Studio récents et vous demande de les corriger avant de trancher.",
+        ],
+      },
+      {
+        h: "Ce que garde une conversion",
+        list: [
+          "Les couleurs peintes et les attributions de filament, réparties sur les emplacements de votre imprimante. Vous pouvez vérifier chacune avant de convertir.",
+          "Chaque plateau, recentré sur votre lit.",
+          "Les réglages d'impression du créateur, adaptés à votre imprimante, avec chaque modification listée dans le rapport. Pour les projets PrusaSlicer, les vitesses et largeurs de ligne utilisent les valeurs par défaut de votre imprimante.",
+          "La taille du lit, la buse et le G-code de début et de fin propres à votre imprimante.",
+        ],
+      },
+      {
+        h: "Ce qu'elle ne peut pas faire",
+        list: [
+          "Faire imprimer toutes les imprimantes de la même façon : chaque imprimante a besoin de vitesses, de températures et de limites différentes. Vérifiez toujours l'aperçu et tranchez vous-même.",
+          "Ajouter des emplacements : avec moins d'emplacements que de couleurs, les couleurs proches partagent un emplacement, ou FilaShift peut ajouter des pauses de changement de filament quand les couleurs sont à des hauteurs différentes.",
+        ],
+      },
+    ],
+    faq: [
+      { q: "Ai-je besoin de FilaShift si mon trancheur ouvre le fichier ?", a: "Pas toujours. Si le projet s'est ouvert avec son imprimante et ses réglages d'impression et s'imprime en une couleur, vous pouvez changer d'imprimante dans votre trancheur. Si le trancheur a affiché un message indiquant que seule la géométrie est chargée, ou si les couleurs et les plateaux comptent, convertissez le 3MF d'origine." },
+    ],
+  },
 };
