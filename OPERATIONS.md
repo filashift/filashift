@@ -337,3 +337,7 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 ## Swap-pause evidence, E2 (Nov 29 2026)
 - Bench-only tooling, with no change to the site or the converter. `scripts/make-pause-control.py` turns the Prusa fixture's A1 conversion into a 20+20 mm two-part tower with any source pause removed. `SLOTS=1 npx tsx scripts/pauses.ts` then plans exactly one swap at 20 mm. `OUTPUT=prusa` writes native PrusaSlicer output (slice with `PRUSA_ADAPTER=$PWD/scripts/prusa-slicer-wrapper.sh`).
 - Ops recheck (virtual bench, not hardware evidence): A1/Bambu gives M400 U1, Ender-3 V3 SE/Orca gives M25, MK4S native/Prusa gives M600. Each was one pause before the first 20.2 mm layer, rc 0, check-gcode PASS. This shows only these three printers. No catalog-wide or hardware claim. Dev handoff dev/e2-pause-evidence 8e32065.
+
+## Converter-wide file drop, E6 (Nov 29 2026)
+- The whole converter page accepts dropped files through the existing local intake. It only reacts to drags that carry files: text and link drags are ignored, and the "Release to add files" overlay clears on drop, leave or dragend. Dev handoff dev/e6-intake b777778 (cherry-picked onto master).
+- Ops checks: a dropped .txt is rejected ("Choose a 3MF project or STL model") with no card. A footer drop gives exactly one card. The file picker is unchanged.
