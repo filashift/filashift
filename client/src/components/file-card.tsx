@@ -129,7 +129,7 @@ export function FileCard({
   const heavy = !job.result && !a?.error && !job.error ? bigModelWarning(a?.triangles, job.size) : null;
 
   return (
-    <article className="overflow-hidden rounded-xl border border-card-border bg-card" data-testid={`card-file-${job.id}`}>
+    <article className="overflow-clip rounded-xl border border-card-border bg-card" data-testid={`card-file-${job.id}`}>
       <header className="flex items-start gap-3 border-b border-card-border p-4">
         <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-card-border bg-muted">
           {job.thumbUrl ? (
@@ -245,7 +245,7 @@ export function FileCard({
                     </div>
                   </div>
                   <Select disabled={working} value={String(v)} onValueChange={(s) => onMap(f.index, parseInt(s))}>
-                    <SelectTrigger className="h-9 w-[132px] shrink-0" data-testid={`select-slot-${job.id}-${f.index}`}>
+                    <SelectTrigger className="h-11 w-[132px] shrink-0 sm:h-9" data-testid={`select-slot-${job.id}-${f.index}`}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -332,7 +332,7 @@ export function FileCard({
           )}
 
           <Button
-            className="mt-4 w-full"
+            className="sticky bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 mt-4 min-h-11 w-full shadow-md sm:static sm:min-h-0 sm:shadow-none"
             onClick={onConvert}
             disabled={!canConvert || working}
             data-testid={`button-convert-${job.id}`}
