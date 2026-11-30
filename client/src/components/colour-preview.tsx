@@ -11,6 +11,7 @@ import { planPauses } from "@/engine/mapping";
 const ModelViewer = lazy(() => import("@/components/model-viewer"));
 
 export interface PreviewRequest {
+  bed?: [number,number];
   jobId: string;
   fileName: string;
   target: string;
@@ -83,7 +84,7 @@ export function ColourPreviewDialog({
               </p>
             }
           >
-            <ModelViewer mesh={mesh} rows={request.rows} beforeLabel="Original" afterLabel={`Converted · ${request.target}`} />
+            <ModelViewer mesh={mesh} bed={request.bed} rows={request.rows} beforeLabel="Original" afterLabel={`Converted · ${request.target}`} />
           </Suspense>
         )}
       </DialogContent>

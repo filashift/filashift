@@ -58,11 +58,13 @@ function colourAttr(fil: Uint8Array, colours: Map<number, string>): BufferAttrib
 }
 
 export default function ModelViewer({
+  bed,
   mesh,
   rows,
   beforeLabel,
   afterLabel,
 }: {
+  bed?: [number,number];
   mesh: PreviewMesh;
   rows: PreviewRow[];
   beforeLabel: string;
@@ -117,7 +119,7 @@ export default function ModelViewer({
     const box = gA.boundingBox || new Box3(new Vector3(), new Vector3(1, 1, 1));
     const centre = box.getCenter(new Vector3());
     const size = box.getSize(new Vector3());
-    const radius = Math.max(size.length() / 2, 1);
+    const radius = Math.max(size.length() / 2, bed ? Math.hypot(...bed)/2 : 0, 1);
     const mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0, side: DoubleSide, flatShading: true });
 
     const scenes = [gA, gB].map((g) => {
@@ -127,6 +129,11 @@ export default function ModelViewer({
       s.add(m);
       const grid = new GridHelper(Math.ceil((Math.max(size.x, size.y) * 1.4) / 10) * 10 || 10, 10, 0x8a94a6, 0xc4cad4);
       grid.rotation.x = Math.PI / 2;
+      if (bed && g === gB) {
+        grid.geometry.computeBoundingBox();
+        const side = 2 * grid.geometry.boundingBox!.max.x;
+        grid.scale.set(bed[0]/side, 1, bed[1]/side);
+      }
       (grid.material as any).transparent = true;
       (grid.material as any).opacity = 0.5;
       s.add(grid);
@@ -204,7 +211,7 @@ export default function ModelViewer({
       renderer.domElement.remove();
       el.removeAttribute("data-ready");
     };
-  }, [mesh, plate, rows, gl]);
+  }, [mesh, plate, rows, gl, bed]);
 
   useEffect(() => renderRef.current(), [mode]);
 

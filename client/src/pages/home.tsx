@@ -430,6 +430,7 @@ export default function Home() {
     setPreview({
       jobId: j.id,
       fileName: j.name,
+      bed: profile?.bed,
       target: j.result?.report.target || target?.model || "",
       rows: previewRows(j.analysis, j.map, { report: j.result?.report, pauses: j.pauses, slots }),
     });
