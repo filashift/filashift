@@ -1,4 +1,5 @@
 import { useState } from "react";
+import {SpoolCheck} from "./spool-check";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -218,6 +219,7 @@ export function FileCard({
             {overSlots&&!job.pauses&&<p>{T("Some colors will share a slot.")}</p>}
             {!!a.translatedFrom?.dropped.length&&<p>{T("Settings without an equivalent: ")}{a.translatedFrom.dropped.join(", ")}.</p>}
           </details>
+          <SpoolCheck a={a} map={job.map} pauses={!!job.pauses}/>
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h4 className="text-sm font-medium">Filament → slot</h4>
             <span className="text-xs text-muted-foreground">

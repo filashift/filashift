@@ -809,6 +809,27 @@ export function analyze(bytes: Uint8Array, fileName: string, onStage?: (stage: s
   const presets = SS.filament_settings_id ? filVector(SS.filament_settings_id, nfil, selfIndex, variants) : Array(nfil).fill("");
 
   const use = analyzeUse(e, SS, nfil, objects, msXml);
+  // Never substitute the paint/part usage score for measured grams. A partial
+  // slice is not an estimate for every plate in the project.
+  const sliceInfo = findEntry(e,"Metadata/slice_info.config");
+  if (sliceInfo && e[sliceInfo].length < 2_000_000) {
+    const blocks = [...dec(e[sliceInfo]).matchAll(/<plate\b[^>]*>([\s\S]*?)<\/plate>/g)];
+    const sums: Record<number,number> = {}, seen = new Set<number>();
+    const attr = (tag:string,key:string) => new RegExp(`\\b${key}=["']([^"']+)["']`).exec(tag)?.[1];
+    const complete = blocks.length === a.plates.length && blocks.every(([,body]) => {
+      const idxTag = [...body.matchAll(/<metadata\b[^>]*>/g)].map(m=>m[0]).find(t=>attr(t,"key")==="index");
+      const plate = Number(idxTag && attr(idxTag,"value"));
+      if (!a.plates.some(p=>p.id===plate) || seen.has(plate)) return false;
+      seen.add(plate);
+      const rows = [...body.matchAll(/<filament\b[^>]*>/g)];
+      return rows.length > 0 && rows.every(([tag]) => {
+        const id=Number(attr(tag,"id")), raw=attr(tag,"used_g"), g=Number(raw);
+        if (!Number.isInteger(id)||id<1||id>nfil||!raw?.trim()||!Number.isFinite(g)||g<0) return false;
+        sums[id]=(sums[id]||0)+g; return true;
+      });
+    });
+    if (complete && seen.size) a.sourceGrams=sums;
+  }
   try {
     a.stacks = filamentStacks(e, dec(e[findEntry(e, ROOT_MODEL)!]), objects, a.plates);
   } catch {

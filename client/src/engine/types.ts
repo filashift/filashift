@@ -72,6 +72,7 @@ export interface PlateInfo {
 }
 
 export interface Analysis {
+  sourceGrams?: Record<number,number>;
   fileName: string;
   fileSize: number;
   kind: SourceKind;
