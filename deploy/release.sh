@@ -31,6 +31,7 @@ else
   LATEST=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sed 's/^v//' | sort -V | tail -1)
   [[ -z "$LATEST" || "$(printf '%s\n%s\n' "$LATEST" "$VERSION" | sort -V | tail -1)" == "$VERSION" ]] || { echo "Version $VERSION is lower than released v$LATEST." >&2; exit 1; }
 fi
+node scripts/check-release-notes.mjs
 npx tsc --noEmit -p .
 VITE_RELEASE_SHA="$REV" VITE_APP_VERSION="$VERSION" npm run build
 mkdir -p dist/public/downloads
