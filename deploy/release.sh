@@ -111,7 +111,13 @@ done
 curl -s https://filashift.com/ | grep -q "v$VERSION" || { echo "CHECK FAILED - live header does not show v$VERSION; run --rollback"; exit 1; }
 $SSH "$HOST" "printf 'release %s v%s %s\n' '$REV' '$VERSION' \"\$(date -u +%FT%TZ)\" >> /var/log/filashift-releases.log"
 # IndexNow (Bing etc.): only after a passing smoke test, and never fatal; it logs the HTTP status.
-node scripts/indexnow.mjs || echo "IndexNow: ping failed (non-fatal)"
+# Only pages that changed since the previous release (now plateshift.old) are sent; see scripts/indexnow.mjs.
+mkdir -p "$TMP/prev"
+$SSH "$HOST" 'cd /var/www/plateshift.old && find . \( -name index.html -o -name sitemap.xml \) -print0 | tar czf - --null -T -' 2>/dev/null | tar xzf - -C "$TMP/prev" 2>/dev/null || echo "IndexNow: previous release not readable; sending every sitemap URL"
+INDEXNOW=$(node scripts/indexnow.mjs --prev "$TMP/prev" 2>&1 || echo "IndexNow: ping failed (non-fatal)")
+echo "$INDEXNOW"
+INDEXNOW_LAST=$(printf '%s\n' "$INDEXNOW" | tail -1 | tr -cd '[:print:]' | cut -c1-160)
+printf '%s\n' "$(date -u +%FT%TZ) v$VERSION $INDEXNOW_LAST" | $SSH "$HOST" 'cat >> /var/log/filashift-releases.log' || true
 if ! git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
   GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-David Jackson}" GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-dgjackson05@gmail.com}" \
     git tag -a "v$VERSION" "$REV" -m "FilaShift $VERSION: $(git log -1 --format=%s "$REV")"
