@@ -385,6 +385,10 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - CodeQL js/incomplete-sanitization #4, #5, #7, #8: string-to-regex now escapes every regex metacharacter (prusa-out.ts, engine.ts, check-qidi-flashprint-faq.mjs, check-file-filament-preview.mjs). Inputs were internal constants; no user-facing change.
 - Site counts updated to 239 (info page en/es/de/fr, README). WonderMaker public-file evidence re-run on 2.5.3 (17/18, identical); WonderMaker notes now say OrcaSlicer 2.5.3. The first release attempt stopped at check-header-theme (ZR PLA label hidden because the evidence still said 2.5.2); nothing was deployed.
 
+## Parts tag step 2 (Dec 1 2026, 11:00 CT)
+
+PM-authorized config-only change (no release): /var/www/filashift-data/config.json amazonPartsReportTag filashift-parts-20 -> filashift-report0c-20 (zero, c; never filashift-report-20). amazonPartsPageTag stays filashift-parts-20 and amazonTag stays filashift-20. Backup: config.json.bak-1796144437 (also config.json.bak). Verified live in Playwright: /parts in en/es/de/fr all 8 Amazon links filashift-parts-20; conversion report parts block (x1c_paint.3mf -> Creator 5 Pro) all 8 links filashift-report0c-20; the other home Amazon links and /filament, /es/filament use filashift-20.
+
 ## Live check flake: guides topic tiles (Dec 1 2026)
 
 The GitHub "live release checks" run for tag v3.2.13 failed once in check-guide-seo.mjs: on /es/guides the topic-tile click landed on prerendered markup before React hydrated, so focus did not move. The rerun passed; this was not a site regression. The test now waits for React to attach to the tile before clicking (tooling only, ships with the next release).
