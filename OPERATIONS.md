@@ -385,6 +385,10 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - CodeQL js/incomplete-sanitization #4, #5, #7, #8: string-to-regex now escapes every regex metacharacter (prusa-out.ts, engine.ts, check-qidi-flashprint-faq.mjs, check-file-filament-preview.mjs). Inputs were internal constants; no user-facing change.
 - Site counts updated to 239 (info page en/es/de/fr, README). WonderMaker public-file evidence re-run on 2.5.3 (17/18, identical); WonderMaker notes now say OrcaSlicer 2.5.3. The first release attempt stopped at check-header-theme (ZR PLA label hidden because the evidence still said 2.5.2); nothing was deployed.
 
+## 3.2.15 Search metadata lengths, ws update (Dec 1 2026)
+
+PM-approved Advertising work order via Development: dev/metadata-lengths @ 32cdacb. Unique titles (37-60 chars) and descriptions (129-155) for all 93 sitemap pages, with matching OG/Twitter tags. prerender.mjs now runs scripts/check-search-metadata.py on the finished HTML, so it gates every release. Also fixed Dependabot alert #1 (high): ws 8.22.0 -> 8.23.1 (GHSA-37g9-w4hg-h9qr), lockfile only. ws and @supabase/supabase-js are unused template dependencies, not shipped to the browser.
+
 ## IndexNow: changed pages only (3.2.14, Dec 1 2026)
 
 Work order from the Advertising planning session (approved by David). After the smoke test, release.sh copies the previous release's index.html files and sitemap.xml from /var/www/plateshift.old and runs `scripts/indexnow.mjs --prev DIR`. Only pages whose prerendered HTML changed (ignoring version, SHAs and hashed asset names), or that are new to the sitemap, are sent; a change in any language sends all four variants. With nothing changed, no ping is sent. If the previous release can't be read, it sends every sitemap URL and says so. `--all` sends the full sitemap (used once on Dec 1 for the initial submission). The result line (HTTP status) is appended to /var/log/filashift-releases.log. Failures never block a release: verified with INDEXNOW_ENDPOINT pointed at a bad URL (HTTP 400 and DNS failure, exit 0). Rollback (`--rollback`) never pings. Server-side only; no client change.

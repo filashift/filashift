@@ -26,5 +26,6 @@ Conversion runs in your browser as before and the downloaded project is unchange
 - **3.2.12 (Nov 30):** Maintenance: language packs are now picked from a fixed list of the four supported languages (code-scanning hardening, no visible change).
 - **3.2.13 (Dec 1):** The printer list now labels each result with its bed size in mm and how many filaments it holds (for example "180×180 mm · 1 filament"), in all four languages.
 - **3.2.14 (Dec 1):** Maintenance: search engines that use IndexNow (such as Bing) are told only about pages that changed in each release. No visible change.
+- **3.2.15 (Dec 1):** Every page now has its own search and sharing title and description, sized for search results, in all four languages. Also a security update to a build tool package.
 
 None of these change conversion output, prices or affiliate settings.
