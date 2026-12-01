@@ -5,7 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import type { PrinterIndexEntry } from "@/engine/types";
 import { cn } from "@/lib/utils";
-import { useT } from "@/lib/i18n";
+import { translateUi, useT } from "@/lib/i18n";
 import demo from "../../public/samples/test-results.json";
 import { verifiedZrPla, ZR_PLA_LABEL, ZR_MIX_NOTE } from "@/lib/zr-verification";
 import { RequestPrinterButton } from "@/components/printer-request";
@@ -147,14 +147,14 @@ export function PrinterPicker({
         setOpen(false);
       }}
       data-testid={`option-printer-${p.id}`}
-      className="flex items-center gap-2"
+      className="flex flex-wrap items-center gap-x-2 gap-y-0.5 sm:flex-nowrap"
     >
       <Check className={cn("h-4 w-4 shrink-0", value === p.id || exclude?.includes(p.id) ? "opacity-100" : "opacity-0")} />
       <span className="flex-1 truncate">{p.model}</span>
       {tested?.printers[p.id]?.ok && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="Slicer-tested" />}
       {tested?.printers[p.id] && !tested.printers[p.id].ok && <span className="text-xs text-muted-foreground">{tested.printers[p.id].passed ? "Partial pass" : tested.printers[p.id].tests ? "Not yet passed" : "Unverified"}</span>}
-      <span className="font-mono text-xs text-muted-foreground">
-        {p.bed[0]}×{p.bed[1]} · {p.slots}
+      <span className="basis-full pl-6 font-mono text-xs text-muted-foreground sm:basis-auto sm:pl-0">
+        {p.bed[0]}×{p.bed[1]} mm · {translateUi(p.slots === 1 ? "1 filament" : `${p.slots} slots`)}
       </span>
     </CommandItem>
   );
