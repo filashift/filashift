@@ -4,7 +4,7 @@ import {preview} from "vite";
 import {chromium} from "playwright-core";
 const srv=await preview({configFile:false,build:{outDir:"dist/public"},preview:{host:"127.0.0.1",port:0}});
 const url=`http://127.0.0.1:${srv.httpServer.address().port}`;
-const b=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()});
+const b=await chromium.launch({executablePath:process.env.CHROME||`${process.env.HOME}/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome`});
 try{
   for(const [lang,one,multi] of [["en","1 filament","4 slots"],["de","1 Filament","4 Slots"],["es","1 filamento","4 ranuras"],["fr","1 filament","4 emplacements"]]){
     const p=await b.newPage({viewport:{width:lang==="en"?1280:375,height:820},serviceWorkers:"block"}),posts=[];

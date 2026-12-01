@@ -24,5 +24,6 @@ Conversion runs in your browser as before and the downloaded project is unchange
 - **3.2.10 (Nov 30):** The page responds sooner while it starts up: the first render is split into short steps instead of one long one.
 - **3.2.11 (Nov 30):** Undoes the 3.2.10 startup change, which could ignore a very quick first click or tap. A file chosen while the page is still starting up is now kept.
 - **3.2.12 (Nov 30):** Maintenance: language packs are now picked from a fixed list of the four supported languages (code-scanning hardening, no visible change).
+- **3.2.13 (Dec 1):** The printer list now labels each result with its bed size in mm and how many filaments it holds (for example "180×180 mm · 1 filament"), in all four languages.
 
 None of these change conversion output, prices or affiliate settings.

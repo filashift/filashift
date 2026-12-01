@@ -385,6 +385,10 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - CodeQL js/incomplete-sanitization #4, #5, #7, #8: string-to-regex now escapes every regex metacharacter (prusa-out.ts, engine.ts, check-qidi-flashprint-faq.mjs, check-file-filament-preview.mjs). Inputs were internal constants; no user-facing change.
 - Site counts updated to 239 (info page en/es/de/fr, README). WonderMaker public-file evidence re-run on 2.5.3 (17/18, identical); WonderMaker notes now say OrcaSlicer 2.5.3. The first release attempt stopped at check-header-theme (ZR PLA label hidden because the evidence still said 2.5.2); nothing was deployed.
 
+## 3.2.13 Picker row units (Dec 1 2026)
+
+Handoff dev/picker-row-units @ 5d952ed from Development (weekly printer UX review): picker rows read "180×180 mm · 1 filament" / "4 slots" instead of "180×180 · 1". New gate scripts/check-picker-units.mjs (EN 1280, DE/ES/FR 375; request dialog prefilled, no POST) added to release.sh. Footer patch line added in four languages. No engine, profile or compatibility change.
+
 ## 3.2.12 Language pack loader hardening (Nov 30 2026)
 
 CodeQL alert #9 (js/unvalidated-dynamic-method-call, i18n.tsx loadLang `PACKS[current]()`). Not exploitable (current is always a validated Lang), but David chose a code fix over dismissing it. loadLang now uses an explicit switch over es/de/fr. No visible change, so no footer patch line. Also Nov 30: David dropped HSTS preload and the JetBrains Mono swap / CSS-inlining items (not going forward). Pending PM request (PO/Dev session 69320bff): after this deploy, send live version, release-commit.txt SHA, and fresh post-deploy Lighthouse mobile+desktop scores (all four categories, with time zone and Lighthouse version).

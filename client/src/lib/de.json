@@ -654,5 +654,6 @@
   "Since 3.2.0: the Parts page has short tips on choosing each part.": "Seit 3.2.0: Die Ersatzteilseite gibt kurze Tipps zur Auswahl jedes Teils.",
   "Since 3.2.0: the sample project download works on the Spanish, German and French pages.": "Seit 3.2.0: Der Download des Beispielprojekts funktioniert auf den spanischen, deutschen und französischen Seiten.",
   "3.1.1 updated printer profiles to OrcaSlicer 2.5.3 (239 printers).": "3.1.1 hat die Druckerprofile auf OrcaSlicer 2.5.3 aktualisiert (239 Drucker).",
-  "Since 3.2.0: pages load faster, especially on phones.": "Seit 3.2.0: Seiten laden schneller, besonders auf dem Handy."
+  "Since 3.2.0: pages load faster, especially on phones.": "Seit 3.2.0: Seiten laden schneller, besonders auf dem Handy.",
+  "Since 3.2.0: the printer list shows each bed size in mm and how many filaments it holds.": "Seit 3.2.0: Die Druckerliste zeigt die Druckbettgröße in mm und wie viele Filamente der Drucker fasst."
 }
