@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { PATH_ROUTING } from "@/routing";
+import { searchCopy } from "./search-copy";
 import { getLang, isLocalizedRoute, LANGS, localePath, PATH_LANG, stripLocale, translateUi, tr, type Lang } from "@/lib/i18n";
 
 export const SITE = "https://filashift.com";
@@ -37,8 +38,11 @@ export function usePageMeta(title: string, desc: string = DEFAULT_DESC, opts: { 
   // titles and descriptions are not visible text, so the DOM translator never sees them; translate them here so
   // the prerendered <title>, description and og: tags are already in the page's language
   const lang = getLang();
-  const heading = translateUi(title);
-  const description = translateUi(tr(lang, desc));
+  const raw = PATH_ROUTING ? window.location.pathname : (window.location.hash.replace(/^#/, "").split("?")[0] || "/");
+  const path = stripLocale(raw).replace(/\/$/, "") || "/";
+  const copy = !opts.noindex && searchCopy[lang]?.[path];
+  const heading = copy ? (path === "/" ? `FilaShift: ${copy[0]}` : `${copy[0]} | FilaShift`) : translateUi(title);
+  const description = copy ? copy[1].replace("{count}", String(import.meta.env.PRINTER_PROFILE_COUNT)) : translateUi(tr(lang, desc));
   const wantAlt = opts.alternates !== false && !opts.noindex;
   const noindex = !!opts.noindex;
   useEffect(() => {
@@ -46,8 +50,10 @@ export function usePageMeta(title: string, desc: string = DEFAULT_DESC, opts: { 
     meta('meta[name="description"]', "name", "description", description);
     meta('meta[property="og:title"]', "property", "og:title", heading);
     meta('meta[property="og:description"]', "property", "og:description", description);
-    const raw = PATH_ROUTING ? window.location.pathname : (window.location.hash.replace(/^#/, "").split("?")[0] || "/");
-    const path = stripLocale(raw);
+    meta('meta[name="twitter:title"]', "name", "twitter:title", heading);
+    meta('meta[name="twitter:description"]', "name", "twitter:description", description);
+    const image = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content;
+    if (image) meta('meta[name="twitter:image"]', "name", "twitter:image", image);
     // canonical: this URL's own language (the path prefix; unprefixed URLs are the English pages)
     const url = siteUrl(path, PATH_LANG ?? "en");
     meta('meta[property="og:url"]', "property", "og:url", url);
@@ -83,7 +89,7 @@ export function usePageMeta(title: string, desc: string = DEFAULT_DESC, opts: { 
     return () => {
       document.title = DEFAULT_TITLE;
     };
-  }, [heading, description, wantAlt, noindex]);
+  }, [path, heading, description, wantAlt, noindex]);
 }
 
 const APP_DESC =

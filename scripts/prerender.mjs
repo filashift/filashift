@@ -2,6 +2,7 @@
 // page text, titles and JSON-LD without running JavaScript. React re-renders over it on load.
 // Usage: node scripts/prerender.mjs   (after `npm run build`; needs Chrome/Chromium, set CHROME=/path if not found)
 import http from "node:http";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -155,3 +156,4 @@ fs.writeFileSync(
 );
 fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`prerendered ${out.length} routes, wrote sitemap.xml and robots.txt`);
+execFileSync("python3", ["scripts/check-search-metadata.py"], { stdio: "inherit" });
