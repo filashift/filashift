@@ -385,6 +385,10 @@ These checks are a virtual bench, not hardware evidence. They don't show adhesio
 - CodeQL js/incomplete-sanitization #4, #5, #7, #8: string-to-regex now escapes every regex metacharacter (prusa-out.ts, engine.ts, check-qidi-flashprint-faq.mjs, check-file-filament-preview.mjs). Inputs were internal constants; no user-facing change.
 - Site counts updated to 239 (info page en/es/de/fr, README). WonderMaker public-file evidence re-run on 2.5.3 (17/18, identical); WonderMaker notes now say OrcaSlicer 2.5.3. The first release attempt stopped at check-header-theme (ZR PLA label hidden because the evidence still said 2.5.2); nothing was deployed.
 
+## Live check flake: guides topic tiles (Dec 1 2026)
+
+The GitHub "live release checks" run for tag v3.2.13 failed once in check-guide-seo.mjs: on /es/guides the topic-tile click landed on prerendered markup before React hydrated, so focus did not move. The rerun passed; this was not a site regression. The test now waits for React to attach to the tile before clicking (tooling only, ships with the next release).
+
 ## 3.2.13 Picker row units (Dec 1 2026)
 
 Handoff dev/picker-row-units @ 5d952ed from Development (weekly printer UX review): picker rows read "180×180 mm · 1 filament" / "4 slots" instead of "180×180 · 1". New gate scripts/check-picker-units.mjs (EN 1280, DE/ES/FR 375; request dialog prefilled, no POST) added to release.sh. Footer patch line added in four languages. No engine, profile or compatibility change.
