@@ -16,8 +16,16 @@ class Head(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == "img" and not (attrs.get("alt") or "").strip():
-            self.fields["img-no-alt"].append(attrs.get("src", "?"))
+        if tag == "img":
+            # alt rules: missing alt always fails; alt="" passes only on images explicitly reviewed as decorative
+            # (data-decorative, W3C https://www.w3.org/WAI/tutorials/images/decorative/); decorative images must not carry text
+            src, alt, decorative = attrs.get("src", "?"), attrs.get("alt"), "data-decorative" in attrs
+            if alt is None:
+                self.fields["img-alt-error"].append(f"missing alt: {src}")
+            elif not alt.strip() and not decorative:
+                self.fields["img-alt-error"].append(f"empty alt not marked data-decorative: {src}")
+            elif alt.strip() and decorative:
+                self.fields["img-alt-error"].append(f"data-decorative image has alt text: {src}")
         if tag == "head":
             self.in_head = True
         if not self.in_head:
@@ -94,8 +102,8 @@ def main():
             for prefix in ("og", "twitter"):
                 if one(f"{prefix}:{key}") != value:
                     errors.append(f"{route}: {prefix}:{key} mismatch")
-        for src in fields["img-no-alt"]:
-            errors.append(f"{route}: <img> without alt text: {src}")
+        for problem in fields["img-alt-error"]:
+            errors.append(f"{route}: <img> {problem}")
         if one("twitter:image") != image or not image.startswith("https://"):
             errors.append(f"{route}: missing or mismatched preview image")
     if errors:

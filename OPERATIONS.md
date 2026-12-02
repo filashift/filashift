@@ -391,7 +391,7 @@ PM decision (session 813701f6, "move all efforts to BING to Ops", "google also m
 
 ## 3.2.16 Image alt text gate (Dec 2 2026)
 
-Bing Site Scan (second scan, reported by David) warned "Alt attribute for images is missing" on /guides/makerworld-to-flashforge: the two nameplate comparison images had alt="". Ops fix 6febd21: descriptive alt text in EN/ES/DE/FR, and scripts/check-search-metadata.py (run by prerender) now fails if any sitemap page has an <img> without nonempty alt (negative test confirmed). The converter's in-app file thumbnail keeps alt="" (decorative, not in crawled HTML). Earlier Bing "title too long" on /?printer=snapmaker-u1 came from a scan that ran before 3.2.15; live title is 45 chars with canonical /.
+Bing Site Scan (second scan, reported by David) warned "Alt attribute for images is missing" on /guides/makerworld-to-flashforge: the two nameplate comparison images had alt="". Ops fix 6febd21: descriptive alt text in EN/ES/DE/FR, and scripts/check-search-metadata.py (run by prerender) now fails if any sitemap page has an <img> without nonempty alt (negative test confirmed). Refined Dec 2 at PO request (W3C decorative images): missing alt always fails; alt="" fails unless the <img> carries data-decorative (Development marks images it has reviewed as purely decorative/redundant); data-decorative with nonempty alt also fails. All four cases tested. The converter's in-app file thumbnail keeps alt="" (decorative, not in crawled HTML). Earlier Bing "title too long" on /?printer=snapmaker-u1 came from a scan that ran before 3.2.15; live title is 45 chars with canonical /.
 
 ## 3.2.15 Search metadata lengths, ws update (Dec 1 2026)
 
