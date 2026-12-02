@@ -163,10 +163,10 @@ export function GuidePage() {
           <h2 className="font-semibold">{L("Two colors, two slots: a Creator 5 Pro example")}</h2>
           <p className="my-2 text-sm">{L("This comparison uses a PrusaSlicer nameplate, not a MakerWorld file. The original assigns orange to the plate and blue to the FS lettering.")}</p>
           <div className="grid gap-3 sm:grid-cols-2">{[
-            ["native","OrcaSlicer 2.5.2 kept both slots but displayed both in teal."],
-            ["converted","After FilaShift conversion, OrcaSlicer sliced both slots and displayed orange and blue."],
-          ].map(([id,caption])=><figure key={id}>
-            <img className="w-full rounded border" width="836" height="539" loading="lazy" src={`/samples/nameplate-${id}.webp`} alt="" />
+            ["native","OrcaSlicer 2.5.2 kept both slots but displayed both in teal.","Original nameplate sliced in OrcaSlicer, plate and FS lettering both shown in teal"],
+            ["converted","After FilaShift conversion, OrcaSlicer sliced both slots and displayed orange and blue.","Converted nameplate sliced in OrcaSlicer, orange plate with blue FS lettering"],
+          ].map(([id,caption,alt])=><figure key={id}>
+            <img className="w-full rounded border" width="836" height="539" loading="lazy" src={`/samples/nameplate-${id}.webp`} alt={L(alt)} />
             <figcaption className="mt-1 text-sm">{L(caption)}</figcaption>
           </figure>)}</div>
           <p className="my-2 text-sm">{L("If your slicer keeps what you need, use its printer switch. These previews verify one slice, not a physical print.")}</p>

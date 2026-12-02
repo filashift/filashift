@@ -1,4 +1,4 @@
-"""Validate the static HTML crawlers receive. --before DIR prints a localized length comparison."""
+"""Validate the static HTML crawlers receive (head tags and img alt text). --before DIR prints a localized length comparison."""
 import argparse
 import json
 from collections import defaultdict
@@ -16,6 +16,8 @@ class Head(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "img" and not (attrs.get("alt") or "").strip():
+            self.fields["img-no-alt"].append(attrs.get("src", "?"))
         if tag == "head":
             self.in_head = True
         if not self.in_head:
@@ -92,6 +94,8 @@ def main():
             for prefix in ("og", "twitter"):
                 if one(f"{prefix}:{key}") != value:
                     errors.append(f"{route}: {prefix}:{key} mismatch")
+        for src in fields["img-no-alt"]:
+            errors.append(f"{route}: <img> without alt text: {src}")
         if one("twitter:image") != image or not image.startswith("https://"):
             errors.append(f"{route}: missing or mismatched preview image")
     if errors:

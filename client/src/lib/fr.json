@@ -602,6 +602,8 @@
   "Two colors, two slots: a Creator 5 Pro example": "Deux couleurs, deux emplacements : un exemple sur Creator 5 Pro",
   "This comparison uses a PrusaSlicer nameplate, not a MakerWorld file. The original assigns orange to the plate and blue to the FS lettering.": "Cette comparaison utilise une plaque créée dans PrusaSlicer, et non un fichier MakerWorld. Dans l’original, la plaque est orange et les lettres FS sont bleues.",
   "OrcaSlicer 2.5.2 kept both slots but displayed both in teal.": "OrcaSlicer 2.5.2 a conservé les deux emplacements, mais les a affichés tous les deux en bleu-vert.",
+  "Original nameplate sliced in OrcaSlicer, plate and FS lettering both shown in teal": "Plaque nominative d'origine tranchée dans OrcaSlicer, plaque et lettres FS toutes deux en bleu-vert",
+  "Converted nameplate sliced in OrcaSlicer, orange plate with blue FS lettering": "Plaque nominative convertie tranchée dans OrcaSlicer, plaque orange et lettres FS bleues",
   "After FilaShift conversion, OrcaSlicer sliced both slots and displayed orange and blue.": "Après conversion avec FilaShift, OrcaSlicer a utilisé les deux emplacements au tranchage et a affiché l’orange et le bleu.",
   "If your slicer keeps what you need, use its printer switch. These previews verify one slice, not a physical print.": "Si votre trancheur conserve ce dont vous avez besoin, utilisez son sélecteur d’imprimante. Ces aperçus vérifient un tranchage, pas une impression physique.",
   "Try the two-color nameplate": "Essayer la plaque bicolore",
