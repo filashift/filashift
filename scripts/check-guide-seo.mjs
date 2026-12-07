@@ -29,12 +29,13 @@ try {
     await page.setViewportSize({width:x.width,height:850});
     await page.goto(`${base}${P}/guides`);
     const groups = page.locator('[data-testid="list-guides"] section');
-    await groups.first().waitFor();
+    // The prerendered tiles have no click handler until React hydrates, and hydration can briefly replace the
+    // guide list; wait for hydration first so counts and early clicks are not lost.
+    await page.waitForFunction(()=>{const el=document.querySelector('[data-testid="topic-mesh"]');return !!el&&Object.keys(el).some(k=>k.startsWith("__reactProps"));});
+    await page.waitForFunction(()=>document.querySelectorAll('[data-testid="list-guides"] section').length===3,null,{timeout:15000}).catch(()=>{});
     assert.equal(await groups.count(),3);
     assert.equal(await groups.nth(0).locator("li").count(),1);
     assert.equal(await groups.nth(1).locator("li").count(),10);
-    // The prerendered tiles have no click handler until React hydrates; wait for it so early clicks are not lost.
-    await page.waitForFunction(()=>{const el=document.querySelector('[data-testid="topic-mesh"]');return !!el&&Object.keys(el).some(k=>k.startsWith("__reactProps"));});
     for (const id of ["mesh","project","shop"]) {
       const tile=page.getByTestId(`topic-${id}`);
       const count=await page.locator(`#guides-${id} li a`).count();
