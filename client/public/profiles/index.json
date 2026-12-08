@@ -3730,8 +3730,8 @@
 {
 "id": "creality-k1-max-cfs-c",
 "vendor": "Creality",
-"model": "Creality K1 Max_CFS-C",
-"short": "K1 Max_CFS-C",
+"model": "Creality K1 Max CFS-C",
+"short": "K1 Max CFS-C",
 "machine": "Creality K1 Max_CFS-C 0.4 nozzle",
 "bed": [
 300.0,
@@ -3810,8 +3810,8 @@
 {
 "id": "creality-k1-se-cfs-c",
 "vendor": "Creality",
-"model": "Creality K1 SE_CFS-C",
-"short": "K1 SE_CFS-C",
+"model": "Creality K1 SE CFS-C",
+"short": "K1 SE CFS-C",
 "machine": "Creality K1 SE_CFS-C 0.4 nozzle",
 "bed": [
 220.0,
@@ -3891,8 +3891,8 @@
 {
 "id": "creality-k1c-cfs-c",
 "vendor": "Creality",
-"model": "Creality K1C_CFS-C",
-"short": "K1C_CFS-C",
+"model": "Creality K1C CFS-C",
+"short": "K1C CFS-C",
 "machine": "Creality K1C_CFS-C 0.4 nozzle",
 "bed": [
 220.0,
@@ -3931,8 +3931,8 @@
 {
 "id": "creality-k1-cfs-c",
 "vendor": "Creality",
-"model": "Creality K1_CFS-C",
-"short": "K1_CFS-C",
+"model": "Creality K1 CFS-C",
+"short": "K1 CFS-C",
 "machine": "Creality K1_CFS-C 0.4 nozzle",
 "bed": [
 220.0,

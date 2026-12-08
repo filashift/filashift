@@ -260,8 +260,11 @@ for vendor in VENDORS:
           base = re.sub(r"[^a-z0-9]+", "-", model.lower()).strip("-")
           pid = base if nozzle == "0.4" else f"{base}-n{nozzle.replace('.', '')}"
           label = VENDOR_LABEL.get(vendor, vendor)
-          short = model[len(label):].strip() if model.startswith(label) else model
-          rec = {"id": pid, "vendor": label, "model": model, "short": short, "machine": pick, "printer_model": M.get("printer_model", model),
+          # Display name only: some vendor profiles join a model and its add-on with "_" (K1C_CFS-C).
+          # printer_model and machine keep the slicer's exact strings; ids are unchanged.
+          shown = model.replace("_", " ")
+          short = shown[len(label):].strip() if shown.startswith(label) else shown
+          rec = {"id": pid, "vendor": label, "model": shown, "short": short, "machine": pick, "printer_model": M.get("printer_model", model),
                  "printer_variant": M.get("printer_variant", "0.4"), "bed": bed, "height": float(M.get("printable_height", 0) or 0),
                  "extruders": extruders, "slots": slots, "slotUnit": unit, "minFilaments": MIN_FIL.get(model, 0),
                  "flavor": M.get("gcode_flavor", ""), "slicer": "Bambu Studio" if vendor == "BBL" else "OrcaSlicer",
