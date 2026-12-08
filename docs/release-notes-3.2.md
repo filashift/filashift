@@ -28,5 +28,6 @@ Conversion runs in your browser as before and the downloaded project is unchange
 - **3.2.14 (Dec 1):** Maintenance: search engines that use IndexNow (such as Bing) are told only about pages that changed in each release. No visible change.
 - **3.2.15 (Dec 1):** Every page now has its own search and sharing title and description, sized for search results, in all four languages. Also a security update to a build tool package.
 - **3.2.16 (Dec 2):** The two nameplate comparison pictures in the MakerWorld to Flashforge guide now have descriptive text for screen readers and search engines, in all four languages. A release check now stops any page picture without that text.
+- **3.2.17 (Dec 8):** Printer names no longer show a raw underscore: the four Creality K1-family CFS-C printers now read, for example, "Creality K1C CFS-C" in the printer list, on the printer button and in conversion messages. Converted files are unchanged.
 
 None of these change conversion output, prices or affiliate settings.
