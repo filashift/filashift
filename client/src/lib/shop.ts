@@ -32,6 +32,7 @@ export type ShopData = { updated: string; stores: Record<string, number | string
  *   "affiliates": {
  *     "us.polymaker.com": { "params": { "ref": "abc" } },               // appended to the product URL
  *     "us.elegoo.com":    { "template": "https://x.sjv.io/c/1/2/3?u={url}" }, // {url} = encoded product URL
+ *     "us.polymaker.com": { "template": "https://shop.polymaker.com/discount/CODE?redirect={path}", "code": "CODE" }, // {path} = encoded path + query, params included
  *     "store.sunlu.com":  { "params": { "sca_ref": "1.abc" }, "code": "ABC" }   // code = discount code shown with offers
  *   }
  * }
@@ -78,7 +79,12 @@ export function affiliateFor(url: string, cfg: ShopConfig): Affiliate | null {
 export function shopUrl(url: string, cfg: ShopConfig, placement?: "finder" | "converter"): { href: string; sponsored: boolean } {
   const a = affiliateFor(url, cfg);
   if (!a) return { href: url, sponsored: false };
-  if (a.template) return { href: a.template.replace("{url}", encodeURIComponent(url)), sponsored: true };
+  if (a.template) {
+    const u = new URL(url);
+    for (const [k, v] of Object.entries(a.params || {})) u.searchParams.set(k, v); // kept inside {path}
+    const href = a.template.replace("{url}", encodeURIComponent(url)).replace("{path}", encodeURIComponent(u.pathname + u.search));
+    return { href, sponsored: true };
+  }
   const u = new URL(url);
   for (const [k, v] of Object.entries(a.params || {})) u.searchParams.set(k, v);
   if (placement && u.hostname === "store.sunlu.com" && a.params?.sca_ref)

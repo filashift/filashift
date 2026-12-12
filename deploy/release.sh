@@ -68,7 +68,10 @@ node scripts/check-picker-units.mjs
 node scripts/check-profile-display-names.mjs
 node scripts/check-search-ranking.mjs
 node scripts/check-load-list.mjs
-BADGE="${BADGE:-$HOME/td/badge_2plates.3mf}" npx tsx scripts/check-plate-select.ts
+# Badge fixture (Project Files qa/fixtures/badge_2plates.3mf); a SKIP means missing copy coverage and fails the release.
+PLATE_OUT=$(BADGE="${BADGE:-$HOME/td/badge_2plates.3mf}" npx tsx scripts/check-plate-select.ts); echo "$PLATE_OUT"
+if grep -q "SKIP" <<<"$PLATE_OUT"; then echo "FAIL check-plate-select skipped badge coverage" >&2; exit 1; fi
+npx tsx scripts/check-affiliate-links.ts
 npx tsx scripts/check-plate-journey.ts
 TD="${TD:-$HOME/td}" PRUSA_FIXTURE="${PRUSA_FIXTURE:-${TD:-$HOME/td}/prusa_synth.3mf}" node scripts/check-parts-guide.mjs
 # Always validate this candidate, never a BASE override pointing at the old site.
