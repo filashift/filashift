@@ -393,6 +393,8 @@ PM decision (session 813701f6, "move all efforts to BING to Ops", "google also m
 
 Dev handoff dev/backlog-2026-12-12 (1e7a355), same-day release directed by the PM: picker ranking (lib/printer-rank.ts), "Download load list (.txt)" in every summary, and My spools (localStorage filashift.mySpools.v1, max 60, never sent). The privacy page gained one sentence in EN/ES/DE/FR. No engine or profile files changed. Ops wrote interim docs/release-notes-3.3.md and the footer "New in 3.3" line; Dev's PM-approved wording follows as 3.3.1. New gates check-search-ranking.mjs and check-load-list.mjs are in deploy/release.sh. Released 9c98a17; tip archived at refs/archive/dev/backlog-2026-12-12, GitHub branch deleted.
 
+3.3.1 (Dec 12): Dev's PM-approved footer wording (dev/release-notes-3.3.1, 13ad230) replaced the interim line; released 1db1718, tip archived. The PM confirmed no attorney review is needed for the My spools privacy sentence.
+
 ## 3.2.17 Printer display names (Dec 8 2026)
 
 Dev handoff dev/ux-2026-12-08 (d7f56c6): scripts/build_profiles.py shows Creality K1C/K1/K1 Max/K1 SE CFS-C names with a space instead of the profile underscore (model and short only; printer_model, machine and ids unchanged). New gate scripts/check-profile-display-names.mjs is in deploy/release.sh. Ops check: nameplate -> creality-k1c-cfs-c 3MF contents identical to 3.2.16, so no compatibility change. Released bed3521; tip archived at refs/archive/dev/ux-2026-12-08, GitHub branch deleted.
