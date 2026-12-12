@@ -657,5 +657,18 @@
   "Since 3.2.0: the sample project download works on the Spanish, German and French pages.": "Depuis la 3.2.0 : le téléchargement du projet d’exemple fonctionne sur les pages en espagnol, allemand et français.",
   "3.1.1 updated printer profiles to OrcaSlicer 2.5.3 (239 printers).": "La 3.1.1 a mis à jour les profils d’imprimante pour OrcaSlicer 2.5.3 (239 imprimantes).",
   "Since 3.2.0: pages load faster, especially on phones.": "Depuis la 3.2.0 : les pages se chargent plus vite, surtout sur mobile.",
-  "Since 3.2.0: the printer list shows each bed size in mm and how many filaments it holds.": "Depuis la 3.2.0 : la liste des imprimantes indique la taille de chaque plateau en mm et le nombre de filaments pris en charge."
+  "Since 3.2.0: the printer list shows each bed size in mm and how many filaments it holds.": "Depuis la 3.2.0 : la liste des imprimantes indique la taille de chaque plateau en mm et le nombre de filaments pris en charge.",
+  "My spools": "Mes bobines",
+  "Add the spools you own. After each conversion, the summary shows which slots have a spool with the same material and a similar color. Saved only on this device; nothing is uploaded. It does not check reel size or whether a spool fits your feeder.": "Ajoutez les bobines que vous possédez. Après chaque conversion, le résumé indique quels emplacements ont une bobine de même matériau et de couleur proche. Enregistré uniquement sur cet appareil ; rien n’est envoyé. Ne vérifie ni la taille de la bobine ni sa compatibilité avec votre système d’alimentation.",
+  "Color": "Couleur",
+  "Name (optional)": "Nom (facultatif)",
+  "Add spool": "Ajouter la bobine",
+  "Remove {spool}": "Retirer {spool}",
+  "Forget my spools": "Oublier mes bobines",
+  "FilaShift load list": "Liste de chargement FilaShift",
+  "Converted file": "Fichier converti",
+  "In My spools": "Dans Mes bobines",
+  "Not in My spools": "Absent de Mes bobines",
+  "My spools matches compare material and approximate color only, not reel size or feeder fit.": "Les correspondances de Mes bobines comparent uniquement le matériau et la couleur approximative, pas la taille de la bobine ni la compatibilité avec l’alimentation.",
+  "Download load list (.txt)": "Télécharger la liste de chargement (.txt)"
 }

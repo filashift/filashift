@@ -3,6 +3,7 @@ import { BadgeCheck, Check, ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { rankPrinter } from "@/lib/printer-rank";
 import type { PrinterIndexEntry } from "@/engine/types";
 import { cn } from "@/lib/utils";
 import { translateUi, useT } from "@/lib/i18n";
@@ -98,6 +99,8 @@ export function TestedNote({ id, model, slicer, output }: { id: string; model:st
     </div></details>;
 }
 
+const keywordsFor = (p: PrinterIndexEntry) => (p.vendor === "WonderMaker" ? ["wondermakers", "wonder makers"] : undefined);
+
 export function PrinterPicker({
   printers,
   value,
@@ -135,12 +138,25 @@ export function PrinterPicker({
     vendors.forEach(([, list]) => list.sort((a, b) => a.model.localeCompare(b.model, undefined, { numeric: true })));
     return { popular, vendors };
   }, [printers]);
+  // One ranking rule for the whole list: matching printers sorted by score inside each brand, brands by their best match.
+  // The picker sorts here (shouldFilter off) so cmdk and React never reorder the same nodes.
+  const vendors = useMemo(() => {
+    const q = search.trim();
+    if (!q) return groups.vendors;
+    const ranked = groups.vendors.map(([v, list]) => {
+      const scored = list.map((p) => [p, rankPrinter(`${p.id} ${p.model} ${p.vendor}`, q, keywordsFor(p))] as const).filter(([, n]) => n > 0);
+      scored.sort((a, b) => b[1] - a[1]);
+      return [v, scored.map(([p]) => p), scored[0]?.[1] ?? 0] as const;
+    }).filter(([, list]) => list.length);
+    ranked.sort((a, b) => b[2] - a[2]);
+    return ranked.map(([v, list]) => [v, list] as [string, PrinterIndexEntry[]]);
+  }, [groups, search]);
 
   const item = (p: PrinterIndexEntry, key: string) => (
     <CommandItem
       key={key}
       value={`${key} ${p.model} ${p.vendor}`}
-      keywords={p.vendor === "WonderMaker" ? ["wondermakers", "wonder makers"] : undefined}
+      keywords={keywordsFor(p)}
       disabled={exclude?.includes(p.id)}
       onSelect={() => {
         onChange(p.id);
@@ -194,7 +210,7 @@ export function PrinterPicker({
         </button>
       )}
       <PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-1rem)] p-0" collisionPadding={8} align="start">
-        <Command>
+        <Command shouldFilter={false}>
           <CommandInput placeholder={`Search ${printers.length} printers…`} value={search} onValueChange={setSearch} data-testid="input-printer-search" />
           <CommandList className="max-h-[360px]">
             <CommandEmpty className="px-3 py-5 text-center text-sm" data-testid="printer-search-empty">
@@ -203,7 +219,7 @@ export function PrinterPicker({
               <RequestPrinterButton className="mt-3" search={search} onBeforeOpen={() => setOpen(false)} />
             </CommandEmpty>
             {!search.trim() && <CommandGroup heading="Popular">{groups.popular.map((p) => item(p, `pop-${p.id}`))}</CommandGroup>}
-            {groups.vendors.map(([vendor, list]) => (
+            {vendors.map(([vendor, list]) => (
               <CommandGroup key={vendor} heading={vendor}>
                 {list.map((p) => item(p, p.id))}
               </CommandGroup>

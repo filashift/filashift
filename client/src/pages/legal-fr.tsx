@@ -62,6 +62,9 @@ export function PRIVACY_FR(): Sec[] {
             au kg le plus bas à ce moment-là et la date d'enregistrement y sont aussi conservés, uniquement sur cet appareil, pour que la page puisse vous
             signaler une baisse de prix. La vérification utilise la même liste publique de prix que tout le monde télécharge ; rien sur vos recherches
             suivies ne nous est envoyé. Supprimez-les avec « Retirer » ou « Tout effacer » sur cette page, ou en effaçant les données du site.
+            Les bobines que vous ajoutez dans « Mes bobines » du convertisseur (matériau, couleur et un nom facultatif) y sont aussi conservées,
+            uniquement sur cet appareil, pour que le résumé de téléchargement indique les emplacements pour lesquels vous avez une bobine
+            correspondante ; elles ne nous sont jamais envoyées. « Oublier mes bobines » les supprime.
           </p>
         </>
       ),

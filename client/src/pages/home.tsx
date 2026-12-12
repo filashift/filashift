@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { MySpools } from "@/components/my-spools";
 import { PrinterPicker, slotLabel, TestedNote } from "@/components/printer-picker";
 import type { Job } from "@/components/file-card";
 import { SampleProject } from "@/components/sample-project";
@@ -720,6 +721,7 @@ export default function Home() {
                 try { localStorage.removeItem(settingsStorage); } catch {}
                 setRemembered(false);
               }}>Forget saved printer settings</button>}
+              <MySpools />
               <details className="group border-t border-card-border pt-4" data-testid="more-options">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">
                   More options

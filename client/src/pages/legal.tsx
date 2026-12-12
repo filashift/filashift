@@ -58,6 +58,8 @@ export function privacySections(lang: Lang): Sec[] {
             date you saved it are also kept there, only on that device, so the page can tell you when it gets cheaper. Price checks use the same public price
             list everyone downloads; nothing about your watched searches is sent to us. Remove them with "Remove" or "Clear all" on that page, or by clearing
             site data.
+            Spools you add under "My spools" in the converter (material, color and an optional name) are kept there too, only on that device, so
+            the download summary can show which slots you have a matching spool for; they are never sent to us. "Forget my spools" removes them.
           </p>
         </>
       ),
@@ -442,6 +444,9 @@ function PRIVACY_ES(): Sec[] {
             búsqueda, el precio por kg más bajo en ese momento y la fecha en que la guardaste, para avisarte cuando baje. La comprobación usa la misma
             lista pública de precios que descarga todo el mundo; no se nos envía nada sobre tus búsquedas seguidas. Puedes eliminarlas con «Quitar» o
             «Borrar todo» en esa página, o borrando los datos del sitio.
+            Las bobinas que añades en «Mis bobinas» en el conversor (material, color y un nombre opcional) también se guardan allí, solo en ese
+            dispositivo, para que el resumen de descarga indique qué ranuras tienen una bobina que coincide; nunca se nos envían. «Olvidar mis
+            bobinas» las elimina.
           </p>
         </>
       ),

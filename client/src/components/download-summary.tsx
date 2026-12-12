@@ -1,26 +1,63 @@
 import type { Analysis, ConvertReport } from "@/engine/types";
 import { trReport, useT } from "@/lib/i18n";
+import { matchSpool, useMySpools, type Spool } from "@/lib/my-spools";
+
+type T = ReturnType<typeof useT>;
+type Group = ConvertReport["filaments"][number];
+
+const fromText = (T: T, f: Group, source?: Analysis) => f.from.map(i => {
+  const fil = source?.filaments.find(s => s.index === i);
+  return [T("File filament") + " " + i, source?.partLabels?.[i]?.join(", "), fil?.color].filter(Boolean).join(" · ");
+}).join(" + ");
+const spoolText = (s: Spool) => `${s.type} · ${s.color}${s.name ? ` · ${s.name}` : ""}`;
+
+/** Plain-text load list built from the completed report; the converted 3MF is not touched. */
+export function loadListText(T: T, report: ConvertReport, source: Analysis | undefined, groups: Group[], spools: Spool[]): string {
+  const out = [T("FilaShift load list"), `${T("Converted file")}: ${report.outputName}`, `${T("Target profile")}: ${report.target} · ${report.process}`, ""];
+  for (const f of [...groups].sort((a, b) => a.slot - b.slot)) {
+    out.push(`${T(f.from.length > 1 ? "Shared slot" : "Slot")} ${f.slot}: ${[f.type, f.color, f.preset].filter(Boolean).join(" · ")}`);
+    out.push(`  ${T("From")}: ${fromText(T, f, source)}`);
+    if (spools.length) {
+      const m = matchSpool(spools, f.type, f.color);
+      out.push(`  ${m ? `${T("In My spools")}: ${spoolText(m)}` : T("Not in My spools")}`);
+    }
+  }
+  out.push("", T("Before printing, check the loaded spools, slot assignments, and first layer in your slicer."));
+  if (spools.length) out.push(T("My spools matches compare material and approximate color only, not reel size or feeder fit."));
+  return out.join("\r\n") + "\r\n";
+}
+
+function downloadText(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 /** Output slots come from the completed report, never the editable mapping controls. */
 export function DownloadSummary({ report, source }: { report: ConvertReport; source?: Analysis }) {
   const T = useT();
+  const spools = useMySpools();
   const groups = report.filaments.filter(f => f.from.length)
     .sort((a, b) => Number(b.from.length > 1) - Number(a.from.length > 1));
   const warnings = report.lines.filter(l => l.level === "warn");
+  const listName = `${(report.outputName || "filashift").replace(/\.3mf$/i, "")}-load-list.txt`;
   return <section translate="no" aria-label={T("What changed?")} data-testid="download-summary"
     className="my-3 min-w-0 space-y-2 rounded-lg border border-card-border bg-muted/40 p-3 text-sm [overflow-wrap:anywhere]">
     <h4 className="font-semibold">{T("What changed?")}</h4>
     {warnings.length > 0 && <p className="text-amber-900 dark:text-amber-200">
       <strong>{T("Needs your attention")} ({warnings.length}): </strong>{trReport(T.lang, warnings[0].text)}
     </p>}
-    {groups.length > 0 && <ul className="space-y-1">{groups.map(f =>
-      <li key={f.slot} data-testid={`summary-slot-${f.slot}`}>
+    {groups.length > 0 && <ul className="space-y-1">{groups.map(f => {
+      const m = spools.length ? matchSpool(spools, f.type, f.color) : null;
+      return <li key={f.slot} data-testid={`summary-slot-${f.slot}`}>
         <strong>{T(f.from.length > 1 ? "Shared slot" : "Slot")} {f.slot}</strong>
-        {": "}{f.from.map(i => {
-          const fil = source?.filaments.find(s => s.index === i);
-          return [T("File filament") + " " + i, source?.partLabels?.[i]?.join(", "), fil?.color].filter(Boolean).join(" · ");
-        }).join(" + ")}
-      </li>)}</ul>}
+        {": "}{fromText(T, f, source)}
+        {spools.length > 0 && <span className="block text-xs text-muted-foreground" data-testid={`summary-spool-${f.slot}`}>
+          {m ? `${T("In My spools")}: ${spoolText(m)}` : `${T("Not in My spools")} (${f.type} · ${f.color})`}
+        </span>}
+      </li>;
+    })}</ul>}
     {!!source?.hasPaint || !source?.usedKnown || !groups.length ? <p>{T("Part assignments are not verified here. Inspect the sliced preview.")}</p> : null}
     <p><strong>{T("Target profile")}: </strong>{report.target} · {report.process}</p>
     {report.discarded.length > 0 && <div className="text-xs" data-testid="summary-profile-settings">
@@ -31,6 +68,8 @@ export function DownloadSummary({ report, source }: { report: ConvertReport; sou
         <p className="mt-1">{report.discarded.slice(3).join(", ")}</p>
       </details>}
     </div>}
+    {groups.length > 0 && <button type="button" className="min-h-11 text-left text-primary underline" data-testid="button-load-list"
+      onClick={() => downloadText(listName, loadListText(T, report, source, groups, spools))}>{T("Download load list (.txt)")}</button>}
     <p className="text-xs text-muted-foreground">{T("Before printing, check the loaded spools, slot assignments, and first layer in your slicer.")}</p>
   </section>;
 }

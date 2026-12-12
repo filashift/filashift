@@ -62,6 +62,9 @@ export function PRIVACY_DE(): Sec[] {
             Zeitpunkt niedrigste Preis pro kg und das Speicherdatum aufbewahrt, nur auf diesem Gerät, damit die Seite Ihnen zeigen kann, wenn es günstiger
             wird. Die Preisprüfung nutzt dieselbe öffentliche Preisliste, die alle herunterladen; über Ihre beobachteten Suchen wird nichts an uns
             gesendet. Entfernen Sie sie auf dieser Seite mit „Entfernen“ oder „Alle löschen“ oder indem Sie die Websitedaten löschen.
+            Spulen, die Sie im Konverter unter „Meine Spulen“ hinzufügen (Material, Farbe und ein optionaler Name), werden ebenfalls dort
+            gespeichert, nur auf diesem Gerät, damit die Download-Zusammenfassung zeigen kann, für welche Slots Sie eine passende Spule haben; sie
+            werden nie an uns gesendet. „Meine Spulen vergessen“ entfernt sie.
           </p>
         </>
       ),

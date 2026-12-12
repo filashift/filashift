@@ -657,5 +657,18 @@
   "Since 3.2.0: the sample project download works on the Spanish, German and French pages.": "Seit 3.2.0: Der Download des Beispielprojekts funktioniert auf den spanischen, deutschen und französischen Seiten.",
   "3.1.1 updated printer profiles to OrcaSlicer 2.5.3 (239 printers).": "3.1.1 hat die Druckerprofile auf OrcaSlicer 2.5.3 aktualisiert (239 Drucker).",
   "Since 3.2.0: pages load faster, especially on phones.": "Seit 3.2.0: Seiten laden schneller, besonders auf dem Handy.",
-  "Since 3.2.0: the printer list shows each bed size in mm and how many filaments it holds.": "Seit 3.2.0: Die Druckerliste zeigt die Druckbettgröße in mm und wie viele Filamente der Drucker fasst."
+  "Since 3.2.0: the printer list shows each bed size in mm and how many filaments it holds.": "Seit 3.2.0: Die Druckerliste zeigt die Druckbettgröße in mm und wie viele Filamente der Drucker fasst.",
+  "My spools": "Meine Spulen",
+  "Add the spools you own. After each conversion, the summary shows which slots have a spool with the same material and a similar color. Saved only on this device; nothing is uploaded. It does not check reel size or whether a spool fits your feeder.": "Füge die Spulen hinzu, die du besitzt. Nach jeder Konvertierung zeigt die Zusammenfassung, für welche Slots du eine Spule mit gleichem Material und ähnlicher Farbe hast. Nur auf diesem Gerät gespeichert; nichts wird hochgeladen. Spulengröße und Passform im Zuführsystem werden nicht geprüft.",
+  "Color": "Farbe",
+  "Name (optional)": "Name (optional)",
+  "Add spool": "Spule hinzufügen",
+  "Remove {spool}": "{spool} entfernen",
+  "Forget my spools": "Meine Spulen vergessen",
+  "FilaShift load list": "FilaShift-Ladeliste",
+  "Converted file": "Konvertierte Datei",
+  "In My spools": "In Meine Spulen",
+  "Not in My spools": "Nicht in Meine Spulen",
+  "My spools matches compare material and approximate color only, not reel size or feeder fit.": "Treffer in Meine Spulen vergleichen nur Material und ungefähre Farbe, nicht Spulengröße oder Passform im Zuführsystem.",
+  "Download load list (.txt)": "Ladeliste herunterladen (.txt)"
 }
