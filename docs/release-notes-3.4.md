@@ -1,0 +1,28 @@
+# FilaShift 3.4 release notes
+
+Released December 12, 2026 (tag v3.4.0).
+
+## Choose plates before you export
+
+When a project has more than one plate, a "Plates to include" checklist appears before you convert. Every plate is ticked to start with. Untick any you don't want, then pick how to download them:
+
+- **One file:** a single project that holds only the plates you chose, renumbered 1, 2, 3 in their original order.
+- **One file per plate:** one project per chosen plate, each with its own download link, plus "Download all plates (.zip)", which puts the same files in one .zip made in your browser.
+
+Convert stays off until at least one plate is chosen. The "What changed?" summary and the load list say which plates are included, for example "Plates included: 1, 3 of 3". Projects with one plate look and work as before. With every plate chosen, the download is exactly the file earlier versions made. Converting several files at once (batch) still exports every plate.
+
+Each plate keeps its objects, their positions on the plate, filament assignments, plate settings, thumbnail, prime tower position, layer pauses and colour paint. Nothing from the unchosen plates is left in the file.
+
+## Copies on several plates
+
+A fix for projects where one object has copies on different plates: each copy now stays on its own plate and in its own spot. Before, every copy was placed as if it sat on the same plate, which could move copies onto a prime tower (OrcaSlicer reported G-code conflicts), leave a small-bed plate looking empty to Bambu Studio, or make PrusaSlicer reject the whole project as outside the print volume. Projects without such copies convert exactly as before (456 conversions across 76 printers compared file by file).
+
+## How it was checked
+
+Every chosen-plate combination was compared, plate by plate, with the full conversion (98 combinations from three test projects across seven destination setups), and every converted plate was checked to keep each item, copies included, in place. The files were then sliced in their destination slicers' command-line tools: Bambu Studio 02.09.02.62 (Bambu Lab A1, A1 mini), OrcaSlicer 2.5.3 (Snapmaker U1, Creality Ender-3 V3 SE, Flashforge AD5X, Prusa Core One MMU3) and PrusaSlicer (Prusa Core One MMU3 native output). This was a virtual bench, not hardware evidence. Other vendor slicers (Orca-FlashForge, Creality Print, Elegoo, Anycubic) were not part of this test, so no new compatibility claim is made for them.
+
+Conversion of projects you don't trim is unchanged, as are printer profiles and compatibility claims.
+
+## Updates since 3.4.0
+
+None yet.
