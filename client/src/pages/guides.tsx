@@ -4,6 +4,8 @@ import {partsCopy} from "@/lib/parts-copy";
 import { ArrowRight, BookOpen, CheckCircle2, ChevronRight } from "lucide-react";
 import { useEffect } from "react";
 import { ElegooStoreLink } from "@/components/elegoo-store-link";
+import { FlashforgeStoreLink } from "@/components/flashforge-store-link";
+import { PolymakerStoreLink } from "@/components/polymaker-store-link";
 import { Button } from "@/components/ui/button";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { GUIDES, guideBySlug, type Guide } from "@/lib/guides";
@@ -194,7 +196,7 @@ export function GuidePage() {
               <ArrowRight className="h-4 w-4 shrink-0" />
             </Link>
           </Button>
-          {g.shopping && <div className="mt-3"><ElegooStoreLink /></div>}
+          {g.shopping && <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1" translate="no"><ElegooStoreLink /><FlashforgeStoreLink /><PolymakerStoreLink /></div>}
           <p className="mt-2 text-xs text-muted-foreground">{g.shopping ? L("FilaShift may earn a commission from partner store links at no extra cost to you. Prices and stock can change before checkout.") : L("Free · no account · your file never leaves your device")}</p>
         </section>
 

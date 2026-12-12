@@ -36,14 +36,26 @@ try {
     for (const [rank, index] of [[1, 1], [2, 0]]) assert.equal(await page.getByTestId(`link-offer-${rank}`).getAttribute("href"), items[index].u);
     assert.equal(await page.locator('script[src*="impact"], script[src*="sjv.io"]').count(), 0);
     console.log(`PASS ${prefix || "/en"} ${width}px: filament page link, label, rel, disclosure, price order unchanged, no script`);
-    for (const path of ["/guides", "/guides/makerworld-to-flashforge", "/guides/filament-buying-guide-five-printers", "/"]) {
+    for (const path of ["/guides", "/guides/makerworld-to-flashforge", "/"]) {
       await page.goto(`${root}${path}`);
       await page.locator("main").waitFor();
       await page.waitForTimeout(300);
       assert.equal(await page.locator('a[href*="flashforge.sjv.io"]').count(), 0, `no Flashforge affiliate link on ${path}`);
     }
+    await page.goto(`${root}/guides/filament-buying-guide-five-printers`);
+    await page.getByTestId("link-guide-cta").waitFor();
+    const g = page.getByTestId("link-flashforge-store");
+    await g.waitFor();
+    assert.equal((await g.innerText()).trim(), label);
+    assert.equal(await g.getAttribute("href"), store);
+    assert.equal(await g.getAttribute("rel"), "sponsored noopener noreferrer");
+    assert.equal(await page.locator(`main a[href="${store}"]`).count(), 1);
+    assert(await page.locator("article section p").filter({ hasText: /commission|comisión|Provision/i }).last().isVisible());
+    const gb = await g.boundingBox();
+    assert(gb && gb.x >= 0 && gb.x + gb.width <= page.viewportSize().width, "guide link fits the viewport");
+    console.log(`PASS ${prefix || "/en"}: buying guide link next to the commission notice`);
     assert.deepEqual(external, [], "no third-party requests");
-    console.log(`PASS ${prefix || "/en"}: no Flashforge affiliate link on guides or home, no third-party requests`);
+    console.log(`PASS ${prefix || "/en"}: no Flashforge affiliate link on guides directory, Flashforge guide or home; buying guide link; no third-party requests`);
     await page.close();
   }
 } finally { await browser.close(); await server.close(); }
