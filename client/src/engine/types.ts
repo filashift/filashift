@@ -68,6 +68,8 @@ export interface PlateInfo {
   id: number;
   name: string;
   objectIds: string[];
+  /** [object id, instance id] of each model_instance on this plate (one per build item of that object) */
+  instances?: [string, number][];
   thumbnail?: string; // zip path
 }
 

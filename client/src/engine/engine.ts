@@ -226,10 +226,16 @@ function parseModelSettings(xml: string): { objects: MSObject[]; plates: PlateIn
     const oRe = /key="object_id"\s+value="(\d+)"/g;
     let o: RegExpExecArray | null;
     while ((o = oRe.exec(block))) ids.push(o[1]);
+    const instances: [string, number][] = [];
+    for (const mi of block.matchAll(/<model_instance>([\s\S]*?)<\/model_instance>/g)) {
+      const im = metaMap(mi[1]);
+      if (im.object_id) instances.push([im.object_id, parseInt(im.instance_id || "0") || 0]);
+    }
     plates.push({
       id: parseInt(md.plater_id || String(i)) || i,
       name: md.plater_name || "",
       objectIds: ids,
+      ...(instances.length ? { instances } : {}),
       thumbnail: md.thumbnail_file || undefined,
     });
   }
@@ -378,8 +384,28 @@ function parseBuildItems(rootText: string): BuildItem[] {
   return out;
 }
 
-/** World XY bbox of every build item (conservative: transformed local boxes). */
+/**
+ * Plate of one build item. An object can have several build items (copies), each on its own plate: Bambu Studio and
+ * OrcaSlicer list them as model_instance object_id + instance_id, where instance_id counts that object's build
+ * items in file order. Falls back to the first plate that lists the object.
+ */
+export function itemPlateOf(plates: PlateInfo[]): (objectid: string, copy: number) => number | undefined {
+  const byInst = new Map<string, number>(), byObj = new Map<string, number>();
+  for (const p of plates) {
+    for (const [o, i] of p.instances || []) if (!byInst.has(`${o}:${i}`)) byInst.set(`${o}:${i}`, p.id);
+    for (const o of p.objectIds) if (!byObj.has(o)) byObj.set(o, p.id);
+  }
+  return (o, i) => byInst.get(`${o}:${i}`) ?? byObj.get(o);
+}
+
+/** World XY bbox of every build item (conservative: transformed local boxes); the last copy wins per object id. */
 function itemBoxes(e: Entries, rootText: string): Map<string, [number, number, number, number]> {
+  const out = new Map<string, [number, number, number, number]>();
+  for (const it of itemBoxList(e, rootText)) if (it.box) out.set(it.oid, it.box);
+  return out;
+}
+/** World XY bbox of each build item in file order, with its copy number (0 for an object's first build item). */
+function itemBoxList(e: Entries, rootText: string): { oid: string; copy: number; box: [number, number, number, number] | null }[] {
   const cache = new Map<string, Map<string, ModelObj>>();
   const load = (path: string) => {
     if (!cache.has(path)) {
@@ -413,11 +439,14 @@ function itemBoxes(e: Entries, rootText: string): Map<string, [number, number, n
     for (const c of o.comps) box = walkObj(c.path || path, c.objectid, mul(c.t || IDENT, t), box, depth + 1);
     return box;
   };
+  const list: { oid: string; copy: number; box: [number, number, number, number] | null }[] = [];
+  const seen = new Map<string, number>();
   for (const it of parseBuildItems(rootText)) {
-    const b = walkObj(ROOT_MODEL, it.objectid, it.t || IDENT, null, 0);
-    if (b) out.set(it.objectid, b as [number, number, number, number]);
+    const copy = seen.get(it.objectid) ?? 0;
+    seen.set(it.objectid, copy + 1);
+    list.push({ oid: it.objectid, copy, box: walkObj(ROOT_MODEL, it.objectid, it.t || IDENT, null, 0) as [number, number, number, number] | null });
   }
-  return out;
+  return list;
 }
 
 // ---------- per-filament height ranges (for filament-change pauses) ----------
@@ -434,8 +463,8 @@ function filamentStacks(e: Entries, rootText: string, objects: MSObject[], plate
   // rootText is always the decoded root part, so its cached scan describes the same objects
   cache.set(ROOT_MODEL, scanModel(e[findEntry(e, ROOT_MODEL)!]).objects);
   const msById = new Map(objects.map((o) => [o.id, o]));
-  const plateOf = new Map<string, number>();
-  for (const p of plates) for (const id of p.objectIds) if (!plateOf.has(id)) plateOf.set(id, p.id);
+  const plateOf = itemPlateOf(plates);
+  const copies = new Map<string, number>();
   const out: NonNullable<Analysis["stacks"]> = [];
   const zr = (b: number[], t: Mat): [number, number] => {
     let z0 = Infinity, z1 = -Infinity;
@@ -446,10 +475,12 @@ function filamentStacks(e: Entries, rootText: string, objects: MSObject[], plate
     return [z0, z1];
   };
   for (const it of parseBuildItems(rootText)) {
+    const copy = copies.get(it.objectid) ?? 0;
+    copies.set(it.objectid, copy + 1);
     const ms = msById.get(it.objectid);
     const root = load(ROOT_MODEL).get(it.objectid);
     if (!ms || !root) continue;
-    const plate = plateOf.get(it.objectid) ?? plates[0]?.id ?? 1;
+    const plate = plateOf(it.objectid, copy) ?? plates[0]?.id ?? 1;
     const bands: { fil: number; z0: number; z1: number; mod: boolean }[] = [];
     const visit = (path: string, oid: string, t: Mat, partId: string | null, depth: number) => {
       const o = load(path).get(oid);
@@ -1376,15 +1407,14 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
   const { plates } = parseModelSettings(msXml);
   const pids = plates.length ? plates.map((p) => p.id) : [1];
   const multi = pids.length > 1;
-  const objPlate = new Map<string, number>();
-  plates.forEach((p) => p.objectIds.forEach((o) => objPlate.set(o, p.id)));
+  const objPlate = itemPlateOf(plates);
   const rootKey = findEntry(e, ROOT_MODEL)!;
   let rootText = dec(e[rootKey]);
 
   const boxes = new Map<number, [number, number, number, number] | null>();
   // individual object footprints, so the prime tower may sit in a gap between objects
   const parts = new Map<number, [number, number, number, number][]>();
-  let itemBox: Map<string, [number, number, number, number]> | null = null;
+  let itemList: ReturnType<typeof itemBoxList> | null = null;
   pids.forEach((pid, i) => {
     let fit: [number, number, number, number] | null = null;
     const pj = findEntry(e, `Metadata/plate_${pid}.json`);
@@ -1397,9 +1427,9 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
       } catch { /* ignore */ }
     }
     if (!fit && srcArea) {
-      if (!itemBox) itemBox = itemBoxes(e, rootText);
-      const ids = multi ? plates.find((p) => p.id === pid)?.objectIds || [] : [...itemBox.keys()];
-      const bs = ids.map((id) => itemBox!.get(id)).filter(Boolean) as [number, number, number, number][];
+      if (!itemList) itemList = itemBoxList(e, rootText);
+      // per build item, so each copy of an object counts on its own plate
+      const bs = itemList.filter((it) => !multi || objPlate(it.oid, it.copy) === pid).map((it) => it.box).filter(Boolean) as [number, number, number, number][];
       if (bs.length) {
         const [ox, oy] = plateOrigin(i, pids.length, srcArea.w, srcArea.h);
         parts.set(pid, bs.map((b) => [b[0] - ox, b[1] - oy, b[2] - ox, b[3] - oy]));
@@ -1556,14 +1586,19 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
     const b = rootText.indexOf("<build");
     if (b >= 0) {
       const head = rootText.slice(0, b);
+      const copies = new Map<string, number>();
       const tail = rootText.slice(b).replace(/<item\b[^>]*>/g, (tag) => {
+        const oid0 = /objectid="(\d+)"/.exec(tag)?.[1];
+        const copy = oid0 ? copies.get(oid0) ?? 0 : 0;
+        if (oid0) copies.set(oid0, copy + 1);
         const tm = /transform="([^"]+)"/.exec(tag);
         if (!tm) return tag;
         const t = tm[1].trim().split(/\s+/);
         if (t.length !== 12) return tag;
         const oid = /objectid="(\d+)"/.exec(tag)?.[1];
         const x = parseFloat(t[9]), y = parseFloat(t[10]);
-        let pid = oid ? objPlate.get(oid) ?? null : null;
+        let pid = oid ? objPlate(oid, copy) ?? null : null;
+        if (pid !== null && !pids.includes(pid)) pid = null;
         if (pid === null) pid = multi ? guessPlate(x, y) : pids[0];
         if (pid === null) {
           unplaced++;
@@ -1763,8 +1798,8 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
   let procName = proc.name;
   let filNames = outPresets.map((p) => p.name);
   if (po) {
-    const objPlateIdx = (oid: string, x: number, y: number) => {
-      const p = objPlate.get(oid);
+    const objPlateIdx = (oid: string, x: number, y: number, copy = 0) => {
+      const p = objPlate(oid, copy);
       if (p !== undefined && pids.includes(p)) return pids.indexOf(p);
       if (!multi) return 0;
       const cols = Math.max(1, Math.ceil(Math.sqrt(pids.length) - 1e-9));

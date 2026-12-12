@@ -249,7 +249,8 @@ export interface PrusaContext {
   usedSlots: number;
   plateIds: number[];
   /** Orca plate index of a build item, and the origin of that plate in Orca's plate grid */
-  plateOf: (objectid: string, x: number, y: number) => number;
+  /** bed index of a build item; copy = how many build items of the same object came before it */
+  plateOf: (objectid: string, x: number, y: number, copy: number) => number;
   orcaOrigin: (idx: number) => [number, number];
   title: string;
   info: (t: string) => void;
@@ -586,11 +587,14 @@ export function toPrusa(files: Zippable, R: Record<string, any>, ctx: PrusaConte
   // instances, moved from Orca's plate grid to PrusaSlicer's bed grid
   const nPlates = Math.max(1, ctx.plateIds.length);
   const bedRects: number[][][] = Array.from({ length: nPlates }, () => []); // bed-local XY footprints per bed
+  const copies = new Map<string, number>();
   for (const it of items) {
+    const copy = copies.get(it.oid) ?? 0;
+    copies.set(it.oid, copy + 1);
     const id = outId.get(it.oid);
     if (!id) continue;
     const t = mul(objVolT.get(it.oid) || IDENT, it.t);
-    const idx = Math.max(0, Math.min(nPlates - 1, ctx.plateOf(it.oid, it.t[9], it.t[10])));
+    const idx = Math.max(0, Math.min(nPlates - 1, ctx.plateOf(it.oid, it.t[9], it.t[10], copy)));
     const [ox, oy] = ctx.orcaOrigin(idx);
     const [bx, by] = bedTranslation(idx, bw, bh);
     t[9] += bx - ox;

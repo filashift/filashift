@@ -144,6 +144,7 @@ export function extractMeshes(input: Uint8Array | Entries, opts: { paint?: boole
   const objName = new Map<string, string>();
   const objExt = new Map<string, number>(), partExt = new Map<string, number>(), partName = new Map<string, string>(), partType = new Map<string, string>();
   const plateOf = new Map<string, number>();
+  const instPlate = new Map<string, number>(); // "object:instance" -> plate, one per build item
   const plateNames = new Map<number, string>();
   if (ms) {
     const x = dec.decode(e[ms]);
@@ -174,7 +175,12 @@ export function extractMeshes(input: Uint8Array | Entries, opts: { paint?: boole
       plateNames.set(pid, /key="plater_name"\s+value="([^"]*)"/.exec(m[1])?.[1] || "");
       const ire = /key="object_id"\s+value="(\d+)"/g;
       let o: RegExpExecArray | null;
-      while ((o = ire.exec(m[1]))) plateOf.set(o[1], pid);
+      while ((o = ire.exec(m[1]))) if (!plateOf.has(o[1])) plateOf.set(o[1], pid);
+      for (const mi of m[1].matchAll(/<model_instance>([\s\S]*?)<\/model_instance>/g)) {
+        const oi = /key="object_id"\s+value="(\d+)"/.exec(mi[1])?.[1];
+        const ii = /key="instance_id"\s+value="(\d+)"/.exec(mi[1])?.[1] ?? "0";
+        if (oi && !instPlate.has(`${oi}:${+ii}`)) instPlate.set(`${oi}:${+ii}`, pid);
+      }
     }
   }
   const S = loadSettings(e) || {};
@@ -186,12 +192,16 @@ export function extractMeshes(input: Uint8Array | Entries, opts: { paint?: boole
   const ire = /<item\b([^>]*)>/g;
   ire.lastIndex = bi < 0 ? root.text.length : bi;
   let it: RegExpExecArray | null;
+  const copies = new Map<string, number>();
   while ((it = ire.exec(root.text))) {
     const oid = attr(it[1], "objectid");
-    if (!oid || attr(it[1], "printable") === "0") continue;
+    if (!oid) continue;
+    const copy = copies.get(oid) ?? 0;
+    copies.set(oid, copy + 1);
+    if (attr(it[1], "printable") === "0") continue;
     const top = root.objs.get(oid);
     if (!top) continue;
-    const pid = plateOf.get(oid) ?? 1;
+    const pid = instPlate.get(`${oid}:${copy}`) ?? plateOf.get(oid) ?? 1;
     if (!plates.has(pid)) plates.set(pid, { id: pid, name: plateNames.get(pid) || "", parts: [] });
     const plate = plates.get(pid)!;
     const walk = (file: ModelFile, id: string, t: Mat, depth: number, label: string, partKey: string | null) => {

@@ -84,7 +84,7 @@ const sources: [string, Uint8Array][] = [["nameplate3", nameplateThreePlates()]]
 if (existsSync(BADGE)) { const b = new Uint8Array(readFileSync(BADGE)); sources.push(["badge2", b], ["badge4", fourPlates(b)]); }
 else console.log(`SKIP badge projects: ${BADGE} not found`);
 if (outDir) for (const [l, b] of sources) writeFileSync(`${outDir}/${l}.3mf`, b);
-let checks = 0;
+let checks = 0, layoutChecks = 0;
 for (const [label, bytes] of sources) {
   const L = analyze(bytes, `${label}.3mf`);
   assert.ok(!L.analysis.error, L.analysis.error);
@@ -98,6 +98,23 @@ for (const [label, bytes] of sources) {
     const opts = { map: defaultMapping(L.analysis, P.slots), keepSpeeds: false, recenter: true, ...(prusa ? { output: "prusa" as const, prusa } : {}) };
     const full = convert(L, P, opts);
     const F = describe(full.bytes);
+    // every build item stays on its own plate, and each plate keeps its layout (items only move together),
+    // including objects with copies on several plates
+    const Src = describe(bytes);
+    if (F && Src) {
+      assert.deepEqual(F.placed.map((p) => `${p.oid}@${p.plate}`), Src.placed.map((p) => `${p.oid}@${p.plate}`), `${label} ${pid0}: build items keep their plates`);
+      for (let i = 0; i < Src.n; i++) {
+        const xy = (D: NonNullable<typeof F>) => D.placed.filter((p) => p.plate === i).map((p) => p.rel.split(" ").map(Number));
+        const s0 = xy(Src), o0 = xy(F);
+        if (s0.length < 2) continue;
+        s0.forEach((s, k) => {
+          const o = o0[k];
+          assert.deepEqual(o.slice(0, 9), s.slice(0, 9), `${label} ${pid0}: plate ${i + 1} item ${k} rotation`);
+          for (const c of [9, 10]) assert.ok(Math.abs((o[c] - o0[0][c]) - (s[c] - s0[0][c])) < 0.01, `${label} ${pid0}: plate ${i + 1} item ${k} keeps its place next to the others (axis ${c - 9}: ${(o[c] - o0[0][c]).toFixed(3)} vs ${(s[c] - s0[0][c]).toFixed(3)})`);
+        });
+        layoutChecks++;
+      }
+    }
     if (outDir) writeFileSync(`${outDir}/${label}__${pid0.replace("+", "_")}__all.3mf`, full.bytes), writeFileSync(`${outDir}/${label}__${pid0.replace("+", "_")}__all.json`, JSON.stringify({ slicer: prusa ? "PrusaSlicer" : P.slicer }));
     for (const keep of choices) {
       const sel = selectPlates(L, keep);
@@ -113,18 +130,15 @@ for (const [label, bytes] of sources) {
         assert.equal(cnt(r.bytes), expect, `${tag}: Prusa item count`); checks++; continue;
       }
       assert.deepEqual(R.ids, keep.map((_, j) => j + 1), `${tag}: plates renumbered 1..k`);
-      // Known engine limit (pre-existing, reported separately): recentering keys boxes by object id, so an object
-      // with copies on several plates is centered from one copy only. Positions of such objects are not compared.
-      const multi = new Set(F.placed.map((p) => p.oid).filter((o, k, a) => a.indexOf(o) !== k));
-      const pos = (p: Placed) => multi.has(p.oid) ? p.oid : `${p.oid} ${p.rel}`;
+      // every copy of an object counts on its own plate, so positions and towers match for all objects
+      const pos = (p: Placed) => `${p.oid} ${p.rel}`;
       keep.forEach((orig, j) => {
         const i = all.indexOf(orig);
         const a = F.placed.filter((p) => p.plate === i).map(pos).sort();
         const b = R.placed.filter((p) => p.plate === j).map(pos).sort();
         assert.deepEqual(b, a, `${tag}: plate ${orig} objects and positions relative to their plate`);
         assert.equal(R.plateMeta[j], F.plateMeta[i], `${tag}: plate ${orig} settings`);
-        // the tower moves with its plate's recentering, so it inherits the limit above
-        if (!F.placed.some((p) => p.plate === i && multi.has(p.oid))) assert.equal(R.tower(j), F.tower(i), `${tag}: plate ${orig} prime tower`);
+        assert.equal(R.tower(j), F.tower(i), `${tag}: plate ${orig} prime tower`);
         assert.equal(R.cgOf(j + 1), F.cgOf(orig), `${tag}: plate ${orig} layer pauses`);
         for (const p of R.placed.filter((p) => p.plate === j)) assert.equal(R.objExt[p.oid], F.objExt[p.oid], `${tag}: object ${p.oid} extruders`);
       });
@@ -140,4 +154,5 @@ for (const [label, bytes] of sources) {
   console.log(`PASS ${label}: ${all.length} plates, ${targets.length} destinations`);
 }
 function F_items(L: ReturnType<typeof analyze>, id: number) { return L.analysis.plates.find((p) => p.id === id)!.objectIds.length; }
+console.log(`PASS plate layouts: ${layoutChecks} converted plates keep every item, copies included, on its own plate and in place`);
 console.log(`PASS plate selection: ${checks} reduced conversions match the full conversion plate by plate`);
