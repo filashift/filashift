@@ -674,5 +674,14 @@
   "New in 3.3: after you convert a project, download a load list that shows which filament goes in each slot. Add the spools you own under My spools to see which slots you already have a matching spool for. My spools is saved only on your device, and \"Forget my spools\" clears it.": "Neu in 3.3: Nach dem Konvertieren können Sie eine Ladeliste herunterladen, die zeigt, welches Filament in welchen Slot gehört. Fügen Sie unter „Meine Spulen“ Ihre vorhandenen Spulen hinzu, um zu sehen, für welche Slots Sie bereits eine passende Spule haben. „Meine Spulen“ wird nur auf Ihrem Gerät gespeichert; „Meine Spulen vergessen“ löscht die Liste.",
   "My spools compares material and approximate color only. It does not check reel size or whether a spool fits your feeder.": "„Meine Spulen“ vergleicht nur Material und ungefähre Farbe. Spulengröße und Passform im Zuführsystem werden nicht geprüft.",
   "The load list is a plain text file made in your browser. Your converted project file is unchanged.": "Die Ladeliste ist eine Textdatei, die in Ihrem Browser erstellt wird. Ihre konvertierte Projektdatei bleibt unverändert.",
-  "Printer search now lists exact model matches first. For example, \"K1C\" shows the Creality K1C at the top.": "Die Druckersuche zeigt jetzt exakte Modelltreffer zuerst. Bei „K1C“ steht zum Beispiel der Creality K1C ganz oben."
+  "Printer search now lists exact model matches first. For example, \"K1C\" shows the Creality K1C at the top.": "Die Druckersuche zeigt jetzt exakte Modelltreffer zuerst. Bei „K1C“ steht zum Beispiel der Creality K1C ganz oben.",
+  "Plates to include": "Enthaltene Druckplatten",
+  "Select all": "Alle auswählen",
+  "Choose at least one plate.": "Wähle mindestens eine Druckplatte.",
+  "Download as": "Herunterladen als",
+  "One file": "Eine Datei",
+  "One file per plate": "Eine Datei pro Druckplatte",
+  "Download all plates (.zip)": "Alle Druckplatten herunterladen (.zip)",
+  "Plates included": "Enthaltene Druckplatten",
+  "of": "von"
 }

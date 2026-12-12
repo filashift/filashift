@@ -674,5 +674,14 @@
   "New in 3.3: after you convert a project, download a load list that shows which filament goes in each slot. Add the spools you own under My spools to see which slots you already have a matching spool for. My spools is saved only on your device, and \"Forget my spools\" clears it.": "Novedad en 3.3: después de convertir un proyecto, descarga una lista de carga que indica qué filamento va en cada ranura. Añade las bobinas que tienes en Mis bobinas para ver qué ranuras ya tienen una bobina que coincide. Mis bobinas se guarda solo en tu dispositivo y «Olvidar mis bobinas» la borra.",
   "My spools compares material and approximate color only. It does not check reel size or whether a spool fits your feeder.": "Mis bobinas compara solo el material y el color aproximado. No comprueba el tamaño del carrete ni si la bobina cabe en tu alimentador.",
   "The load list is a plain text file made in your browser. Your converted project file is unchanged.": "La lista de carga es un archivo de texto que se crea en tu navegador. El archivo del proyecto convertido no cambia.",
-  "Printer search now lists exact model matches first. For example, \"K1C\" shows the Creality K1C at the top.": "La búsqueda de impresoras ahora muestra primero los modelos que coinciden exactamente. Por ejemplo, «K1C» muestra la Creality K1C arriba del todo."
+  "Printer search now lists exact model matches first. For example, \"K1C\" shows the Creality K1C at the top.": "La búsqueda de impresoras ahora muestra primero los modelos que coinciden exactamente. Por ejemplo, «K1C» muestra la Creality K1C arriba del todo.",
+  "Plates to include": "Placas a incluir",
+  "Select all": "Seleccionar todo",
+  "Choose at least one plate.": "Elige al menos una placa.",
+  "Download as": "Descargar como",
+  "One file": "Un archivo",
+  "One file per plate": "Un archivo por placa",
+  "Download all plates (.zip)": "Descargar todas las placas (.zip)",
+  "Plates included": "Placas incluidas",
+  "of": "de"
 }

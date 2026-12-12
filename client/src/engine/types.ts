@@ -121,6 +121,8 @@ export interface ConvertOptions {
   /** "prusa": write a native PrusaSlicer project (needs `prusa`); default is the Orca/Bambu project */
   output?: "orca" | "prusa";
   prusa?: PrusaData;
+  /** original plate ids to export; omitted = every plate */
+  plates?: number[];
 }
 
 export interface ReportLine {
@@ -140,6 +142,8 @@ export interface ConvertReport {
   removedFiles: string[];
   paintRemapped: number;
   outputName: string;
+  /** set when only some plates were exported: original plate numbers and the project's plate count */
+  plates?: { included: number[]; total: number };
 }
 
 export interface ConvertResult {

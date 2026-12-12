@@ -11,6 +11,13 @@ import { Input } from "@/components/ui/input";
 import { MySpools } from "@/components/my-spools";
 import { PrinterPicker, slotLabel, TestedNote } from "@/components/printer-picker";
 import type { Job } from "@/components/file-card";
+import type { ConvertResult } from "@/engine/types";
+/** Revoke every download URL a result holds (one per plate when plates were split). */
+function revokeResult(r?: Job["result"]) {
+  if (!r) return;
+  URL.revokeObjectURL(r.url);
+  for (const p of r.parts || []) if (p.url !== r.url) URL.revokeObjectURL(p.url);
+}
 import { SampleProject } from "@/components/sample-project";
 import { openPrinterRequest } from "@/components/printer-request";
 import type { BatchItem } from "@/components/batch-panel";
@@ -153,7 +160,7 @@ export default function Home() {
     mounted.current=true;
     return ()=>{mounted.current=false;pool.forEach(p=>p.stop());pool.clear();for(const j of jobsRef.current){
       if(j.thumbUrl) URL.revokeObjectURL(j.thumbUrl);
-      if(j.result) URL.revokeObjectURL(j.result.url);
+      revokeResult(j.result);
     }batchStop.current=true;for(const b of batchRef.current)if(b.result)URL.revokeObjectURL(b.result.url);};
   },[pool]);
   jobsRef.current = jobs;
@@ -207,7 +214,7 @@ export default function Home() {
     setJobs((js) =>
       js.map((j) => {
         if (!j.analysis || j.analysis.error) return j;
-        if (j.result) URL.revokeObjectURL(j.result.url);
+        revokeResult(j.result);
         return { ...j, map: defaultMapping(j.analysis, slots), pauses: false, result: undefined, status: j.status === "converting" ? "converting" : j.status === "error" ? "error" : "ready" };
       }),
     );
@@ -292,13 +299,20 @@ export default function Home() {
       const base: ConvertOptions = plan ? { map: plan.map, keepSpeeds, recenter, slotColors: plan.slotColors, pauses: plan.changes } : { map: job.map, keepSpeeds, recenter };
       const options: ConvertOptions = usePrusa ? { ...base, output: "prusa", prusa: await getPrusaData(profileId) } : base;
       if(settingsKey!==activeSettings.current){patch(id,{status:"ready",stage:undefined});return}
-      const res = await session.run({kind:"convert",profile:{...profile,slots},options},stage=>patch(id,{stage}));
+      const all = job.analysis?.plates.map((p) => p.id) || [];
+      const chosen = job.plates && job.plates.length < all.length ? all.filter((p) => job.plates!.includes(p)) : all;
+      if (all.length && !chosen.length) { patch(id, { status: "ready", stage: undefined }); return; }
+      // one file per plate: the same conversion once per chosen plate, in the same background worker
+      const runs = job.split && chosen.length > 1 ? chosen.map((p) => [p]) : [chosen.length < all.length ? chosen : undefined];
+      const results: ConvertResult[] = [];
+      for (const plates of runs) results.push(await session.run({kind:"convert",profile:{...profile,slots},options: plates ? { ...options, plates } : options},stage=>patch(id,{stage})));
       session.stop();
       if(!pool.has(id))return;
       if(settingsKey!==activeSettings.current){patch(id,{status:"ready",stage:undefined});return}
-      const blob = new Blob([res.bytes], { type: "model/3mf" });
-      const url = URL.createObjectURL(blob);
-      patch(id, { status: "done",stage:undefined, result: { url, blob, name: res.report.outputName, size: res.bytes.length, report: res.report } });
+      const parts = results.map((res, i) => { const blob = new Blob([res.bytes], { type: "model/3mf" }); return { plate: runs[i]?.[0] ?? chosen[0] ?? 1, blob, url: URL.createObjectURL(blob), name: res.report.outputName, size: res.bytes.length }; });
+      const res = results[0], first = parts[0];
+      const report = runs.length > 1 ? { ...res.report, plates: { included: chosen, total: all.length } } : res.report;
+      patch(id, { status: "done",stage:undefined, result: { url: first.url, blob: first.blob, name: first.name, size: first.size, report, ...(runs.length > 1 ? { parts } : {}) } });
     } catch (e: any) {
       patch(id, { stage:undefined,status: "ready", error: e?.name==="AbortError" ? undefined : `Conversion failed: ${e?.message || e}` });
     }
@@ -457,7 +471,7 @@ export default function Home() {
   const removeJob = (id: string) => {
     const j = jobsRef.current.find((x) => x.id === id);
     if (j?.thumbUrl) URL.revokeObjectURL(j.thumbUrl);
-    if (j?.result) URL.revokeObjectURL(j.result.url);
+    revokeResult(j?.result);
     pool.get(id)?.stop();pool.delete(id);
     if (meshCache.current?.id === id) meshCache.current = null;
     setJobs((js) => js.filter((x) => x.id !== id));
@@ -595,11 +609,12 @@ export default function Home() {
                     }),
                   )
                 }
+                onPlates={(p) => patch(j.id, p)}
                 onConvert={() => runConvert(j.id)}
                 onPreview={() => openPreview(j)}
                 onRemove={() => removeJob(j.id)}
                 onReset={() => {
-                  if (j.result) URL.revokeObjectURL(j.result.url);
+                  revokeResult(j.result);
                   patch(j.id, { result: undefined, status: "ready" });
                 }}
               />

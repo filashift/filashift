@@ -2,6 +2,7 @@ import { analyze, convert, type Loaded } from "./engine";
 import { exportMesh } from "./export";
 import { stlProject } from "./stl-input";
 import { buildPreview } from "./preview-mesh";
+import { plateIds, selectPauses, selectPlates } from "./plate-select";
 import type { PrinterProfile, ConvertOptions } from "./types";
 type Request = { file: File; kind: "inspect" | "convert" | "stl" | "obj" | "preview"; profile?:PrinterProfile; options?:ConvertOptions; budget?:number };
 let loaded: Loaded | undefined;
@@ -25,7 +26,14 @@ self.onmessage = async ({data}:MessageEvent<Request>) => {
       self.postMessage({value:{analysis:loaded.analysis,thumbnail:thumb ? new Blob([thumb],{type:"image/png"}) : undefined}});
     } else if (data.kind==="convert") {
       stage("Applying printer settings");
-      const r=convert(loaded,data.profile!,data.options!,()=>stage("Packaging download"));
+      const opts=data.options!, all=plateIds(loaded);
+      const pick=opts.plates&&opts.plates.length<all.length?selectPlates(loaded,opts.plates):null;
+      const r=pick?convert(pick.loaded,data.profile!,selectPauses(opts,pick.ids),()=>stage("Packaging download")):convert(loaded,data.profile!,opts,()=>stage("Packaging download"));
+      if(pick){
+        const inc=[...pick.ids.keys()];
+        r.report.plates={included:inc,total:pick.total};
+        r.report.outputName=r.report.outputName.replace(/(\.3mf)?$/i,`_${inc.length===1?"plate":"plates"}-${inc.join("-")}$1`);
+      }
       self.postMessage({value:r}, {transfer:[r.bytes.buffer]});
     } else if (data.kind==="preview") {
       stage("Preparing 3D preview");

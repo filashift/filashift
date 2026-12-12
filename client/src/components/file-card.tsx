@@ -45,8 +45,14 @@ export interface Job {
   /** print extra colours by pausing for filament swaps (see planPauses) */
   pauses?: boolean;
   error?: string;
-  result?: { url: string; blob?: Blob; name: string; size: number; report: ConvertReport };
+  /** original plate ids to export; undefined = every plate */
+  plates?: number[];
+  /** export each chosen plate as its own 3MF */
+  split?: boolean;
+  result?: { url: string; blob?: Blob; name: string; size: number; report: ConvertReport; parts?: PlatePart[] };
 }
+export interface PlatePart { plate: number; url: string; blob: Blob; name: string; size: number }
+
 
 const KIND_LABEL: Record<string, string> = {
   bambu: "Bambu Studio project",
@@ -99,6 +105,7 @@ export function FileCard({
   canConvert,
   onMap,
   onPauses,
+  onPlates,
   onConvert,
   onRemove,
   onReset,
@@ -115,6 +122,7 @@ export function FileCard({
   canConvert: boolean;
   onMap: (filamentIndex: number, slot: number) => void;
   onPauses: (on: boolean) => void;
+  onPlates?: (p: { plates?: number[]; split?: boolean }) => void;
   onExport: (fmt: "stl" | "obj") => Promise<ExportResult>;
   onConvert: () => void;
   onRemove: () => void;
@@ -128,6 +136,9 @@ export function FileCard({
   const usedCount = a ? a.filaments.filter((f) => f.used).length : 0;
   const overSlots = !!a && convertible && usedCount > slots;
   const plan = overSlots ? planPauses(a!, slots) : null;
+  const multi = !!a && a.plates.length > 1;
+  const chosen = a ? (job.plates ?? a.plates.map((p) => p.id)) : [];
+  const noPlates = multi && !chosen.length;
   const heavy = !job.result && !a?.error && !job.error ? bigModelWarning(a?.triangles, job.size) : null;
 
   return (
@@ -335,10 +346,12 @@ export function FileCard({
             </ul>
           )}
 
+          {multi && onPlates && <PlatePicker job={job} chosen={chosen} onPlates={onPlates} />}
+
           <div className="sticky bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 mt-4 sm:static" data-testid="mobile-convert-bar"><Button
             className="min-h-11 w-full shadow-md sm:min-h-0 sm:shadow-none"
             onClick={onConvert}
-            disabled={!canConvert || working}
+            disabled={!canConvert || working || noPlates}
             data-testid={`button-convert-${job.id}`}
           >
             {job.status === "converting" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
@@ -379,6 +392,49 @@ export function FileCard({
         </div>
       )}
     </article>
+  );
+}
+
+function PlatePicker({ job, chosen, onPlates }: { job: Job; chosen: number[]; onPlates: NonNullable<Parameters<typeof FileCard>[0]["onPlates"]> }) {
+  const T = useT();
+  const a = job.analysis!;
+  const all = a.plates.map((p) => p.id);
+  const set = (ids: number[]) => onPlates({ plates: ids.length === all.length ? undefined : all.filter((id) => ids.includes(id)), split: job.split });
+  return (
+    <fieldset className="mt-4 rounded-lg border border-card-border p-3 text-sm" data-testid={`plates-${job.id}`}>
+      <legend className="px-1 font-medium">{T("Plates to include")}</legend>
+      <ul className="space-y-1.5">
+        {a.plates.map((p) => {
+          const on = chosen.includes(p.id);
+          return (
+            <li key={p.id}>
+              <label className="flex min-h-9 cursor-pointer items-center gap-2">
+                <input type="checkbox" className="h-4 w-4 accent-[hsl(var(--primary))]" checked={on} data-testid={`checkbox-plate-${job.id}-${p.id}`}
+                  onChange={() => set(on ? chosen.filter((x) => x !== p.id) : [...chosen, p.id])} />
+                <span className="min-w-0 truncate"><span>{T("Plate")}</span> <span translate="no">{p.id}{p.name ? ` · ${p.name}` : ""}</span></span>
+                {p.footprint && <span translate="no" className="ml-auto shrink-0 font-mono text-xs text-muted-foreground">{`${p.footprint[0].toFixed(0)} × ${p.footprint[1].toFixed(0)} mm`}</span>}
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+        <button type="button" className="text-primary underline-offset-2 hover:underline" data-testid={`button-plates-all-${job.id}`} onClick={() => set(all)}>{T("Select all")}</button>
+        <button type="button" className="text-primary underline-offset-2 hover:underline" data-testid={`button-plates-none-${job.id}`} onClick={() => set([])}>{T("Clear")}</button>
+      </div>
+      {!chosen.length && <p className="mt-2 text-xs text-muted-foreground" data-testid={`text-plates-none-${job.id}`}>{T("Choose at least one plate.")}</p>}
+      {chosen.length > 1 && (
+        <div className="mt-3 flex flex-col gap-1.5" role="radiogroup" aria-label={T("Download as")}>
+          {([false, true] as const).map((split) => (
+            <label key={String(split)} className="flex min-h-9 cursor-pointer items-center gap-2">
+              <input type="radio" name={`split-${job.id}`} className="h-4 w-4 accent-[hsl(var(--primary))]" checked={!!job.split === split}
+                data-testid={`radio-${split ? "per-plate" : "one-file"}-${job.id}`} onChange={() => onPlates({ plates: job.plates, split })} />
+              <span>{T(split ? "One file per plate" : "One file")}</span>
+            </label>
+          ))}
+        </div>
+      )}
+    </fieldset>
   );
 }
 
@@ -465,13 +521,14 @@ function ResultPanel({ job, onReset, onPreview, working }: { job: Job; onReset: 
         <ul className="mt-2 list-disc space-y-2 pl-5">{steps.map(l => <li key={l.text}>{trReport(lang, l.text)}</li>)}</ul>
       </details>}
       <DownloadSummary report={rep} source={job.analysis} />
+      {r.parts && <PlateDownloads job={job} parts={r.parts} />}
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-        <Button asChild className="flex-1" data-testid={`button-download-${job.id}`}>
+        {!r.parts && <Button asChild className="flex-1" data-testid={`button-download-${job.id}`}>
           <a href={r.url} download={r.name}>
             <Download className="mr-2 h-4 w-4" />
             Download 3MF
           </a>
-        </Button>
+        </Button>}
         <Button variant="outline" onClick={onReset} data-testid={`button-adjust-${job.id}`}>
           Adjust mapping
         </Button>
@@ -548,6 +605,48 @@ function ResultPanel({ job, onReset, onPreview, working }: { job: Job; onReset: 
         </CollapsibleContent>
       </Collapsible>
       <PrinterParts target={rep.target}/>
+    </div>
+  );
+}
+
+function PlateDownloads({ job, parts }: { job: Job; parts: PlatePart[] }) {
+  const T = useT();
+  const [zipping, setZipping] = useState(false);
+  const zipAll = async () => {
+    setZipping(true);
+    try {
+      const { zipSync } = await import("fflate");
+      const z: Record<string, [Uint8Array, { level: 0 }]> = {};
+      for (const p of parts) z[p.name] = [new Uint8Array(await p.blob.arrayBuffer()), { level: 0 }];
+      const url = URL.createObjectURL(new Blob([zipSync(z)], { type: "application/zip" }));
+      const el = document.createElement("a");
+      el.href = url;
+      el.download = parts[0].name.replace(/_plate-\d+\.3mf$/i, "_plates.zip");
+      document.body.appendChild(el);
+      el.click();
+      el.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } finally { setZipping(false); }
+  };
+  return (
+    <div className="mt-3 space-y-2" data-testid={`plate-downloads-${job.id}`}>
+      <ul className="space-y-2">
+        {parts.map((p) => (
+          <li key={p.plate}>
+            <Button asChild variant="outline" className="h-auto min-h-11 w-full justify-start py-2">
+              <a href={p.url} download={p.name} data-testid={`link-plate-${job.id}-${p.plate}`}>
+                <Download className="mr-2 h-4 w-4 shrink-0" />
+                <span><span>{T("Plate")}</span> <span translate="no">{p.plate}</span></span>
+                <span translate="no" className="ml-auto truncate pl-2 font-mono text-xs text-muted-foreground">{fmtSize(p.size)}</span>
+              </a>
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <Button className="min-h-11 w-full" onClick={zipAll} disabled={zipping} data-testid={`button-download-zip-${job.id}`}>
+        {zipping ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+        <span>{T("Download all plates (.zip)")}</span>
+      </Button>
     </div>
   );
 }

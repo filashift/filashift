@@ -9,11 +9,15 @@ const fromText = (T: T, f: Group, source?: Analysis) => f.from.map(i => {
   const fil = source?.filaments.find(s => s.index === i);
   return [T("File filament") + " " + i, source?.partLabels?.[i]?.join(", "), fil?.color].filter(Boolean).join(" · ");
 }).join(" + ");
+/** "1, 3 of 4" when only some plates were exported. */
+export const platesText = (T: T, report: ConvertReport) => report.plates ? `${report.plates.included.join(", ")} ${T("of")} ${report.plates.total}` : "";
 const spoolText = (s: Spool) => `${s.type} · ${s.color}${s.name ? ` · ${s.name}` : ""}`;
 
 /** Plain-text load list built from the completed report; the converted 3MF is not touched. */
 export function loadListText(T: T, report: ConvertReport, source: Analysis | undefined, groups: Group[], spools: Spool[]): string {
-  const out = [T("FilaShift load list"), `${T("Converted file")}: ${report.outputName}`, `${T("Target profile")}: ${report.target} · ${report.process}`, ""];
+  const out = [T("FilaShift load list"), `${T("Converted file")}: ${report.outputName}`, `${T("Target profile")}: ${report.target} · ${report.process}`];
+  if (report.plates) out.push(`${T("Plates included")}: ${platesText(T, report)}`);
+  out.push("");
   for (const f of [...groups].sort((a, b) => a.slot - b.slot)) {
     out.push(`${T(f.from.length > 1 ? "Shared slot" : "Slot")} ${f.slot}: ${[f.type, f.color, f.preset].filter(Boolean).join(" · ")}`);
     out.push(`  ${T("From")}: ${fromText(T, f, source)}`);
@@ -60,6 +64,7 @@ export function DownloadSummary({ report, source }: { report: ConvertReport; sou
     })}</ul>}
     {!!source?.hasPaint || !source?.usedKnown || !groups.length ? <p>{T("Part assignments are not verified here. Inspect the sliced preview.")}</p> : null}
     <p><strong>{T("Target profile")}: </strong>{report.target} · {report.process}</p>
+    {report.plates && <p data-testid="summary-plates"><strong>{T("Plates included")}: </strong>{platesText(T, report)}</p>}
     {report.discarded.length > 0 && <div className="text-xs" data-testid="summary-profile-settings">
       <p><strong>{T("Taken from the printer profile instead")}: </strong>
         {report.discarded.slice(0, 3).join(", ")}</p>

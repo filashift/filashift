@@ -674,5 +674,14 @@
   "New in 3.3: after you convert a project, download a load list that shows which filament goes in each slot. Add the spools you own under My spools to see which slots you already have a matching spool for. My spools is saved only on your device, and \"Forget my spools\" clears it.": "Nouveau dans la 3.3 : après la conversion d’un projet, téléchargez une liste de chargement qui indique quel filament va dans chaque emplacement. Ajoutez vos bobines dans Mes bobines pour voir les emplacements pour lesquels vous avez déjà une bobine correspondante. Mes bobines est enregistré uniquement sur votre appareil, et « Oublier mes bobines » l’efface.",
   "My spools compares material and approximate color only. It does not check reel size or whether a spool fits your feeder.": "Mes bobines compare uniquement le matériau et la couleur approximative. Ni la taille de la bobine ni sa compatibilité avec votre système d’alimentation ne sont vérifiées.",
   "The load list is a plain text file made in your browser. Your converted project file is unchanged.": "La liste de chargement est un fichier texte créé dans votre navigateur. Votre fichier de projet converti reste inchangé.",
-  "Printer search now lists exact model matches first. For example, \"K1C\" shows the Creality K1C at the top.": "La recherche d’imprimantes affiche désormais d’abord les modèles correspondant exactement. Par exemple, « K1C » place la Creality K1C en tête."
+  "Printer search now lists exact model matches first. For example, \"K1C\" shows the Creality K1C at the top.": "La recherche d’imprimantes affiche désormais d’abord les modèles correspondant exactement. Par exemple, « K1C » place la Creality K1C en tête.",
+  "Plates to include": "Plateaux à inclure",
+  "Select all": "Tout sélectionner",
+  "Choose at least one plate.": "Choisissez au moins un plateau.",
+  "Download as": "Télécharger en",
+  "One file": "Un fichier",
+  "One file per plate": "Un fichier par plateau",
+  "Download all plates (.zip)": "Télécharger tous les plateaux (.zip)",
+  "Plates included": "Plateaux inclus",
+  "of": "sur"
 }
