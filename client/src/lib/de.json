@@ -670,5 +670,6 @@
   "In My spools": "In Meine Spulen",
   "Not in My spools": "Nicht in Meine Spulen",
   "My spools matches compare material and approximate color only, not reel size or feeder fit.": "Treffer in Meine Spulen vergleichen nur Material und ungefähre Farbe, nicht Spulengröße oder Passform im Zuführsystem.",
-  "Download load list (.txt)": "Ladeliste herunterladen (.txt)"
+  "Download load list (.txt)": "Ladeliste herunterladen (.txt)",
+  "New in 3.3: list the spools you own under My spools (kept only on this device) to see which slots they match, download a load list with each slot's filament, and printer search puts exact model matches first.": "Neu in 3.3: Tragen Sie Ihre vorhandenen Spulen unter Meine Spulen ein (nur auf diesem Gerät gespeichert), um zu sehen, zu welchen Slots sie passen, laden Sie eine Ladeliste mit dem Filament jedes Slots herunter, und die Druckersuche zeigt exakte Modelltreffer zuerst."
 }

@@ -670,5 +670,6 @@
   "In My spools": "En Mis bobinas",
   "Not in My spools": "No está en Mis bobinas",
   "My spools matches compare material and approximate color only, not reel size or feeder fit.": "Las coincidencias de Mis bobinas comparan solo el material y el color aproximado, no el tamaño del carrete ni si cabe en el alimentador.",
-  "Download load list (.txt)": "Descargar lista de carga (.txt)"
+  "Download load list (.txt)": "Descargar lista de carga (.txt)",
+  "New in 3.3: list the spools you own under My spools (kept only on this device) to see which slots they match, download a load list with each slot's filament, and printer search puts exact model matches first.": "Novedad de la 3.3: anota las bobinas que tienes en Mis bobinas (solo se guardan en este dispositivo) para ver con qué ranuras coinciden, descarga una lista de carga con el filamento de cada ranura, y la búsqueda de impresoras muestra primero los modelos exactos."
 }

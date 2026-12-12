@@ -66,6 +66,8 @@ node scripts/check-bulk-pack-total.mjs
 node scripts/check-parts-links.mjs
 node scripts/check-picker-units.mjs
 node scripts/check-profile-display-names.mjs
+node scripts/check-search-ranking.mjs
+node scripts/check-load-list.mjs
 TD="${TD:-$HOME/td}" PRUSA_FIXTURE="${PRUSA_FIXTURE:-${TD:-$HOME/td}/prusa_synth.3mf}" node scripts/check-parts-guide.mjs
 # Always validate this candidate, never a BASE override pointing at the old site.
 BASE= node scripts/check-converter-width.mjs
