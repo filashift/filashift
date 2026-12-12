@@ -26,3 +26,4 @@ Conversion of projects you don't trim is unchanged, as are printer profiles and 
 ## Updates since 3.4.0
 
 - **3.4.1 (Dec 12):** Polymaker store links on the filament pages now use FilaShift's Polymaker Ambassador link and show the store code FILASHIFT. The link opens the same product page as before. Polymaker is added to the list of affiliate programs on the privacy page. Conversion is unchanged.
+- **3.4.2 (Dec 12):** The filament prices page has a "Shop Polymaker, code FILASHIFT" store link next to the ELEGOO and Flashforge links, in all four languages.

@@ -1,6 +1,7 @@
 import { useIndexBreadcrumb, usePageMeta } from "@/lib/seo";
 import { ElegooStoreLink } from "@/components/elegoo-store-link";
 import { FlashforgeStoreLink } from "@/components/flashforge-store-link";
+import { PolymakerStoreLink } from "@/components/polymaker-store-link";
 import { buyingSlug } from "@/lib/filament-buying-guide";
 import {partsCopy} from "@/lib/parts-copy";
 import {useLang as usePartsLang} from "@/lib/i18n";
@@ -136,6 +137,7 @@ export default function Filament() {
             <div className="flex flex-wrap gap-x-4 gap-y-1">
               <ElegooStoreLink />
               <FlashforgeStoreLink />
+              <PolymakerStoreLink />
             </div>
             <p className="mt-1 text-xs text-muted-foreground" data-testid="text-affiliate-disclosure">
               {T("Some links and codes on this page are affiliate links. FilaShift may earn a commission at no extra cost to you; it never changes the price order.")}
