@@ -18,4 +18,4 @@ Conversion output, printer profiles and compatibility claims are unchanged.
 
 ## Updates since 3.3.0
 
-None yet.
+- **3.3.1 (Dec 12):** The release notes in the footer use the final 3.3 wording, with one line each on how My spools matches (material and approximate colour only), what the load list contains, and how printer search orders results, in all four languages.
