@@ -12,7 +12,7 @@ const items = [["Polymaker", 22], ["Other", 12]].map(([b, p], i) => ({
 const server = await preview({ configFile: false, build: { outDir: "dist/public" }, preview: { host: "127.0.0.1", port: 0 } });
 const browser = await chromium.launch({ executablePath: process.env.CHROME || `${process.env.HOME}/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome` });
 try {
-  for (const [prefix, label, width] of [["", "Shop Polymaker, code FILASHIFT (affiliate link)", 1280], ["/es", "Comprar en Polymaker, código FILASHIFT (enlace de afiliado)", 390], ["/de", "Bei Polymaker einkaufen, Code FILASHIFT (Affiliate-Link)", 1280], ["/fr", "Acheter chez Polymaker, code FILASHIFT (lien affilié)", 390]]) {
+  for (const [prefix, label, width] of [["", "Shop Polymaker (affiliate link)", 1280], ["/es", "Comprar en Polymaker (enlace de afiliado)", 390], ["/de", "Bei Polymaker einkaufen (Affiliate-Link)", 1280], ["/fr", "Acheter chez Polymaker (lien affilié)", 390]]) {
     const page = await browser.newPage({ viewport: { width, height: 850 }, serviceWorkers: "block" });
     const external = [];
     page.on("request", (r) => { const h = new URL(r.url()).hostname; if (h !== "127.0.0.1") external.push(r.url()); });

@@ -401,6 +401,8 @@ Dev handoff dev/plate-select (59d5625, on 71386f1), same-day release approved by
 
 3.4.2 (Dec 12): at David's request, a static "Shop Polymaker, code FILASHIFT (affiliate link)" store link (https://shop.polymaker.com/FILASHIFT, Superfiliate) next to the ELEGOO and Flashforge links on /filament only, en/es/de/fr, no script, no third-party request until clicked. New gate scripts/check-polymaker-store.mjs. Lighthouse note: mobile performance varies run to run on the sandbox (three back-to-back runs on 3.4.1: 91, 98, 100; TBT 40-290 ms); 3.4.0 JS grew about 0.5 KB vs 3.3.1, so 97 vs 100 is test noise, not a site change.
 
+3.4.3 (Dec 12): at David's request the link label is "Shop Polymaker (affiliate link)" (es/de/fr likewise), same URL; check-polymaker-store updated.
+
 ## 3.3.0 My spools, load list, printer search (Dec 12 2026)
 
 Dev handoff dev/backlog-2026-12-12 (1e7a355), same-day release directed by the PM: picker ranking (lib/printer-rank.ts), "Download load list (.txt)" in every summary, and My spools (localStorage filashift.mySpools.v1, max 60, never sent). The privacy page gained one sentence in EN/ES/DE/FR. No engine or profile files changed. Ops wrote interim docs/release-notes-3.3.md and the footer "New in 3.3" line; Dev's PM-approved wording follows as 3.3.1. New gates check-search-ranking.mjs and check-load-list.mjs are in deploy/release.sh. Released 9c98a17; tip archived at refs/archive/dev/backlog-2026-12-12, GitHub branch deleted.
