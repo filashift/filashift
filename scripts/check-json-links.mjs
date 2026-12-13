@@ -78,9 +78,11 @@ try {
       await page.waitForTimeout(200);
       const found = await page.evaluate(() => ({
         header: !!document.querySelector("header a[href]"),
+        home: [...document.querySelectorAll("header a[href]")].some((a) => /^\/((es|de|fr)\/?)?$/.test(new URL(a.href).pathname)),
         links: [...document.querySelectorAll("a[href]")].map((a) => ({ href: a.href, target: a.target, rel: a.rel, download: a.hasAttribute("download"), file: a.hasAttribute("data-file-link") })),
       }));
       if (!found.header) bad.add(`${route}: no site header (no way back)`);
+      if (!found.home) bad.add(`${route}: no link back to the main page in the site header`);
       for (const l of found.links) {
         links++;
         const u = new URL(l.href);
@@ -99,5 +101,5 @@ try {
     }
   } finally { await browser.close(); await server.close(); }
   if (bad.size) { console.log([...bad].join("\n")); process.exit(1); }
-  console.log(`PASS links on ${routes.length} pages: ${links} links; external open in a new tab, internal resolve, raw files download or open in a dialog, every page has the site header`);
+  console.log(`PASS links on ${routes.length} pages: ${links} links; external open in a new tab, internal resolve, raw files download or open in a dialog, every page has the site header with a link to the main page`);
 }
