@@ -45,7 +45,7 @@ export function PrinterParts({target,notes}:{target?:string;notes?:BuyingNotes})
       const url=new URL(verified?`https://www.amazon.com/dp/${exact.asin}`:"https://www.amazon.com/s");
       if(!verified)url.searchParams.set("k",`${p.model} ${family[id]||data.map.categories[id]}`);
       url.searchParams.set("tag",tag!);
-      return <li key={id} className="rounded-lg border p-3"><Icon aria-hidden className="mr-2 inline h-4 w-4 text-primary"/><span className="font-semibold">{t[7+idx]}</span>{notes?<p data-buying-note={id} className="my-2 text-sm">{notes[categoryIds[idx]]}</p>:<br/>}{verified?<a href={exact.source} className="text-xs underline">{t[6]}</a>:<span className="text-xs">{t[2]}</span>}<br/><a className="text-sm text-primary underline" href={url.href} rel="sponsored nofollow noopener" target="_blank">{t[3]}</a></li>;
+      return <li key={id} className="rounded-lg border p-3"><Icon aria-hidden className="mr-2 inline h-4 w-4 text-primary"/><span className="font-semibold">{t[7+idx]}</span>{notes?<p data-buying-note={id} className="my-2 text-sm">{notes[categoryIds[idx]]}</p>:<br/>}{verified?<a href={exact.source} className="text-xs underline" target="_blank" rel="noopener noreferrer">{t[6]}</a>:<span className="text-xs">{t[2]}</span>}<br/><a className="text-sm text-primary underline" href={url.href} rel="sponsored nofollow noopener" target="_blank">{t[3]}</a></li>;
     })}</ul>}
   </>;
   return target?<details className="mt-4 border-t pt-3" translate="no" data-testid="report-parts"><summary className="cursor-pointer font-semibold">{t[0]} · {target}</summary>{inner}</details>:<section translate="no" data-testid="page-parts"><Wrench aria-hidden className="mb-3 text-primary"/><h1 className="text-2xl font-bold">{t[0]}</h1>{inner}</section>;

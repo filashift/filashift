@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { JsonLink } from "@/components/json-link";
 import { Link } from "wouter";
 import { Mail, MessageSquareWarning, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,12 +53,12 @@ export function Source() {
       <S h={T("Source for this version")}>
         {pinned && <p><a download href={`/downloads/filashift-${sha}.tar.gz`}>{T("Download release source (.tar.gz)")}</a><br/>
           <span>{T("Revision")}: <code>{sha.slice(0,12)}</code></span></p>}
-        <p><a href={pinned ? `${SOURCE_URL}/tree/${sha}` : SOURCE_URL}>{T("Browse the source on GitHub")}</a></p>
+        <p><a href={pinned ? `${SOURCE_URL}/tree/${sha}` : SOURCE_URL} target="_blank" rel="noopener noreferrer">{T("Browse the source on GitHub")}</a></p>
       </S>
       <S h={T("License and credits")}>
         <p>{T("The software is released under the GNU AGPL, version 3 or later.")}{" "}
-          <a href={`${SOURCE_URL}/blob/${pinned ? sha : "master"}/LICENSE`}>{T("Read the license")}</a>{" · "}
-          <a href={`${SOURCE_URL}/blob/${pinned ? sha : "master"}/NOTICE.md`}>{T("Third-party and trademark notices")}</a></p>
+          <a href={`${SOURCE_URL}/blob/${pinned ? sha : "master"}/LICENSE`} target="_blank" rel="noopener noreferrer">{T("Read the license")}</a>{" · "}
+          <a href={`${SOURCE_URL}/blob/${pinned ? sha : "master"}/NOTICE.md`} target="_blank" rel="noopener noreferrer">{T("Third-party and trademark notices")}</a></p>
       </S>
     </div>
   </Page>;
@@ -169,9 +170,9 @@ export function Contact() {
         </Button>
         <p className="mt-3 text-sm text-muted-foreground">
           Machine-readable contact details:{" "}
-          <a href="/.well-known/security.txt" translate="no" className="text-primary underline-offset-2 hover:underline" data-testid="link-security-txt">
+          <JsonLink href="/.well-known/security.txt" title="security.txt" className="text-primary underline-offset-2 hover:underline" testId="link-security-txt">
             security.txt
-          </a>
+          </JsonLink>
         </p>
       </section>
       <p className="text-sm text-muted-foreground">

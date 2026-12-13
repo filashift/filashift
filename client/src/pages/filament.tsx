@@ -170,7 +170,7 @@ export default function Filament() {
               <option value="none">{T("Choose a feeder")}</option>
               <option value="ams">{T("Original Bambu Lab AMS")}</option><option value="u1">Snapmaker U1</option>
             </select></label>
-          {feeder!=="none"&&<p className="mt-2 text-xs">{feeder==="ams"?(T("Width: 50–68 mm. Outer diameter: 197–202 mm.")):(T("Max width: 70 mm. Center hole: 52–60 mm. Up to 1 kg."))}{" "}<a className="underline" href={limits[feeder]}>{T("Manufacturer’s limits")}</a>. {T("Dimensions only; not a guarantee that the material will feed.")}</p>}
+          {feeder!=="none"&&<p className="mt-2 text-xs">{feeder==="ams"?(T("Width: 50–68 mm. Outer diameter: 197–202 mm.")):(T("Max width: 70 mm. Center hole: 52–60 mm. Up to 1 kg."))}{" "}<a className="underline" href={limits[feeder]} target="_blank" rel="noopener noreferrer">{T("Manufacturer’s limits")}</a>. {T("Dimensions only; not a guarantee that the material will feed.")}</p>}
         </div>
         <div className="mb-4 flex flex-wrap gap-1.5" role="tablist" aria-label="Material">
           {FAMILIES.map((f) => (
@@ -435,7 +435,7 @@ function Offer({ it, rank, cfg, feeder, hit }: { it: Item; rank: number; cfg: Co
         )}
         {status&&<div translate="no" data-testid="reel-fit" data-status={status} className="mt-2 text-xs">
           <span className="font-semibold">{feeder==="ams"?"AMS":"U1"}: {labels[status]}</span>
-          {reel&&<div>{T("Width")} {reel.width} mm · Ø {reel.outer} mm · {T("hole")} {reel.bore} mm · <a href={reelSpecs} className="text-primary underline">{T("Atomic reel specs")}</a></div>}
+          {reel&&<div>{T("Width")} {reel.width} mm · Ø {reel.outer} mm · {T("hole")} {reel.bore} mm · <a href={reelSpecs} className="text-primary underline" target="_blank" rel="noopener noreferrer">{T("Atomic reel specs")}</a></div>}
         </div>}
         {code && (
           <div className="mt-1.5 text-xs" data-testid={`code-offer-${rank}`}>
