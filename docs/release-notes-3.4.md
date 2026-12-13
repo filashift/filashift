@@ -30,3 +30,4 @@ Conversion of projects you don't trim is unchanged, as are printer profiles and 
 - **3.4.3 (Dec 12):** The Polymaker store link now reads "Shop Polymaker (affiliate link)", matching the other store links. The code FILASHIFT still shows next to Polymaker offers.
 - **3.4.4 (Dec 12):** The filament buying guide for five printers shows the ELEGOO, Flashforge and Polymaker store links together, next to its commission notice.
 - **3.4.5 (Dec 13):** Test data links ("Test data (JSON)", "Sample result", the printer list and WonderMaker results) open in a new tab, so the converter stays open behind them. They also work on the Spanish, German and French pages, where some used to show a not-found page.
+- **3.4.6 (Dec 13):** Test data now opens in a window on top of the page, with Close and Download JSON buttons, so you can always get back to the converter. This includes FilaShift saved to a phone's home screen, which has no back button.

@@ -1,4 +1,5 @@
 import { useJsonLd, usePageMeta } from "@/lib/seo";
+import { JsonLink } from "@/components/json-link";
 import { tr, useLang, useT } from "@/lib/i18n";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
@@ -648,7 +649,7 @@ export default function Home() {
                 {target?.vendor === "WonderMaker" && <div data-testid="wondermaker-limits" className="mt-2 space-y-1 text-xs text-muted-foreground">
                   {target.id !== "wondermaker-zr-ultra" && <p>Wonderprint-Orca 2.3.2: unverified. Use OrcaSlicer 2.5.3 for converted projects.</p>}
                   {target.id === "wondermaker-zr" && <p>Base ZR: four colors share one nozzle. The two-color PLA bookmark sliced; a mixed PLA/PETG test was rejected because the filament temperatures differed too much.</p>}
-                  <a className="text-primary underline" href="/samples/wondermaker-results.json" target="_blank" rel="noopener noreferrer">WonderMaker test results</a>
+                  <JsonLink className="text-primary underline" href="/samples/wondermaker-results.json" title="WonderMaker test results">WonderMaker test results</JsonLink>
                 </div>}
                 {target?.id === "wondermaker-zr-ultra" && <aside className="mt-3 rounded-lg border p-3 text-sm" data-testid="wondermaker-check">
                   <strong>Before slicing on the ZR Ultra</strong>

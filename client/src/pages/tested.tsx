@@ -1,6 +1,7 @@
 // Public slicer test results: /profiles/tested.json (scripts/tested.py) joined with /profiles/index.json.
 // English text is translated by the DOM translator (es.json / es-patterns.ts); printer names, slicer names and
 // versions are marked translate="no".
+import { JsonLink } from "@/components/json-link";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { BadgeCheck, CircleDashed, FileJson, FlaskConical, Search } from "lucide-react";
@@ -143,8 +144,8 @@ export default function TestedPage() {
             </>
           )}
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <a className="inline-flex items-center gap-1 text-primary underline" href="/profiles/tested.json" data-testid="link-tested-json" target="_blank" rel="noopener noreferrer"><FileJson className="h-4 w-4" />Test results (JSON)</a>
-            <a className="inline-flex items-center gap-1 text-primary underline" href="/profiles/index.json" data-testid="link-index-json" target="_blank" rel="noopener noreferrer"><FileJson className="h-4 w-4" />Printer list (JSON)</a>
+            <JsonLink className="inline-flex items-center gap-1 text-primary underline" href="/profiles/tested.json" testId="link-tested-json" title="Test results (JSON)"><FileJson className="h-4 w-4" />Test results (JSON)</JsonLink>
+            <JsonLink className="inline-flex items-center gap-1 text-primary underline" href="/profiles/index.json" testId="link-index-json" title="Printer list (JSON)"><FileJson className="h-4 w-4" />Printer list (JSON)</JsonLink>
           </div>
         </section>
 
@@ -237,7 +238,7 @@ export default function TestedPage() {
                         {p.prusaOnly && <div>PrusaSlicer only: always converted to a PrusaSlicer project.</div>}
                         {p.prusa && !p.prusaOnly && <div>PrusaSlicer or OrcaSlicer output.</div>}
                         {(pla ? [ZR_MIX_NOTE] : notes).map((n) => <div key={n}>{L(n)}</div>)}
-                        {p.vendor === "WonderMaker" && <a href="/samples/wondermaker-results.json" className="text-primary underline" target="_blank" rel="noopener noreferrer">WonderMaker test results</a>}
+                        {p.vendor === "WonderMaker" && <JsonLink href="/samples/wondermaker-results.json" className="text-primary underline" title="WonderMaker test results">WonderMaker test results</JsonLink>}
                       </td>
                     </tr>
                   );

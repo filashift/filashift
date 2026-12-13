@@ -685,5 +685,7 @@
   "Plates included": "Plateaux inclus",
   "of": "sur",
   "New in 3.4: for projects with several plates, choose which plates to include before you convert, then download them as one file or as one file per plate, also as a single .zip. Projects with one plate work as before.": "Nouveau dans la 3.4 : pour les projets à plusieurs plateaux, choisissez les plateaux à inclure avant de convertir, puis téléchargez-les en un seul fichier ou en un fichier par plateau, aussi réunis dans un .zip. Les projets à un seul plateau fonctionnent comme avant.",
-  "Shop Polymaker (affiliate link)": "Acheter chez Polymaker (lien affilié)"
+  "Shop Polymaker (affiliate link)": "Acheter chez Polymaker (lien affilié)",
+  "Could not load the test data.": "Impossible de charger les données de test.",
+  "Download JSON": "Télécharger le JSON"
 }
