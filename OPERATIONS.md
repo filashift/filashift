@@ -405,6 +405,8 @@ Dev handoff dev/plate-select (59d5625, on 71386f1), same-day release approved by
 
 3.4.4 (Dec 12): at David's request the buying guide (/guides/filament-buying-guide-five-printers) shows the Flashforge and Polymaker store links next to ELEGOO, above its commission notice. This lifts the Nov 27 "filament page only" limit for Flashforge on that one guide; the guides directory, other guides and home still have no Flashforge or Polymaker link. check-flashforge-store and check-polymaker-store now require the buying guide link.
 
+3.4.5 (Dec 13): David reported that "Test data (JSON)" in the converter's Slicer-tested panel replaced the converter with raw JSON and no way back. All six raw JSON links (printer-picker, tested, home) now open in a new tab (target=_blank, rel=noopener noreferrer) and use root paths: relative ./profiles/tested.json resolved to /de/profiles/tested.json and returned 404 under /es, /de, /fr. New gate scripts/check-json-links.mjs.
+
 ## 3.3.0 My spools, load list, printer search (Dec 12 2026)
 
 Dev handoff dev/backlog-2026-12-12 (1e7a355), same-day release directed by the PM: picker ranking (lib/printer-rank.ts), "Download load list (.txt)" in every summary, and My spools (localStorage filashift.mySpools.v1, max 60, never sent). The privacy page gained one sentence in EN/ES/DE/FR. No engine or profile files changed. Ops wrote interim docs/release-notes-3.3.md and the footer "New in 3.3" line; Dev's PM-approved wording follows as 3.3.1. New gates check-search-ranking.mjs and check-load-list.mjs are in deploy/release.sh. Released 9c98a17; tip archived at refs/archive/dev/backlog-2026-12-12, GitHub branch deleted.

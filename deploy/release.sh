@@ -55,6 +55,7 @@ node scripts/check-slicer-first.mjs
 node scripts/check-elegoo-store.mjs
 node scripts/check-flashforge-store.mjs
 node scripts/check-polymaker-store.mjs
+node scripts/check-json-links.mjs
 node scripts/check-filament-fit.mjs
 node scripts/check-printers-search.mjs
 node scripts/check-qidi-flashprint-faq.mjs

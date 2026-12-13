@@ -94,8 +94,8 @@ export function TestedNote({ id, model, slicer, output }: { id: string; model:st
       <p>{T("Source projects in the test suite:")}</p>
       <ul className="list-disc pl-4">{d.samples.filter(s=>sl==="PrusaSlicer"||!s.startsWith("PrusaSlicer output only")&&!s.startsWith("PrusaSlicer output also")).map(s=><li key={s}>{sampleLabel(T,s)}</li>)}</ul>
       <p>{T("The total includes tested nozzle variants. These results apply to the sample projects.")}</p>
-      <a className="text-primary underline" href="./profiles/tested.json">{T("Test data (JSON)")}</a>
-      {exact&&<p className="border-t pt-2"><b>{T("Separate test: two-color FS nameplate.")}</b>{" "}{T("The PrusaSlicer source was converted and produced G-code with both colors in")} {exact.slicer} {exact.version} · {demo.date}. <a className="text-primary underline" href="./samples/test-results.json">{T("Sample result")}</a></p>}
+      <a className="text-primary underline" href="/profiles/tested.json" target="_blank" rel="noopener noreferrer">{T("Test data (JSON)")}</a>
+      {exact&&<p className="border-t pt-2"><b>{T("Separate test: two-color FS nameplate.")}</b>{" "}{T("The PrusaSlicer source was converted and produced G-code with both colors in")} {exact.slicer} {exact.version} · {demo.date}. <a className="text-primary underline" href="/samples/test-results.json" target="_blank" rel="noopener noreferrer">{T("Sample result")}</a></p>}
     </div></details>;
 }
 

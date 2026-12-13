@@ -143,8 +143,8 @@ export default function TestedPage() {
             </>
           )}
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <a className="inline-flex items-center gap-1 text-primary underline" href="./profiles/tested.json" data-testid="link-tested-json"><FileJson className="h-4 w-4" />Test results (JSON)</a>
-            <a className="inline-flex items-center gap-1 text-primary underline" href="./profiles/index.json" data-testid="link-index-json"><FileJson className="h-4 w-4" />Printer list (JSON)</a>
+            <a className="inline-flex items-center gap-1 text-primary underline" href="/profiles/tested.json" data-testid="link-tested-json" target="_blank" rel="noopener noreferrer"><FileJson className="h-4 w-4" />Test results (JSON)</a>
+            <a className="inline-flex items-center gap-1 text-primary underline" href="/profiles/index.json" data-testid="link-index-json" target="_blank" rel="noopener noreferrer"><FileJson className="h-4 w-4" />Printer list (JSON)</a>
           </div>
         </section>
 
@@ -237,7 +237,7 @@ export default function TestedPage() {
                         {p.prusaOnly && <div>PrusaSlicer only: always converted to a PrusaSlicer project.</div>}
                         {p.prusa && !p.prusaOnly && <div>PrusaSlicer or OrcaSlicer output.</div>}
                         {(pla ? [ZR_MIX_NOTE] : notes).map((n) => <div key={n}>{L(n)}</div>)}
-                        {p.vendor === "WonderMaker" && <a href="./samples/wondermaker-results.json" className="text-primary underline">WonderMaker test results</a>}
+                        {p.vendor === "WonderMaker" && <a href="/samples/wondermaker-results.json" className="text-primary underline" target="_blank" rel="noopener noreferrer">WonderMaker test results</a>}
                       </td>
                     </tr>
                   );
