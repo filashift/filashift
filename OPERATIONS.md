@@ -414,6 +414,8 @@ Dev handoff dev/plate-select (59d5625, on 71386f1), same-day release approved by
 
 3.4.8 (Dec 13): check-json-links.mjs also requires a header link to the main page (/, /es/, /de/, /fr/) on every prerendered page (David: "or no way back to main page"). Live audit: all 93 pages have one.
 
+3.4.10 (Dec 14): the live release checks workflow intermittently failed on the header section-jump wait in check-header-theme.mjs (default 30 s waitForFunction; hits on v3.2.17, v3.4.0, v3.4.7 and v3.4.9, each passing on rerun; no site regression). The jumps waits now allow 90 s and the whole jump pass retries once on TimeoutError, which also recovers a lost click during late hydration. Ops-only change, no site or converter change; verified locally 4/4 against live before release. Released ac71ded4; CI green first try.
+
 ## 3.3.0 My spools, load list, printer search (Dec 12 2026)
 
 Dev handoff dev/backlog-2026-12-12 (1e7a355), same-day release directed by the PM: picker ranking (lib/printer-rank.ts), "Download load list (.txt)" in every summary, and My spools (localStorage filashift.mySpools.v1, max 60, never sent). The privacy page gained one sentence in EN/ES/DE/FR. No engine or profile files changed. Ops wrote interim docs/release-notes-3.3.md and the footer "New in 3.3" line; Dev's PM-approved wording follows as 3.3.1. New gates check-search-ranking.mjs and check-load-list.mjs are in deploy/release.sh. Released 9c98a17; tip archived at refs/archive/dev/backlog-2026-12-12, GitHub branch deleted.
