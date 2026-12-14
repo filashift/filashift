@@ -11,6 +11,8 @@ import { analyze, convert, defaultMapping } from "../client/src/engine/engine";
 import { selectPlates, selectPauses, plateOrigin } from "../client/src/engine/plate-select";
 import { loadPrusa } from "./prusa-data";
 import { nameplateThreePlates, platePng } from "./plate-fixture";
+// PSPAUSE-02: PrusaSlicer tool mode and pause tool per bed (runs first, fails the gate on its own)
+import "./check-prusa-bed-modes";
 
 const BADGE = process.env.BADGE || "/tmp/badge_2plates.3mf";
 const outDir = process.env.FIXTURE_OUT;
