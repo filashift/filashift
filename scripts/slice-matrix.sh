@@ -2,7 +2,7 @@
 # slice every converted file in $1 with its destination slicer; print a table
 # usage: slice-matrix.sh file.3mf  (one file; run many with xargs -P)
 # json "slicer" == "PrusaSlicer" uses /tmp/slicers/prusa (text G-code); its line also reports the tool changes
-# (T0..Tn), colour changes (M600) and whether the project carries painted triangles (mmu_segmentation).
+# (T0..Tn), colour changes (M600, per bed) and whether the project carries painted triangles (mmu_segmentation).
 # CHECK_GCODE=1 also runs scripts/check-gcode.py (virtual printer checks) on every plate's G-code;
 # CLEAN_GCODE=1 deletes the G-code afterwards to save disk.
 for f in "$@"; do
@@ -37,9 +37,12 @@ if g and r.get('return_code')==0:
   def h(k):
     m=re.search(r'^; '+k+r' = (.*)$',t,re.M); return m.group(1)[:40] if m else '?'
   if sl=='PrusaSlicer':
-    tools=sorted({int(x) for x in re.findall(r'^T(\d+)\b',t[t.find(';LAYER_CHANGE'):],re.M)})
     z=zipfile.ZipFile(f); mm=sum(z.read(n).count(b'slic3rpe:mmu_segmentation="') for n in z.namelist() if n.endswith('.model'))
-    info=f"perims={h('perimeters')} infill={h('fill_density')} printer={h('printer_model')} T={','.join(map(str,tools)) or '-'} M600={len(re.findall(r'^M600',t,re.M))} M601={len(re.findall(r'^M601',t,re.M))} mmu_seg={mm} cols={h('filament_colour')}"
+    # one G-code per bed (the wrapper slices each bed on its own): pauses are listed per bed, bed 1 first
+    ts=[open(p,errors='ignore').read() for p in sorted(g,key=lambda p:int(re.sub(r'\D','',os.path.basename(p)) or 0))]
+    per=lambda k: '/'.join(str(len(re.findall(r'^'+k,x,re.M))) for x in ts)
+    tools=sorted({int(x) for u in ts for x in re.findall(r'^T(\d+)\b',u[u.find(';LAYER_CHANGE'):],re.M)})
+    info=f"perims={h('perimeters')} infill={h('fill_density')} printer={h('printer_model')} beds={len(ts)} T={','.join(map(str,tools)) or '-'} M600={per('M600')} M601={per('M601')} mmu_seg={mm} cols={h('filament_colour')}"
   else:
     info=f"wall={h('wall_loops')} infill={h('sparse_infill_density')} printer={h('printer_model')} bed={h('curr_bed_type')} cols={h('filament_colour')}"
 print(f"{b:55s} {sl[:5]} rc={r.get('return_code')} {'' if r.get('return_code')==0 else r.get('error_string','')[:90]} {info}")

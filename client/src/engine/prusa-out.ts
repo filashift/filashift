@@ -428,6 +428,14 @@ export function toPrusa(files: Zippable, R: Record<string, any>, ctx: PrusaConte
   const painted: Painted = { mmu: false, sup: false, seam: false, fuzzy: false };
   let dropped = 0;
   const droppedKeys = new Set<string>();
+  // Tools each object prints with, as PrusaSlicer counts them per bed (Print::object_extruders): the
+  // object or part extruder, else the print's perimeter/infill/solid infill extruders. This errs on the
+  // side of more tools (modifiers and every override count), which keeps today's mode for that bed.
+  const objTools = new Map<string, Set<number>>();
+  const dflt = [C.perimeter_extruder, C.infill_extruder, C.solid_infill_extruder].map((v) => Math.max(1, Math.min(N, +v || 1)));
+  const toolsIn = (ov: string, into: Set<number>) => {
+    for (const m of ov.matchAll(/key="(?:(?:perimeter|infill|solid_infill)_)?extruder" value="(\d+)"/g)) if (+m[1] > 0) into.add(Math.min(+m[1], N));
+  };
   const overrides = (meta: Record<string, string>, type: "object" | "volume", pad: string) => {
     let s = "";
     for (const [k, v] of Object.entries(meta)) {
@@ -463,7 +471,12 @@ export function toPrusa(files: Zippable, R: Record<string, any>, ctx: PrusaConte
     mcfg += ` <object id="${id}" instances_count="${instCount.get(it.oid) || 1}">\n  <metadata type="object" key="name" value="${esc(name)}"/>\n`;
     const oext = msObj?.meta.extruder;
     if (oext && +oext > 0) mcfg += `  <metadata type="object" key="extruder" value="${Math.min(+oext, N)}"/>\n`;
-    if (msObj) mcfg += overrides(msObj.meta, "object", "  ");
+    const oOv = msObj ? overrides(msObj.meta, "object", "  ") : "";
+    mcfg += oOv;
+    const tools = new Set<number>();
+    objTools.set(it.oid, tools);
+    const base = oext && +oext > 0 ? [Math.min(+oext, N)] : dflt;
+    toolsIn(oOv, tools);
     sink(`  <object id="${id}" type="model">\n   <mesh>\n    <vertices>\n`);
     // vertices of every volume first, then their triangles (PrusaSlicer keeps one mesh per object)
     const nvs: number[] = [];
@@ -510,7 +523,7 @@ export function toPrusa(files: Zippable, R: Record<string, any>, ctx: PrusaConte
           const pm = re.exec(a);
           if (pm && pm[1]) {
             extra += ` ${nm}="${pm[1]}"`;
-            if (nm.endsWith("mmu_segmentation")) painted.mmu = true;
+            if (nm.endsWith("mmu_segmentation")) { painted.mmu = true; tools.add(-1); }
             else if (nm.endsWith("supports")) painted.sup = true;
             else if (nm.endsWith("seam")) painted.seam = true;
             else painted.fuzzy = true;
@@ -533,7 +546,11 @@ export function toPrusa(files: Zippable, R: Record<string, any>, ctx: PrusaConte
       const M4 = [t[0], t[3], t[6], t[9], t[1], t[4], t[7], t[10], t[2], t[5], t[8], t[11], 0, 0, 0, 1];
       mcfg += `   <metadata type="volume" key="matrix" value="${M4.map(num).join(" ")}"/>\n`;
       if (pm.extruder && +pm.extruder > 0) mcfg += `   <metadata type="volume" key="extruder" value="${Math.min(+pm.extruder, N)}"/>\n`;
-      mcfg += overrides(pm, "volume", "   ");
+      const vOv = overrides(pm, "volume", "   ");
+      mcfg += vOv;
+      toolsIn(vOv, tools);
+      if (pm.extruder && +pm.extruder > 0) tools.add(Math.min(+pm.extruder, N));
+      else if (vt === "ModelPart") for (const e of base) tools.add(e);
       mcfg += `   <mesh edges_fixed="0" degenerate_facets="0" facets_removed="0" facets_reversed="0" backwards_edges="0"/>\n  </volume>\n`;
       vbase += nv;
       tbase += nt;
@@ -544,7 +561,7 @@ export function toPrusa(files: Zippable, R: Record<string, any>, ctx: PrusaConte
     sink(`    </triangles>\n   </mesh>\n  </object>\n`);
   }
   mcfg += `</config>\n`;
-  return { mcfg, outId, objVolT, objBox, painted, dropped, droppedKeys, triTotal };
+  return { mcfg, outId, objVolT, objBox, objTools, painted, dropped, droppedKeys, triTotal };
   };
   const meta = (k: string, v: string) => ` <metadata name="${k}">${esc(v)}</metadata>\n`;
   const rootHead = (painted: Painted) =>
@@ -582,12 +599,13 @@ export function toPrusa(files: Zippable, R: Record<string, any>, ctx: PrusaConte
     modelOut.push(rootHead(exact));
     W = writeObjects((t) => modelOut.push(t));
   }
-  const { mcfg, outId, objVolT, objBox, dropped, droppedKeys, triTotal } = W;
+  const { mcfg, outId, objVolT, objBox, objTools, dropped, droppedKeys, triTotal } = W;
 
   // instances, moved from Orca's plate grid to PrusaSlicer's bed grid
   const nPlates = Math.max(1, ctx.plateIds.length);
   const bedRects: number[][][] = Array.from({ length: nPlates }, () => []); // bed-local XY footprints per bed
   const copies = new Map<string, number>();
+  const bedTools: Set<number>[] = Array.from({ length: nPlates }, () => new Set<number>()); // tools each bed prints with (-1 = multi-material paint)
   for (const it of items) {
     const copy = copies.get(it.oid) ?? 0;
     copies.set(it.oid, copy + 1);
@@ -595,6 +613,7 @@ export function toPrusa(files: Zippable, R: Record<string, any>, ctx: PrusaConte
     if (!id) continue;
     const t = mul(objVolT.get(it.oid) || IDENT, it.t);
     const idx = Math.max(0, Math.min(nPlates - 1, ctx.plateOf(it.oid, it.t[9], it.t[10], copy)));
+    for (const e of objTools.get(it.oid) || []) bedTools[idx].add(e);
     const [ox, oy] = ctx.orcaOrigin(idx);
     const [bx, by] = bedTranslation(idx, bw, bh);
     t[9] += bx - ox;
@@ -658,6 +677,17 @@ export function toPrusa(files: Zippable, R: Record<string, any>, ctx: PrusaConte
   let nCodes = 0;
   if (cgXml) {
     const mode = N === 1 ? "SingleExtruder" : ctx.usedSlots > 1 ? "MultiExtruder" : "MultiAsSingle";
+    // PrusaSlicer slices each bed on its own and drops colour changes when that bed's tool mode differs from
+    // the stored one, so with several beds each bed gets its own mode: a bed printed with one tool is
+    // MultiAsSingle and its colour changes name that tool. One bed keeps the project-wide mode.
+    const bedMode = (bed: number): [string, number] => {
+      if (mode === "SingleExtruder" || nPlates < 2) return [mode, 0];
+      const t = bedTools[bed];
+      if (!t || !t.size) return [mode, 0];
+      if (t.size === 1 && !t.has(-1)) return ["MultiAsSingle", [...t][0]];
+      return ["MultiExtruder", 0];
+    };
+    const decided = new Map<number, [string, number]>();
     const beds: string[] = [];
     const txt = strFromU8(cgXml);
     const pre = /<plate>([\s\S]*?)<\/plate>/g;
@@ -667,6 +697,10 @@ export function toPrusa(files: Zippable, R: Record<string, any>, ctx: PrusaConte
       const pid = +(/<plate_info\s+id="(\d+)"/.exec(m[1])?.[1] ?? 1);
       const bed = Math.max(0, ctx.plateIds.indexOf(pid));
       const codes: string[] = byBed.get(bed) || [];
+      // a bed with layer tool changes keeps the project-wide mode, as before
+      const d: [string, number] = /<layer\b[^>]*\btype="2"/.test(m[1]) ? [mode, 0] : decided.get(bed) ?? bedMode(bed);
+      decided.set(bed, d);
+      const onlyTool = d[1];
       const lre = /<layer\b([^>]*)\/>/g;
       let l: RegExpExecArray | null;
       while ((l = lre.exec(m[1]))) {
@@ -685,7 +719,7 @@ export function toPrusa(files: Zippable, R: Record<string, any>, ctx: PrusaConte
         else if (type === 2) gcode = "tool_change";
         else extra = extra || gcode;
         if (type === 4) gcode = extra;
-        codes.push(`<code print_z="${z}" type="${type}" extruder="${mode === "SingleExtruder" ? 1 : ext}" color="${esc(color)}" extra="${esc(extra)}" gcode="${esc(gcode).replace(/\n/g, "&#10;")}"/>`);
+        codes.push(`<code print_z="${z}" type="${type}" extruder="${mode === "SingleExtruder" ? 1 : type === 0 && onlyTool ? onlyTool : ext}" color="${esc(color)}" extra="${esc(extra)}" gcode="${esc(gcode).replace(/\n/g, "&#10;")}"/>`);
         nCodes++;
       }
       byBed.set(bed, codes);
@@ -694,7 +728,7 @@ export function toPrusa(files: Zippable, R: Record<string, any>, ctx: PrusaConte
       if (!byBed.has(0)) byBed.set(0, []);
       for (const [bed, codes] of [...byBed].sort((x, y) => x[0] - y[0])) {
         if (bed !== 0 && !codes.length) continue;
-        beds.push(`<custom_gcodes_per_print_z bed_idx="${bed}">\n${codes.map((c) => c + "\n").join("")}<mode value="${mode}"/>\n</custom_gcodes_per_print_z>`);
+        beds.push(`<custom_gcodes_per_print_z bed_idx="${bed}">\n${codes.map((c) => c + "\n").join("")}<mode value="${(decided.get(bed) ?? bedMode(bed))[0]}"/>\n</custom_gcodes_per_print_z>`);
       }
       cg = `<?xml version="1.0" encoding="utf-8"?>\n${beds.join("\n")}\n`;
     }

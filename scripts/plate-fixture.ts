@@ -10,6 +10,9 @@ import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
 import { analyze, convert, defaultMapping } from "../client/src/engine/engine";
 import { plateOrigin } from "../client/src/engine/plate-select";
 
+// one pause per plate, inside the 2.0 mm nameplate parts so every slicer reaches it
+export const PAUSE_Z = [1.2, 1.0, 1.6];
+
 export function nameplateThreePlates(root = "."): Uint8Array {
   const L = analyze(new Uint8Array(readFileSync(`${root}/client/public/samples/filashift-nameplate.3mf`)), "filashift-nameplate.3mf");
   const P = JSON.parse(readFileSync(`${root}/client/public/profiles/bambu-lab-a1.json`, "utf8"));
@@ -45,7 +48,7 @@ export function nameplateThreePlates(root = "."): Uint8Array {
   z["Metadata/model_settings.config"] = strToU8(ms);
   S.wipe_tower_x = ["170", "150", "130"]; S.wipe_tower_y = ["200", "190", "180"];
   z["Metadata/project_settings.config"] = strToU8(JSON.stringify(S, null, 4));
-  z["Metadata/custom_gcode_per_layer.xml"] = strToU8(`<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_layer>\n${[1, 2, 3].map((p) => `<plate>\n<plate_info id="${p}"/>\n<layer top_z="${p}.2" type="0" extruder="1" color="#FF0000" extra="" gcode="M600"/>\n<mode value="SingleExtruder"/>\n</plate>`).join("\n")}\n</custom_gcodes_per_layer>\n`);
+  z["Metadata/custom_gcode_per_layer.xml"] = strToU8(`<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_layer>\n${[1, 2, 3].map((p) => `<plate>\n<plate_info id="${p}"/>\n<layer top_z="${PAUSE_Z[p - 1]}" type="0" extruder="1" color="#FF0000" extra="" gcode="M600"/>\n<mode value="SingleExtruder"/>\n</plate>`).join("\n")}\n</custom_gcodes_per_layer>\n`);
   for (const p of [1, 2, 3]) z[`Metadata/plate_${p}.png`] = platePng(p);
   return zipSync(z);
 }
