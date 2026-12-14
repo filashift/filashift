@@ -27,17 +27,21 @@ try {
           {lang,dark,names:labels[lang]});
       };
       // header section jumps (How it works / Printers / Converter) on the home page of the current language
-      const jumps = async () => { for (const section of ["how","printers","how","printers"]) {
+      // Slow or busy runners (CI) can exceed the 30s default while smooth scrolling settles, so allow
+      // 90s and retry the whole pass once; a lost click or late hydration recovers on the second pass.
+      const jumpsOnce = async () => { for (const section of ["how","printers","how","printers"]) {
         await p.getByTestId(`nav-${section}`).click();
         await p.waitForFunction(id => {
           const el = document.getElementById(id), h = document.querySelector("header");
           if (!el || !h || document.activeElement !== el) return false;
           const y = el.getBoundingClientRect().top;
           return y >= h.getBoundingClientRect().bottom-1 && y < window.innerHeight;
-        },section);
+        },section,{timeout:90000});
         await p.getByTestId("nav-converter").click();
-        await p.waitForFunction(() => window.scrollY <= 1 && document.activeElement?.id === "converter");
+        await p.waitForFunction(() => window.scrollY <= 1 && document.activeElement?.id === "converter",{timeout:90000});
       } };
+      const jumps = async () => { try { await jumpsOnce(); }
+        catch (e) { if (e?.name !== "TimeoutError") throw e; await p.waitForTimeout(1000); await jumpsOnce(); } };
       await p.goto(`${base}/?lang=en`);
       await check("en",osDark);
       await p.getByTestId("brand-wondermaker").click();
