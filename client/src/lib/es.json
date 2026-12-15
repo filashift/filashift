@@ -266,6 +266,7 @@
   "The first creators are being added.": "Estamos añadiendo los primeros creadores.",
   "The link may be old or mistyped. The converter and guides are one click away.": "Puede que el enlace sea antiguo o esté mal escrito. El convertidor y las guías están a un clic.",
   "The nozzle fitted to your printer. Layer height and line widths follow it.": "La boquilla instalada en tu impresora. La altura de capa y el ancho de línea se ajustan a ella.",
+  "This printer's slicer profile has one nozzle size. If a different nozzle is fitted, set it in your slicer before slicing.": "El perfil del laminador de esta impresora tiene un solo tamaño de boquilla. Si tienes otra boquilla instalada, configúrala en tu laminador antes de laminar.",
   "This page doesn't exist": "Esta página no existe",
   "Toggle dark mode": "Cambiar modo oscuro",
   "Type": "Tipo",
