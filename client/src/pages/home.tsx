@@ -662,7 +662,7 @@ export default function Home() {
               {nozzles.length > 1 && (
                 <div>
                   <h2 className="mb-2 text-sm font-medium">Nozzle</h2>
-                  <div className="inline-flex rounded-lg border border-border p-0.5" role="radiogroup" aria-label="Nozzle diameter">
+                  <div className="inline-flex flex-wrap rounded-lg border border-border p-0.5" role="radiogroup" aria-label="Nozzle diameter">
                     {nozzles.map((d) => (
                       <button
                         key={d}
@@ -671,7 +671,7 @@ export default function Home() {
                         aria-checked={d === nz}
                         onClick={() => { dirty.current=true; setNozzle(d); }}
                         className={cn(
-                          "rounded-md px-3 py-1 font-mono text-xs transition-colors",
+                          "whitespace-nowrap rounded-md px-3 py-1 font-mono text-xs transition-colors",
                           d === nz ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                         )}
                         data-testid={`nozzle-${d}`}

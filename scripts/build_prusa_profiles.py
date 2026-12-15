@@ -336,6 +336,15 @@ for pid in MAP:
         index.append(e)
     else:
         byid[pid]["prusa"] = True
+        # PrusaSlicer is the default output, so a nozzle is listed only if PrusaSlicer has its own preset for it
+        # (OrcaSlicer 2.5.4 has a CORE One MMU3 0.25 nozzle preset, PrusaSlicer 2.9.8 does not)
+        missing = [n for n in nozzles if n not in built]
+        for n in missing:
+            orphan = os.path.join(OUT, f"{pid}-n{n.replace('.', '')}.json")
+            if n != "0.4" and os.path.exists(orphan): os.remove(orphan)
+        if missing:
+            if len(built) > 1: byid[pid]["nozzles"] = built
+            else: byid[pid].pop("nozzles", None)
 index.sort(key=lambda r: (r["vendor"], r["model"]))
 json.dump(index, open(os.path.join(OUT, "index.json"), "w"), indent=0)
 print(count, "PrusaSlicer printer variants; bundle", CONFIG_VERSION)

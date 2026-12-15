@@ -150,7 +150,7 @@ def compatible(P, pick, M):
     if cp: return pick in cp
     return cond_ok(P.get("compatible_printers_condition", ""), M)
 
-NOZZLES = ("0.2", "0.4", "0.6", "0.8")
+NOZZLES = ("0.2", "0.25", "0.4", "0.6", "0.8")
 index = []
 for vendor in VENDORS:
     vroot = BAMBU_ROOT if (vendor == "BBL" and BAMBU_ROOT) else ROOT
