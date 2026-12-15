@@ -9823,7 +9823,7 @@
 "slotUnit": "multi-color",
 "slicer": "OrcaSlicer",
 "popular": false,
-"processes": 7,
+"processes": 6,
 "filamentTypes": [
 "ABS",
 "ASA",
@@ -9859,7 +9859,7 @@
 "slotUnit": "4 extruders",
 "slicer": "OrcaSlicer",
 "popular": true,
-"processes": 7,
+"processes": 6,
 "filamentTypes": [
 "ABS",
 "ASA",
@@ -9895,7 +9895,7 @@
 "slotUnit": "4 extruders",
 "slicer": "OrcaSlicer",
 "popular": false,
-"processes": 7,
+"processes": 6,
 "filamentTypes": [
 "ABS",
 "ASA",
