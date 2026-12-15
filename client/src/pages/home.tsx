@@ -683,6 +683,13 @@ export default function Home() {
                   <p className="mt-1.5 text-xs text-muted-foreground">The nozzle fitted to your printer. Layer height and line widths follow it.</p>
                 </div>
               )}
+              {target && nozzles.length === 1 && (
+                <div data-testid="nozzle-fixed">
+                  <h2 className="mb-1 text-sm font-medium">Nozzle</h2>
+                  <p className="font-mono text-xs">{nz} mm</p>
+                  <p className="mt-1.5 text-xs text-muted-foreground">This printer's slicer profile has one nozzle size. If a different nozzle is fitted, set it in your slicer before slicing.</p>
+                </div>
+              )}
 
               {prusaChoice && (
                 <div>

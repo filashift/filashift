@@ -266,6 +266,7 @@
   "The first creators are being added.": "Les premiers créateurs sont en cours d'ajout.",
   "The link may be old or mistyped. The converter and guides are one click away.": "Le lien est peut-être ancien ou mal saisi. Le convertisseur et les guides sont à un clic.",
   "The nozzle fitted to your printer. Layer height and line widths follow it.": "La buse montée sur votre imprimante. La hauteur de couche et les largeurs de ligne en dépendent.",
+  "This printer's slicer profile has one nozzle size. If a different nozzle is fitted, set it in your slicer before slicing.": "Le profil de trancheur de cette imprimante n’a qu’une taille de buse. Si une autre buse est montée, réglez-la dans votre trancheur avant de trancher.",
   "This page doesn't exist": "Cette page n'existe pas",
   "Toggle dark mode": "Activer ou désactiver le mode sombre",
   "Type": "Type",

@@ -266,6 +266,7 @@
   "The first creators are being added.": "Die ersten Ersteller werden gerade hinzugefügt.",
   "The link may be old or mistyped. The converter and guides are one click away.": "Der Link ist vielleicht veraltet oder falsch geschrieben. Konverter und Anleitungen sind nur einen Klick entfernt.",
   "The nozzle fitted to your printer. Layer height and line widths follow it.": "Die Düse an Ihrem Drucker. Schichthöhe und Linienbreiten richten sich danach.",
+  "This printer's slicer profile has one nozzle size. If a different nozzle is fitted, set it in your slicer before slicing.": "Das Slicer-Profil dieses Druckers hat nur eine Düsengröße. Ist eine andere Düse eingebaut, stellen Sie sie vor dem Slicen im Slicer ein.",
   "This page doesn't exist": "Diese Seite gibt es nicht",
   "Toggle dark mode": "Dunkelmodus umschalten",
   "Type": "Typ",
