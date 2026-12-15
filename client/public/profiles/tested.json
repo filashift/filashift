@@ -873,14 +873,14 @@
 },
 "prusa-core-one": {
 "ok": true,
-"passed": 18,
-"tests": 18,
+"passed": 23,
+"tests": 23,
 "slicer": "PrusaSlicer",
 "outputs": {
 "PrusaSlicer": {
 "ok": true,
-"passed": 15,
-"tests": 15
+"passed": 20,
+"tests": 20
 },
 "OrcaSlicer": {
 "ok": true,
@@ -981,14 +981,14 @@
 },
 "prusa-mini": {
 "ok": true,
-"passed": 18,
-"tests": 18,
+"passed": 23,
+"tests": 23,
 "slicer": "PrusaSlicer",
 "outputs": {
 "PrusaSlicer": {
 "ok": true,
-"passed": 15,
-"tests": 15
+"passed": 20,
+"tests": 20
 },
 "OrcaSlicer": {
 "ok": true,
@@ -999,14 +999,14 @@
 },
 "prusa-mini-is": {
 "ok": true,
-"passed": 18,
-"tests": 18,
+"passed": 23,
+"tests": 23,
 "slicer": "PrusaSlicer",
 "outputs": {
 "PrusaSlicer": {
 "ok": true,
-"passed": 15,
-"tests": 15
+"passed": 20,
+"tests": 20
 },
 "OrcaSlicer": {
 "ok": true,
@@ -1017,14 +1017,14 @@
 },
 "prusa-mk3-5": {
 "ok": true,
-"passed": 18,
-"tests": 18,
+"passed": 23,
+"tests": 23,
 "slicer": "PrusaSlicer",
 "outputs": {
 "PrusaSlicer": {
 "ok": true,
-"passed": 15,
-"tests": 15
+"passed": 20,
+"tests": 20
 },
 "OrcaSlicer": {
 "ok": true,
@@ -1059,14 +1059,14 @@
 },
 "prusa-mk3s": {
 "ok": true,
-"passed": 18,
-"tests": 18,
+"passed": 23,
+"tests": 23,
 "slicer": "PrusaSlicer",
 "outputs": {
 "PrusaSlicer": {
 "ok": true,
-"passed": 15,
-"tests": 15
+"passed": 20,
+"tests": 20
 },
 "OrcaSlicer": {
 "ok": true,
@@ -1083,14 +1083,14 @@
 },
 "prusa-mk4": {
 "ok": true,
-"passed": 18,
-"tests": 18,
+"passed": 23,
+"tests": 23,
 "slicer": "PrusaSlicer",
 "outputs": {
 "PrusaSlicer": {
 "ok": true,
-"passed": 15,
-"tests": 15
+"passed": 20,
+"tests": 20
 },
 "OrcaSlicer": {
 "ok": true,
@@ -1137,14 +1137,14 @@
 },
 "prusa-mk4s": {
 "ok": true,
-"passed": 18,
-"tests": 18,
+"passed": 23,
+"tests": 23,
 "slicer": "PrusaSlicer",
 "outputs": {
 "PrusaSlicer": {
 "ok": true,
-"passed": 15,
-"tests": 15
+"passed": 20,
+"tests": 20
 },
 "OrcaSlicer": {
 "ok": true,
@@ -1209,14 +1209,14 @@
 },
 "prusa-xl": {
 "ok": true,
-"passed": 18,
-"tests": 18,
+"passed": 23,
+"tests": 23,
 "slicer": "PrusaSlicer",
 "outputs": {
 "PrusaSlicer": {
 "ok": true,
-"passed": 15,
-"tests": 15
+"passed": 20,
+"tests": 20
 },
 "OrcaSlicer": {
 "ok": true,
@@ -1233,14 +1233,14 @@
 },
 "prusa-xl-5t": {
 "ok": true,
-"passed": 18,
-"tests": 18,
+"passed": 23,
+"tests": 23,
 "slicer": "PrusaSlicer",
 "outputs": {
 "PrusaSlicer": {
 "ok": true,
-"passed": 15,
-"tests": 15
+"passed": 20,
+"tests": 20
 },
 "OrcaSlicer": {
 "ok": true,
