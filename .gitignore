@@ -26,3 +26,6 @@ __pycache__/
 /traffic-exports/
 *.pem
 *.key
+
+# test-slice engine build tree (wasm/orca-slice/build.sh)
+/wasm/orca-slice/.build/

@@ -1,0 +1,113 @@
+name: orca-slice engine
+
+# Builds FilaShift's in-browser test-slice engine (OrcaSlicer 2.5.4 libslic3r -> WebAssembly).
+# Pins: wasm/orca-slice/pins.env. Runs inside the emsdk 6.0.10 image pinned by digest.
+# A manual run with publish=true attaches the engine to a GitHub pre-release named
+# engine-orca-<version>-<short sha>; wasm/orca-slice/manifest.json then records it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Attach the engine to a GitHub pre-release"
+        type: boolean
+        default: false
+  push:
+    branches: ["dev/comp-05*"]
+    paths: ["wasm/orca-slice/**", ".github/workflows/orca-slice.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orca-slice-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    container:
+      image: emscripten/emsdk@sha256:e077d54e2b8970575ebc4f185ac1de0b95c05f2b266134d4ba27449af7aebf65
+    env:
+      EMSDK_IMAGE_ROOT: /emsdk
+      NPROC: "4"
+      OW: wasm/orca-slice/.build/orcaslicer-wasm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: System packages
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends build-essential m4 xz-utils unzip curl git python3 ca-certificates ccache
+          git config --global --add safe.directory '*'
+
+      - name: Check pins
+        run: |
+          . wasm/orca-slice/pins.env
+          test "$(cat /emsdk/upstream/emscripten/emscripten-version.txt | tr -d '"')" = "$EMSDK_VERSION" || { echo "emsdk image is not $EMSDK_VERSION" >&2; exit 1; }
+
+      - name: Cache toolchain and dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.OW }}/toolchain/cmake
+            ${{ env.OW }}/toolchain/tools
+            ${{ env.OW }}/toolchain/install
+            ${{ env.OW }}/toolchain/cgal-6.2.1
+            ${{ env.OW }}/toolchain/cgal-6.1
+            ${{ env.OW }}/toolchain/occt-headers-8.0.1
+            /emsdk/upstream/emscripten/cache
+          key: fs-orca-deps-${{ hashFiles('wasm/orca-slice/pins.env') }}
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.OW }}/toolchain/ccache-cache
+          key: fs-orca-ccache-${{ hashFiles('wasm/orca-slice/pins.env') }}-${{ github.run_id }}
+          restore-keys: fs-orca-ccache-${{ hashFiles('wasm/orca-slice/pins.env') }}-
+
+      - name: Build engine
+        run: bash wasm/orca-slice/build.sh
+
+      - name: Smoke test (sample project)
+        run: REQUIRE_OK=1 node wasm/orca-slice/run.mjs wasm/orca-slice/.build/out client/public/samples/filashift-nameplate.3mf
+
+      - name: Package
+        run: |
+          . wasm/orca-slice/pins.env
+          cd wasm/orca-slice/.build/out
+          sha256sum fs-orca-slice.* | tee SHA256SUMS
+          ls -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fs-orca-slice-${{ github.sha }}
+          path: wasm/orca-slice/.build/out/
+          retention-days: 30
+
+  publish:
+    needs: engine
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: fs-orca-slice-${{ github.sha }}
+          path: out
+      - name: Pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          . wasm/orca-slice/pins.env
+          tag="engine-orca-${ORCA_TAG#v}-${GITHUB_SHA::7}"
+          gh release create "$tag" out/* --prerelease --target "$GITHUB_SHA" \
+            --title "Test-slice engine: OrcaSlicer ${ORCA_TAG#v} (${GITHUB_SHA::7})" \
+            --notes "Built by .github/workflows/orca-slice.yml from $GITHUB_SHA. Sources: wasm/orca-slice/pins.env (OrcaSlicer $ORCA_TAG $ORCA_COMMIT, orcaslicer-wasm $OW_COMMIT, $EMSDK_IMAGE). AGPL-3.0-or-later. Not a site release."
