@@ -27,7 +27,7 @@ for f in m["files"]:
                 o.write(chunk)
         os.replace(path + ".part", path)
     got = hashlib.sha256(open(path, "rb").read()).hexdigest()
-    if got != f["sha256"]:
+    if got != f["sha256"] or os.path.getsize(path) != f["size"]:
         os.remove(path)
         sys.exit(f"FAIL {f['name']}: sha256 {got} != manifest {f['sha256']}")
     print(f"ok   {f['name']} {f['sha256'][:16]} {os.path.getsize(path)} bytes")

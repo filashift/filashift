@@ -1,8 +1,12 @@
 {
  "orcaslicer": "2.5.4",
  "repo": "filashift/filashift",
- "release": "",
- "built_from": "",
+ "release": "engine-orca-2.5.4-842af89",
+ "built_from": "842af89886d76fffc5f95f45b4e92116d7bcd46c",
  "pins": "wasm/orca-slice/pins.env",
- "files": []
+ "files": [
+  {"name":"fs-orca-slice.data","size":297600,"sha256":"1c9ee630813d61b07d0119055a9dac2b48fb947f50dc0a49012ec3a11587ce7a"},
+  {"name":"fs-orca-slice.mjs","size":77976,"sha256":"74759788b5422514fea1a21426f2b233113347317120f748b561d573729414f5"},
+  {"name":"fs-orca-slice.wasm","size":11592849,"sha256":"e1730eeee1214eaf94c4a0f5ce6e91ff42c04cfbbd42702467ad2883ac4925f5"}
+ ]
 }

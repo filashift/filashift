@@ -8,7 +8,7 @@ The engine runs a real OrcaSlicer slice of a converted 3MF and reports, per plat
 - filament grams,
 - layer count.
 
-The G-code stays inside the engine and is deleted at once.
+G-code is discarded after the summary is read. The optional diagnostic flag for local debugging is off by default.
 
 COMP-05a covers only the engine and its gate. Nothing here is wired into the site yet; the button, worker and headers are COMP-05b.
 
@@ -32,6 +32,7 @@ The orcaslicer-wasm recipe provides the toolchain bootstrap, the dependency buil
 
 Plates are handled the way OrcaSlicer's own command line does it (`src/OrcaSlicer.cpp`):
 - only the plate's own instances are printable;
+- the model is checked against the plate's translated polygon and height before slicing;
 - the plate's config is applied over the project config;
 - the plate origin is `col × width × 1.2, −row × depth × 1.2`.
 
@@ -39,7 +40,21 @@ Plates are handled the way OrcaSlicer's own command line does it (`src/OrcaSlice
 - **CI:** `.github/workflows/orca-slice.yml` runs on pushes to `dev/comp-05*` that touch this folder, or by hand. The first run builds the dependencies, which takes a few hours. They are then cached, keyed on `pins.env`.
 - **Locally:** `bash wasm/orca-slice/build.sh`. It needs about 8 GB of RAM and 15 GB of disk.
 - **Output:** `wasm/orca-slice/.build/out/fs-orca-slice.{mjs,wasm,data}`.
-- **Smoke test:** `node wasm/orca-slice/run.mjs wasm/orca-slice/.build/out client/public/samples/filashift-nameplate.3mf`.
+- **Smoke test:** `REQUIRE_OK=1 node wasm/orca-slice/run.mjs wasm/orca-slice/.build/out wasm/orca-slice/smoke/nameplate-ad5x.3mf`.
+
+## System presets
+
+Use `resolveTestSlice(bytes, profile, library)` from `client/src/engine/test-slice-resolve.ts` before slicing a converted project. Only the in-memory test copy is refreshed. The diff list is ordered process, one entry per filament, then machine. Changes listed there survive. The original export, slot colours and cached presets are not modified.
+
+Native OrcaSlicer and Bambu Studio may provide different settings for the same named preset. The test-only `system-presets.json` holds differences from the export profiles, including start-code templates. Do not use this table when converting downloads. To regenerate it with the pinned Orca source and the same WonderMaker source used for the site, omit the Bambu Studio source argument:
+
+```
+WONDER_ROOT=/path/to/wonder/resources/profiles SKIP_PRUSA=1 python3 scripts/build_profiles.py /path/to/orca-2.5.4/resources/profiles /tmp/orca-test-profiles
+node scripts/build-test-slice-presets.mjs /tmp/orca-test-profiles
+npx tsx scripts/check-test-slice-resolve.ts
+```
+
+The table covers 56 exact Bambu machine matches. H3C and P3C have no matching OrcaSlicer 2.5.4 preset. Do not substitute another machine or present an estimate for these eight nozzle variants. This restriction concerns virtual testing only.
 
 ## Publishing and the manifest
 - A manual run of the workflow with `publish=true` attaches the build to a GitHub pre-release named `engine-orca-2.5.4-<short sha>`. That is not a site release.
@@ -47,9 +62,20 @@ Plates are handled the way OrcaSlicer's own command line does it (`src/OrcaSlice
 - `scripts/fetch-test-slice-engine.sh` downloads that release and verifies every hash. A missing file or a mismatch exits non-zero.
 - The binaries are never committed to git or LFS.
 
+Measured sizes for [the pinned pre-release](https://github.com/filashift/filashift/releases/tag/engine-orca-2.5.4-842af89), in bytes. Gzip is measured with `gzip -9nc`, not a guarantee of actual transfer size.
+
+| File | Raw | Gzip |
+|---|---:|---:|
+| fs-orca-slice.wasm | 11,592,849 | 3,657,054 |
+| fs-orca-slice.mjs | 77,976 | 21,360 |
+| fs-orca-slice.data | 297,600 | 17,434 |
+| Engine total | 11,968,425 | 3,695,848 |
+| Separate test-only system-presets.json | 1,172,714 | 30,316 |
+
 ## Engine gate (`scripts/check-test-slice.ts`)
 ```
-ORCA254_CLI=/tmp/slicers/o254 TEST_SLICE_ENGINE_DIR=wasm/orca-slice/.build/out npx tsx scripts/check-test-slice.ts
+bash scripts/fetch-test-slice-engine.sh
+ORCA254_CLI=/tmp/slicers/orca TEST_SLICE_ENGINE_DIR=wasm/orca-slice/.build/out npx tsx scripts/check-test-slice.ts
 ```
 - **What it does:** it converts each project for each Orca-format destination. It slices the same file with native OrcaSlicer 2.5.4 and with the engine, then compares the same G-code summary lines.
 - **Pass rule:** pass or fail must match, layers must match exactly, and time and grams must agree within 2%, with a 30 s / 0.05 g floor.
@@ -58,7 +84,7 @@ ORCA254_CLI=/tmp/slicers/o254 TEST_SLICE_ENGINE_DIR=wasm/orca-slice/.build/out n
   - destinations: 11 Orca-format printers; override with `DESTS=`;
   - evidence: `$OUT/test-slice.json`, with `OUT` defaulting to `/tmp/check-test-slice`.
 - **Fails, never skips:** a missing engine, a missing native CLI, or a CLI that isn't 2.5.4.
-- **`ORCA254_CLI`:** an executable wrapper around the OrcaSlicer 2.5.4 Linux AppImage. It defaults to `/tmp/slicers/o254`, and `/tmp` is volatile, so point it elsewhere on a persistent box. Get the AppImage from <https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v2.5.4> and extract it with `--appimage-extract`. The wrapper is:
+- **`ORCA254_CLI`:** an executable wrapper around the OrcaSlicer 2.5.4 Linux AppImage. It defaults to `/tmp/slicers/orca`, and `/tmp` is volatile, so point it elsewhere on a persistent box. Get the AppImage from <https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v2.5.4> and extract it with `--appimage-extract`. The wrapper is:
   ```
   #!/bin/bash
   R=/path/to/squashfs-root

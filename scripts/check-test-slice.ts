@@ -4,7 +4,7 @@
 //   npx tsx scripts/check-test-slice.ts
 //
 // For every project x destination (Orca-format output only), the converted 3MF is sliced twice:
-//   - native:  $ORCA254_CLI --allow-newer-file --slice 0 --outputdir <dir> <file>   (default /tmp/slicers/o254; see wasm/orca-slice/README.md)
+//   - native:  $ORCA254_CLI --allow-newer-file --slice 0 --outputdir <dir> <file>   (default /tmp/slicers/orca; see wasm/orca-slice/README.md)
 //   - engine:  wasm/orca-slice/run.mjs in this process            ($TEST_SLICE_ENGINE_DIR, default wasm/orca-slice/.build/out)
 // Both sides are read from the same G-code summary lines. Per plate: pass/fail must match, layers exactly,
 // print time and grams within TOL (default 2%, with a 30 s / 0.05 g floor for tiny prints).
@@ -14,11 +14,13 @@ import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { analyze, convert, defaultMapping } from "../client/src/engine/engine";
 import { nameplateThreePlates } from "./plate-fixture";
+import { resolveTestSlice } from "../client/src/engine/test-slice-resolve";
 // @ts-ignore plain ESM helper shared with the CI smoke test
 import { loadEngine, slice3mf } from "../wasm/orca-slice/run.mjs";
 
 const ROOT = resolve(".");
-const CLI = process.env.ORCA254_CLI || "/tmp/slicers/o254";
+const library = JSON.parse(readFileSync("wasm/orca-slice/system-presets.json", "utf8"));
+const CLI = process.env.ORCA254_CLI || "/tmp/slicers/orca";
 const ENGINE = resolve(process.env.TEST_SLICE_ENGINE_DIR || "wasm/orca-slice/.build/out");
 const OUT = resolve(process.env.OUT || "/tmp/check-test-slice");
 const TOL = Number(process.env.TOL || "0.02");
@@ -44,19 +46,23 @@ function summary(gcode: string) {
   const last = (re: RegExp) => { let v: string | undefined; for (const m of t.matchAll(re)) v = m[1]; return v; };
   return {
     layers: Number(last(/^; total layer number: (\d+)/gm) ?? -1),
-    time_s: seconds(last(/^; estimated printing time \(normal mode\) = (.*)$/gm)),
-    grams: Number(last(/^; total filament used \[g\] = ([\d.]+)/gm) ?? NaN),
+    time_s: seconds(last(/^; estimated printing time \(normal mode\) = (.*)$/gm) ??
+      last(/^; model printing time: .*; total estimated time: (.*)$/gm)),
+    grams: Number(last(/^; total filament used \[g\] = ([\d.]+)/gm) ??
+      last(/^; filament used \[g\] = ([\d., ]+)$/gm)?.split(",").reduce((sum, n) => sum + Number(n), 0) ?? NaN),
   };
 }
 function native(file: string, dir: string): { rc: number; error?: string; plates: Plate[] } {
   rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
   try { execFileSync(CLI, ["--allow-newer-file", "--slice", "0", "--outputdir", dir, file], { stdio: "ignore", timeout: 400000 }); } catch {}
   let r: any = {};
-  try { r = JSON.parse(readFileSync(join(dir, "result.json"), "utf8")); } catch { r = { return_code: 1, error_string: "no result.json" }; }
+  try { r = JSON.parse(readFileSync(join(dir, "result.json"), "utf8")); } catch { fail(`no valid native result for ${file}`); }
+  if (!Number.isInteger(r.return_code)) fail(`missing native return code for ${file}`);
   const plates: Plate[] = readdirSync(dir).filter((f) => /^plate_\d+\.gcode$/.test(f))
     .map((f) => ({ plate: Number(f.match(/\d+/)![0]), ok: true, ...summary(join(dir, f)) }))
     .sort((a, b) => a.plate - b.plate);
-  return { rc: r.return_code ?? 1, error: r.return_code ? r.error_string : undefined, plates };
+  if (!r.return_code && !plates.length) fail(`native success without G-code: ${file}`);
+  return { rc: r.return_code, error: r.return_code ? r.error_string : undefined, plates };
 }
 const near = (a?: number, b?: number, floor = 0) =>
   a !== undefined && b !== undefined && Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= Math.max(floor, TOL * Math.max(Math.abs(a), Math.abs(b)));
@@ -87,7 +93,7 @@ for (const [name, bytes] of projects) {
     writeFileSync(file, conv.bytes);
     const n = native(file, join(OUT, `native_${name}__${id}`));
     const t0 = Date.now();
-    const w = slice3mf(M, conv.bytes, 0);
+    const w = slice3mf(M, resolveTestSlice(conv.bytes, P, library), 0);
     const ms = Date.now() - t0;
     const wp: Plate[] = (w.plates || []).map((p: any) => ({ plate: p.plate, ok: !!p.ok, error: p.error, layers: p.gcode?.layers ?? p.layers, time_s: seconds(p.gcode?.time) ?? p.time_s, grams: p.gcode?.grams ?? p.grams }));
     const problems: string[] = [];
@@ -98,7 +104,7 @@ for (const [name, bytes] of projects) {
       for (const np of n.plates) {
         const ep = wp.find((p) => p.plate === np.plate);
         if (!ep) { problems.push(`plate ${np.plate} missing from engine`); continue; }
-        if (np.layers !== ep.layers) problems.push(`plate ${np.plate} layers ${np.layers} vs ${ep.layers}`);
+        if (!ep.ok || !np.layers || np.layers < 1 || np.layers !== ep.layers) problems.push(`plate ${np.plate} layers ${np.layers} vs ${ep.layers}`);
         if (!near(np.time_s, ep.time_s, 30)) problems.push(`plate ${np.plate} time ${np.time_s}s vs ${ep.time_s}s`);
         if (!near(np.grams, ep.grams, 0.05)) problems.push(`plate ${np.plate} grams ${np.grams} vs ${ep.grams}`);
       }
