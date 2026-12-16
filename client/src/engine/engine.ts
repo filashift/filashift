@@ -1882,6 +1882,10 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
     paintRemapped,
     outputName: po ? `${base}_${tag}_PrusaSlicer.3mf` : `${base}_${tag}.3mf`,
     checks: ck,
+    colorPlan: (() => {
+      const usedF = a.filaments.filter((f) => (f.used || !a.usedKnown) && map[f.index - 1]);
+      return { colors: usedF.length, slots: new Set(usedF.map((f) => map[f.index - 1])).size, pauses: opts.pauses?.length ?? 0 };
+    })(),
   };
   return { bytes, report };
 }

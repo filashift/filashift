@@ -153,6 +153,8 @@ export interface ConvertReport {
   outputName: string;
   /** set when only some plates were exported: original plate numbers and the project's plate count */
   plates?: { included: number[]; total: number };
+  /** used colors, the output slots they print from and the filament-change pauses added */
+  colorPlan?: { colors: number; slots: number; pauses: number };
   /** ready-to-slice checks; read from the file, not from a slice */
   checks?: Record<CheckId, CheckStatus>;
 }

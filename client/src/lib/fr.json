@@ -702,5 +702,10 @@
   "These checks read the converted file. Slicing it confirms the result.": "Ces vérifications lisent le fichier converti. Le trancher confirme le résultat.",
   "Original slice estimate": "Estimation du tranchage d’origine",
   "Sliced for": "Tranché pour",
-  "Time and filament change on your printer. Slice the converted file for its own numbers.": "Le temps et le filament changent sur votre imprimante. Tranchez le fichier converti pour obtenir ses propres valeurs."
+  "Time and filament change on your printer. Slice the converted file for its own numbers.": "Le temps et le filament changent sur votre imprimante. Tranchez le fichier converti pour obtenir ses propres valeurs.",
+  "{colors} colors on 1 slot": "{colors} couleurs sur 1 emplacement",
+  "{colors} colors on {slots} slots": "{colors} couleurs sur {slots} emplacements",
+  "1 filament-change pause": "1 pause pour changer de filament",
+  "{pauses} filament-change pauses": "{pauses} pauses pour changer de filament",
+  "colors that share a slot print in the same filament": "les couleurs qui partagent un emplacement s’impriment avec le même filament"
 }
