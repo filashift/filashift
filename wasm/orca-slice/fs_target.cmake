@@ -34,4 +34,7 @@ set(_fs_link
   "--preload-file=${ORCA_SRC_DIR}/resources/flush@/resources/flush"
   "--preload-file=${ORCA_SRC_DIR}/resources/filament_mixing@/resources/filament_mixing"
 )
+# Orca 2.5.4 resolves EXPAT_LIBRARIES to a bare `expat`; point the linker at the deps prefix
+# where preflight-extras installs libexpat.a.
+target_link_directories(fs_orca_slice PRIVATE "${WASM_DEPS_PREFIX}/lib")
 target_link_options(fs_orca_slice PRIVATE ${_fs_link})
