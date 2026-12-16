@@ -88,6 +88,20 @@ json gcode_summary(const std::string& path)
         if (const char* v = tail("; total layer number:")) h["layers"] = std::atoi(v);
         else if (const char* v = tail("; estimated printing time (normal mode) = ")) h["time"] = std::string(v);
         else if (const char* v = tail("; total filament used [g] = ")) h["grams"] = std::atof(v);
+        else if (const char* v = tail("; model printing time: ")) {
+            const char* label = "; total estimated time: ";
+            if (const char* start = std::strstr(v, label))
+                h["time"] = std::string(start + std::strlen(label));
+        } else if (const char* v = tail("; filament used [g] = ")) {
+            double grams = 0.;
+            char* end = nullptr;
+            do {
+                grams += std::strtod(v, &end);
+                if (end == v || *end != ',') break;
+                v = end + 1;
+            } while (*v);
+            h["grams"] = grams;
+        }
     }
     return h;
 }
@@ -151,6 +165,21 @@ json slice_plate(const DynamicPrintConfig& project, Model& model, const PlateDat
     }
 
     const Vec3d origin = plate_origin(index);
+
+    // Membership only requires overlap. Like Orca's CLI, also check that
+    // printable instances fit the actual plate polygon and print height.
+    const auto* area = cfg.option<ConfigOptionPoints>("printable_area");
+    if (!area || area->values.size() < 3) { r["error"] = "Missing printable area."; return r; }
+    std::vector<Vec2d> shape = area->values;
+    for (Vec2d& point : shape) point += Vec2d(origin.x(), origin.y());
+    BuildVolume volume(shape, cfg.opt_float("printable_height"), {}, {});
+    model.update_print_volume_state(volume);
+    for (const ModelObject* object : model.objects)
+        for (const ModelInstance* instance : object->instances)
+            if (object->printable && instance->printable && instance->print_volume_state == ModelInstancePVS_Partly_Outside) {
+                r["error"] = "Some objects are located over the boundary of the heated bed.";
+                return r;
+            }
 
     Print print;
     print.set_plate_index(index);
