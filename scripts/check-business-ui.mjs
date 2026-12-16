@@ -126,6 +126,17 @@ try {
       }
       assert.equal(files().length,2);
       assert.equal(calls,3);
+      await p.goto(base+prefix+"/about");
+      const about=p.getByTestId("link-about-business");
+      assert.equal(await about.innerText(),tr("Explore business services for print farms, schools and manufacturers."));
+      assert.equal(await about.getAttribute("href"),prefix+"/business");
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await about.click();
+      await p.getByTestId("quote-migration").waitFor();
+      await p.getByTestId("quote-testing").waitFor();
+      assert.equal(p.url(),base+prefix+"/business");
+      assert.equal(await p.getByTestId("business-inquiry").count(),0);
+      console.log("PASS",lang,"About link opens both services with no preselection");
       await p.goto(base+prefix+"/contact");
       await p.getByTestId("link-contact-business").click();
       await p.getByTestId("quote-testing").waitFor();

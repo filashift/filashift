@@ -95,6 +95,7 @@ export function Terms() {
 }
 
 export function About() {
+  const T = useT();
   return (
     <Page title="About FilaShift" intro="A free, private converter that moves 3D printing projects between printers, built in stages and tested in real slicers.">
       <S h="Why we built it">
@@ -125,6 +126,11 @@ export function About() {
         <p>
           Found a file that doesn't convert well? Use <Link href="/contact">Contact</Link> or the report link on any converted file. Real-world
           examples are how FilaShift gets better.
+        </p>
+        <p translate="no">
+          <Link href="/business" data-testid="link-about-business" className="font-semibold underline">
+            {T("Explore business services for print farms, schools and manufacturers.")}
+          </Link>
         </p>
       </S>
     </Page>
