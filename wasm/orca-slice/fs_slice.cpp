@@ -102,6 +102,8 @@ char* dup_out(const std::string& s, int* len)
     return p;
 }
 
+bool g_keep_gcode = false;
+
 json slice_plate(const DynamicPrintConfig& project, Model& model, const PlateData* pd, int index, int plate_count)
 {
     json r{{"plate", index + 1}, {"ok", false}, {"warnings", json::array()}};
@@ -177,7 +179,9 @@ json slice_plate(const DynamicPrintConfig& project, Model& model, const PlateDat
     const std::string written = print.export_gcode(out, &result, nullptr);
     const std::string path = written.empty() ? out : written;
     const json h = gcode_summary(path);
-    ::unlink(path.c_str());
+    // Diagnostics only (gate and CI, never the site): keep each plate's G-code in MEMFS for comparison.
+    if (g_keep_gcode) ::rename(path.c_str(), ("/tmp/fs_plate_" + std::to_string(index + 1) + ".gcode").c_str());
+    else ::unlink(path.c_str());
     r["layers"] = h.value("layers", -1);
     r["gcode"] = h;
     if (result.gcode_check_result.error_code) warnings.push_back("G-code contains moves outside the printable area.");
@@ -192,6 +196,8 @@ json slice_plate(const DynamicPrintConfig& project, Model& model, const PlateDat
 } // namespace
 
 extern "C" {
+
+EMSCRIPTEN_KEEPALIVE void fs_keep_gcode(int on) { g_keep_gcode = on != 0; }
 
 EMSCRIPTEN_KEEPALIVE const char* fs_version(void)
 {

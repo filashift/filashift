@@ -27,9 +27,9 @@ set(_fs_link
   -sFILESYSTEM=1
   -sEXIT_RUNTIME=0
   -O3 -sSTACK_OVERFLOW_CHECK=2
-  "-sEXPORTED_RUNTIME_METHODS=['HEAPU8','HEAP32','UTF8ToString']"
+  "-sEXPORTED_RUNTIME_METHODS=['HEAPU8','HEAP32','UTF8ToString','FS']"
   "-sINCOMING_MODULE_JS_API=['locateFile','print','printErr','wasmBinary','instantiateWasm','getPreloadedPackage','onAbort']"
-  "-sEXPORTED_FUNCTIONS=['_fs_version','_fs_slice_3mf','_fs_free','_malloc','_free']"
+  "-sEXPORTED_FUNCTIONS=['_fs_version','_fs_keep_gcode','_fs_slice_3mf','_fs_free','_malloc','_free']"
   "--preload-file=${ORCA_SRC_DIR}/resources/info@/resources/info"
   "--preload-file=${ORCA_SRC_DIR}/resources/flush@/resources/flush"
   "--preload-file=${ORCA_SRC_DIR}/resources/filament_mixing@/resources/filament_mixing"
