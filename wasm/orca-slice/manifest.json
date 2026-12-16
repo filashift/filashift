@@ -1,0 +1,8 @@
+{
+ "orcaslicer": "2.5.4",
+ "repo": "filashift/filashift",
+ "release": "",
+ "built_from": "",
+ "pins": "wasm/orca-slice/pins.env",
+ "files": []
+}
