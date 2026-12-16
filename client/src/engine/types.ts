@@ -75,6 +75,8 @@ export interface PlateInfo {
 
 export interface Analysis {
   sourceGrams?: Record<number,number>;
+  /** print time (s) and filament (g) per plate id from the source slicer's last slice, when the file has them */
+  sourceEstimate?: Record<number, { seconds: number; grams: number }>;
   fileName: string;
   fileSize: number;
   kind: SourceKind;

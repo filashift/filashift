@@ -1,5 +1,6 @@
 import { Check, CircleAlert, Wrench } from "lucide-react";
 import type { Analysis, CheckId, CheckStatus, ConvertReport } from "@/engine/types";
+import { sourceEstimate } from "@/engine/estimate";
 import { trReport, useT } from "@/lib/i18n";
 import { matchSpool, useMySpools, type Spool } from "@/lib/my-spools";
 
@@ -45,6 +46,19 @@ const CHECKS: [CheckId, string][] = [
 ];
 const STATUS: Record<CheckStatus, string> = { pass: "OK", adjusted: "Adjusted for this printer", check: "Check in your slicer" };
 
+const duration = (s: number) => { const m = Math.round(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; };
+
+function SourceEstimate({ T, report, source }: { T: T; report: ConvertReport; source?: Analysis }) {
+  const e = sourceEstimate(report, source);
+  if (!e) return null;
+  const from = source?.sourcePrinter || source?.sourceSlicer;
+  return <p data-testid="summary-estimate">
+    <strong>{T("Original slice estimate")}: </strong>
+    {duration(e.seconds)} · {Number(e.grams.toFixed(1)).toLocaleString(T.lang)} g
+    <span className="block text-xs text-muted-foreground">{from ? `${T("Sliced for")} ${from}. ` : ""}{T("Time and filament change on your printer. Slice the converted file for its own numbers.")}</span>
+  </p>;
+}
+
 /** Ready-to-slice checks from the completed report. They read the file; they are not a slice. */
 function ReadyChecks({ T, checks }: { T: T; checks: NonNullable<ConvertReport["checks"]> }) {
   return <div data-testid="summary-checks">
@@ -73,6 +87,7 @@ export function DownloadSummary({ report, source }: { report: ConvertReport; sou
     className="my-3 min-w-0 space-y-2 rounded-lg border border-card-border bg-muted/40 p-3 text-sm [overflow-wrap:anywhere]">
     <h4 className="font-semibold">{T("What changed?")}</h4>
     {report.checks && <ReadyChecks T={T} checks={report.checks} />}
+    <SourceEstimate T={T} report={report} source={source} />
     {warnings.length > 0 && <p className="text-amber-900 dark:text-amber-200">
       <strong>{T("Needs your attention")} ({warnings.length}): </strong>{trReport(T.lang, warnings[0].text)}
     </p>}

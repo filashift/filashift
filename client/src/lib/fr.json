@@ -699,5 +699,8 @@
   "OK": "OK",
   "Adjusted for this printer": "Ajusté pour cette imprimante",
   "Check in your slicer": "À vérifier dans votre trancheur",
-  "These checks read the converted file. Slicing it confirms the result.": "Ces vérifications lisent le fichier converti. Le trancher confirme le résultat."
+  "These checks read the converted file. Slicing it confirms the result.": "Ces vérifications lisent le fichier converti. Le trancher confirme le résultat.",
+  "Original slice estimate": "Estimation du tranchage d’origine",
+  "Sliced for": "Tranché pour",
+  "Time and filament change on your printer. Slice the converted file for its own numbers.": "Le temps et le filament changent sur votre imprimante. Tranchez le fichier converti pour obtenir ses propres valeurs."
 }

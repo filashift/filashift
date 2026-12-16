@@ -699,5 +699,8 @@
   "OK": "Correcto",
   "Adjusted for this printer": "Ajustado para esta impresora",
   "Check in your slicer": "Revísalo en tu laminador",
-  "These checks read the converted file. Slicing it confirms the result.": "Estas comprobaciones leen el archivo convertido. Laminarlo confirma el resultado."
+  "These checks read the converted file. Slicing it confirms the result.": "Estas comprobaciones leen el archivo convertido. Laminarlo confirma el resultado.",
+  "Original slice estimate": "Estimación del laminado original",
+  "Sliced for": "Laminado para",
+  "Time and filament change on your printer. Slice the converted file for its own numbers.": "El tiempo y el filamento cambian en tu impresora. Lamina el archivo convertido para obtener sus propias cifras."
 }
