@@ -43,3 +43,4 @@ Conversion of projects you don't trim is unchanged, as are printer profiles and 
 - **3.4.16 (Dec 16):** When a downloaded project includes its last slice, FilaShift shows that original print time and filament, labeled for the printer it was sliced for.
 - **3.4.17 (Dec 16):** Projects with more colors than slots now get a one-line plan: how many pauses, or which colors share a slot.
 - **3.4.18 (Dec 16):** Prime tower fix: when a prime tower is narrowed to fit beside the model, OrcaSlicer now keeps the narrowed width when it opens the file instead of restoring the printer's wider default.
+- **3.4.19 (Dec 16):** Generic filament presets now use the shared OrcaSlicer library's settings instead of similarly named printer-brand defaults. This corrects material settings and can remove unnecessary temperature and plate warnings.

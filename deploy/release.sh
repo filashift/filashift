@@ -42,6 +42,7 @@ node scripts/check-localized-assets.mjs
 node scripts/check-us-english.mjs
 bash scripts/test-slice-classification.sh
 python3 scripts/test-tested-catalog.py
+python3 scripts/check-filament-library.py "${ORCA_SRC:-$HOME/slicers/orca-src-254}/resources/profiles" "${BAMBU_SRC:-$HOME/slicers/bambu-src-65}/resources/profiles" "${WONDER_ROOT:-$HOME/slicers/wonder-src}/resources/profiles"
 npx tsx scripts/test-filament-review.ts
 npx --no-install tsx scripts/test-flash-studio-export.ts
 npx --no-install tsx scripts/test-qidi-shrink.ts
