@@ -702,5 +702,10 @@
   "These checks read the converted file. Slicing it confirms the result.": "Estas comprobaciones leen el archivo convertido. Laminarlo confirma el resultado.",
   "Original slice estimate": "Estimación del laminado original",
   "Sliced for": "Laminado para",
-  "Time and filament change on your printer. Slice the converted file for its own numbers.": "El tiempo y el filamento cambian en tu impresora. Lamina el archivo convertido para obtener sus propias cifras."
+  "Time and filament change on your printer. Slice the converted file for its own numbers.": "El tiempo y el filamento cambian en tu impresora. Lamina el archivo convertido para obtener sus propias cifras.",
+  "{colors} colors on 1 slot": "{colors} colores en 1 ranura",
+  "{colors} colors on {slots} slots": "{colors} colores en {slots} ranuras",
+  "1 filament-change pause": "1 pausa para cambiar el filamento",
+  "{pauses} filament-change pauses": "{pauses} pausas para cambiar el filamento",
+  "colors that share a slot print in the same filament": "los colores que comparten ranura se imprimen con el mismo filamento"
 }

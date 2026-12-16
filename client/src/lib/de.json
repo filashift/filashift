@@ -702,5 +702,10 @@
   "These checks read the converted file. Slicing it confirms the result.": "Diese Prüfungen lesen die konvertierte Datei. Erst das Slicen bestätigt das Ergebnis.",
   "Original slice estimate": "Schätzung aus dem ursprünglichen Slicing",
   "Sliced for": "Gesliced für",
-  "Time and filament change on your printer. Slice the converted file for its own numbers.": "Zeit und Filament ändern sich auf Ihrem Drucker. Slicen Sie die konvertierte Datei für eigene Werte."
+  "Time and filament change on your printer. Slice the converted file for its own numbers.": "Zeit und Filament ändern sich auf Ihrem Drucker. Slicen Sie die konvertierte Datei für eigene Werte.",
+  "{colors} colors on 1 slot": "{colors} Farben auf 1 Slot",
+  "{colors} colors on {slots} slots": "{colors} Farben auf {slots} Slots",
+  "1 filament-change pause": "1 Pause zum Filamentwechsel",
+  "{pauses} filament-change pauses": "{pauses} Pausen zum Filamentwechsel",
+  "colors that share a slot print in the same filament": "Farben mit gemeinsamem Slot werden mit demselben Filament gedruckt"
 }

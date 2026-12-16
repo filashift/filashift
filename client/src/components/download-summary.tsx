@@ -40,6 +40,8 @@ function downloadText(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** ": ", or a no-break space before the colon in French */
+const colon = (T: T) => (T.lang === "fr" ? "\u00a0: " : ": ");
 const CHECKS: [CheckId, string][] = [
   ["bed", "Fits the bed"], ["slots", "Filament slots"], ["nozzle", "Nozzle"],
   ["limits", "Machine limits"], ["temps", "Filament temperatures"], ["plate", "Build plate"],
@@ -59,6 +61,15 @@ function SourceEstimate({ T, report, source }: { T: T; report: ConvertReport; so
   </p>;
 }
 
+/** One line when the project has more colors than the slots it prints from. */
+function ColorPlan({ T, plan }: { T: T; plan: NonNullable<ConvertReport["colorPlan"]> }) {
+  if (plan.colors <= plan.slots) return null;
+  const v = { colors: plan.colors, slots: plan.slots, pauses: plan.pauses };
+  const head = T(plan.slots === 1 ? "{colors} colors on 1 slot" : "{colors} colors on {slots} slots", v);
+  const tail = plan.pauses ? T(plan.pauses === 1 ? "1 filament-change pause" : "{pauses} filament-change pauses", v) : T("colors that share a slot print in the same filament");
+  return <p data-testid="summary-color-plan"><strong>{head}</strong>{colon(T)}{tail}</p>;
+}
+
 /** Ready-to-slice checks from the completed report. They read the file; they are not a slice. */
 function ReadyChecks({ T, checks }: { T: T; checks: NonNullable<ConvertReport["checks"]> }) {
   return <div data-testid="summary-checks">
@@ -68,7 +79,7 @@ function ReadyChecks({ T, checks }: { T: T; checks: NonNullable<ConvertReport["c
       const Icon = st === "pass" ? Check : st === "adjusted" ? Wrench : CircleAlert;
       return <li key={id} data-testid={`summary-check-${id}`} data-status={st} className="flex min-w-0 items-start gap-1.5">
         <Icon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-        <span className="min-w-0">{T(label)}: <span className={st === "check" ? "font-medium" : "text-muted-foreground"}>{T(STATUS[st])}</span></span>
+        <span className="min-w-0">{T(label)}{colon(T)}<span className={st === "check" ? "font-medium" : "text-muted-foreground"}>{T(STATUS[st])}</span></span>
       </li>;
     })}</ul>
     <p className="mt-1 text-xs text-muted-foreground">{T("These checks read the converted file. Slicing it confirms the result.")}</p>
@@ -88,6 +99,7 @@ export function DownloadSummary({ report, source }: { report: ConvertReport; sou
     <h4 className="font-semibold">{T("What changed?")}</h4>
     {report.checks && <ReadyChecks T={T} checks={report.checks} />}
     <SourceEstimate T={T} report={report} source={source} />
+    {report.colorPlan && <ColorPlan T={T} plan={report.colorPlan} />}
     {warnings.length > 0 && <p className="text-amber-900 dark:text-amber-200">
       <strong>{T("Needs your attention")} ({warnings.length}): </strong>{trReport(T.lang, warnings[0].text)}
     </p>}
