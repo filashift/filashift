@@ -49,7 +49,7 @@ export interface Job {
   plates?: number[];
   /** export each chosen plate as its own 3MF */
   split?: boolean;
-  result?: { url: string; blob?: Blob; name: string; size: number; report: ConvertReport; parts?: PlatePart[] };
+  result?: { url: string; blob?: Blob; name: string; size: number; report: ConvertReport; parts?: PlatePart[]; slice?: import("@/lib/test-slice").SliceInput };
 }
 export interface PlatePart { plate: number; url: string; blob: Blob; name: string; size: number }
 
@@ -520,7 +520,7 @@ function ResultPanel({ job, onReset, onPreview, working }: { job: Job; onReset: 
         <summary className="cursor-pointer font-medium">{trReport(lang, review.text)}</summary>
         <ul className="mt-2 list-disc space-y-2 pl-5">{steps.map(l => <li key={l.text}>{trReport(lang, l.text)}</li>)}</ul>
       </details>}
-      <DownloadSummary report={rep} source={job.analysis} />
+      <DownloadSummary key={r.url} report={rep} source={job.analysis} slice={r.slice} />
       {r.parts && <PlateDownloads job={job} parts={r.parts} />}
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         {!r.parts && <Button asChild className="flex-1" data-testid={`button-download-${job.id}`}>

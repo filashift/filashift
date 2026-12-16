@@ -16,7 +16,7 @@ const destinations = evidence.results;
 export function SampleProject() {
   const T=useT(), lang=T.lang;
   const [pick,setPick]=useState(0), [busy,setBusy]=useState(false), [error,setError]=useState(false);
-  const [done,setDone]=useState<{url:string; report:ConvertReport; source:Analysis}|null>(null);
+  const [done,setDone]=useState<{url:string; report:ConvertReport; source:Analysis; slice:import("@/lib/test-slice").SliceInput}|null>(null);
   const active=useRef<AbortController>(), worker=useRef<ProjectWorker>(), blob=useRef("");
   const {id,slicer,version}=destinations[pick];
   function clear() {
@@ -45,8 +45,9 @@ export function SampleProject() {
       const {analysis}=await w.run({kind:"inspect"},()=>{});
       const r=await w.run({kind:"convert",profile,options:{map:defaultMapping(analysis,profile.slots),keepSpeeds:false,recenter:true}},()=>{});
       if(ctl.signal.aborted) return;
-      blob.current=URL.createObjectURL(new Blob([new Uint8Array(r.bytes)],{type:"application/octet-stream"}));
-      setDone({url:blob.current,report:r.report,source:analysis});
+      const output = new Blob([new Uint8Array(r.bytes)],{type:"application/octet-stream"});
+      blob.current=URL.createObjectURL(output);
+      setDone({url:blob.current,report:r.report,source:analysis,slice:{profile,files:[{blob:output}]}});
     } catch { if(!ctl.signal.aborted) setError(true); }
     finally { if(!ctl.signal.aborted) {worker.current?.stop();setBusy(false);} }
   }
@@ -61,7 +62,7 @@ export function SampleProject() {
     {error&&<p role="alert">{T("Could not convert the sample. Please try again.")}</p>}
     {done&&<div aria-live="polite" className="mt-4 space-y-2 border-t pt-3" data-testid="sample-result">
       <p><b>{T("Stayed the same: ")}</b>{T("the plate, the FS lettering, and both PLA colors.")}</p>
-      <DownloadSummary report={done.report} source={done.source} />
+      <DownloadSummary key={done.url} report={done.report} source={done.source} slice={done.slice} />
       <p><b>{T("Check next: ")}</b>{T("In {slicer}, use File → Open Project (not Import). Check the two color assignments and first layer before printing.",{slicer})}</p>
       {done.report.lines.filter(l=>l.level==="warn").map((l,i)=><p key={i} className="text-xs">{trReport(lang,l.text)}</p>)}
       <a className="inline-block rounded bg-primary px-3 py-2 font-medium text-primary-foreground" href={done.url} download={done.report.outputName} data-testid="sample-download">{T("Download converted project (.3mf)")}</a>

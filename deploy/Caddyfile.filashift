@@ -10,7 +10,7 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options DENY
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'sha256-5OGyp1ZDxiP6Qccn4I8SfqYE0oOA5jlgMT/XxiTHuNE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; require-trusted-types-for 'script'; trusted-types default; upgrade-insecure-requests"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' 'sha256-5OGyp1ZDxiP6Qccn4I8SfqYE0oOA5jlgMT/XxiTHuNE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; require-trusted-types-for 'script'; trusted-types default; upgrade-insecure-requests"
 		Cross-Origin-Opener-Policy same-origin
 		-Server
 	}
@@ -51,6 +51,12 @@
 		# old relative sample links (pre-3.2.2) resolved under the language prefix; send them to the real file
 		@locsample path_regexp locsample ^/(es|de|fr)/samples/([A-Za-z0-9._-]+)$
 		redir @locsample /samples/{re.locsample.2} permanent
+		@engine path /engine/*
+		header @engine Cache-Control "public, max-age=31536000, immutable"
+		@wasm path /engine/*.wasm
+		header @wasm Content-Type application/wasm
+		@module path /engine/*.mjs
+		header @module Content-Type text/javascript
 		@assets path /assets/*
 		header @assets Cache-Control "public, max-age=31536000, immutable"
 		@profiles path /profiles/*
@@ -87,7 +93,9 @@
 				status 404
 			}
 		}
-		file_server
+		file_server {
+			precompressed gzip
+		}
 	}
 }
 
