@@ -28,7 +28,7 @@ const SITE = "https://filashift.com";
 const LANGS = ["en", "es", "de", "fr"];
 const OG = { en: "en_US", es: "es_ES", de: "de_DE", fr: "fr_FR" };
 const guides = readFileSync(join(ROOT, "client/src/lib/guides.ts"), "utf8").match(/slug: "([a-z0-9-]+)"/g).map((s) => s.slice(7, -1));
-const ROUTES = ["/", "/filament", "/faq", "/guides", ...guides.map((g) => `/guides/${g}`), "/tested", "/about", "/contact", "/creators", "/privacy", "/terms"];
+const ROUTES = ["/", "/filament", "/faq", "/guides", ...guides.map((g) => `/guides/${g}`), "/tested", "/about", "/contact", "/business", "/creators", "/privacy", "/terms"];
 const SAME_TITLE = new Set(["/fr/contact"]); // "Contact" is the French word too
 const at = (r, l) => (l === "en" ? r : `/${l}${r}`);
 const abs = (p) => SITE + (/^\/((es|de|fr)\/)?$/.test(p) ? p : p.replace(/\/$/, ""));
@@ -277,7 +277,7 @@ try {
     await page.waitForFunction((l) => document.documentElement.lang === l && document.querySelector("h1"), lang, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(250);
   };
-  const sample = ["/", "/guides", "/guides/3mf-to-stl", "/guides/filament-buying-guide-five-printers", "/tested", "/filament", "/faq", "/about", "/privacy", "/terms", "/contact", "/creators"];
+  const sample = ["/", "/guides", "/guides/3mf-to-stl", "/guides/filament-buying-guide-five-printers", "/tested", "/filament", "/faq", "/about", "/privacy", "/terms", "/contact", "/business", "/creators"];
   for (const r of sample) {
     for (const l of LANGS) {
       const p = at(r, l);

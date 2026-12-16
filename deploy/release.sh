@@ -103,6 +103,8 @@ BASE= node scripts/check-content-pages.mjs
 BASE= node scripts/check-seo-locales.mjs
 node scripts/check-parts-seo.mjs
 python3 scripts/test-printer-request.py
+python3 scripts/test-business-inquiry.py
+node scripts/check-business-ui.mjs
 BASE= node scripts/check-batch-preview.mjs
 npx tsx scripts/check-big-models.ts
 node scripts/check-i18n-gaps.mjs --static

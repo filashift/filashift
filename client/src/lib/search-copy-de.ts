@@ -1,5 +1,6 @@
 import { searchCopy } from "./search-copy";
 searchCopy.de = {
+  "/business": ["3MF-Migration und Slicer-Tests","Fordere ein Angebot für die Umstellung deiner 3MF-Projekte auf neue Drucker oder für unabhängige Tests mit deinem Slicer an."],
   "/": ["Kostenloser 3MF-Konverter für 3D-Drucker", "Konvertiere 3MF im Browser für {count} Drucker von Bambu Lab, Flashforge, Creality, Prusa und mehr. Prüfe Farben, Druckplatten und Einstellungen vor dem Druck."],
   "/filament": ["Filamentpreise pro Kilogramm vergleichen", "Vergleiche Filamentpreise pro Kilogramm statt nur den Preis der Spule. Filtere die Angebote nach Material, Marke, Durchmesser oder Packungsgröße."],
   "/parts": ["3D-Drucker: Ersatzteile, Düsen und Druckplatten", "Finde Ersatzteile für deinen 3D-Drucker. Erfahre, wie du den Düsentyp erkennst, Druckplatten vergleichst und die Maße des PTFE-Schlauchs prüfst."],

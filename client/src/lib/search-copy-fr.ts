@@ -1,5 +1,6 @@
 import { searchCopy } from "./search-copy";
 searchCopy.fr = {
+  "/business": ["Migration 3MF et tests de tranchage","Demandez un devis pour adapter vos projets 3MF à de nouvelles imprimantes ou tester leur compatibilité avec un trancheur avant le lancement."],
   "/": ["Convertisseur 3MF gratuit pour imprimantes 3D", "Adaptez vos 3MF à {count} imprimantes Bambu Lab, Flashforge, Creality, Prusa et autres dans le navigateur. Vérifiez couleurs, plateaux et réglages du projet."],
   "/filament": ["Comparer les prix du filament au kilo", "Comparez le prix au kilo plutôt que celui de la bobine. Filtrez les offres des boutiques par matériau, par marque, par diamètre ou par taille de lot."],
   "/parts": ["Pièces pour imprimantes 3D : buses et plateaux", "Choisissez votre imprimante pour trouver des pièces. Identifiez la buse, comparez les plateaux et vérifiez les dimensions du tube PTFE avant l’achat."],

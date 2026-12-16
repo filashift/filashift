@@ -3,6 +3,7 @@ import type { Lang } from "./i18n";
 export type SearchCopy = Record<string, [string, string]>;
 export const searchCopy: Partial<Record<Lang, SearchCopy>> = {
   en: {
+    "/business": ["3MF migration and slicer testing services","Request a quote for moving a 3MF library to new printers or testing how a slicer handles projects. Get a report of results and exceptions."],
     "/": ["Free 3MF Converter for 3D Printers", "Convert 3MF files in your browser for {count} printers from Bambu Lab, Flashforge, Creality, Prusa and more. Check colors, plates and settings in the report."],
     "/filament": ["Compare 3D printer filament prices per kg", "Compare filament by price per kilogram rather than by spool price. Filter by material, brand, diameter or pack size to compare offers from brand stores."],
     "/parts": ["3D printer parts: nozzles, beds and spares", "Choose your 3D printer to find replacement parts. Learn how to identify a nozzle, compare build plates and check PTFE tube dimensions before you buy."],

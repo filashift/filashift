@@ -1,5 +1,6 @@
 import { searchCopy } from "./search-copy";
 searchCopy.es = {
+  "/business": ["Migración 3MF y pruebas de laminado","Solicita un presupuesto para adaptar proyectos 3MF a nuevas impresoras o comprobar cómo los procesa un laminador. Recibe un informe de resultados."],
   "/": ["Conversor 3MF gratuito para impresoras 3D", "Convierte archivos 3MF en tu navegador para {count} impresoras de Bambu Lab, Flashforge, Creality, Prusa y más. Revisa colores, placas y ajustes en el informe."],
   "/filament": ["Compara precios de filamento por kilo", "Compara el precio por kilo y no solo el coste de la bobina. Filtra las ofertas de las tiendas por material, marca, diámetro o tamaño del paquete."],
   "/parts": ["Repuestos para impresoras 3D: boquillas y placas", "Selecciona tu impresora para buscar repuestos. Aprende a identificar boquillas, comparar placas de impresión y medir el tubo de PTFE antes de comprar."],

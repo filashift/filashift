@@ -67,7 +67,7 @@ export function Source() {
 export function Privacy() {
   const lang = useLang(), T = useT();
   return (
-    <Page title={T("Privacy")} intro={T("How FilaShift handles your files and data. Last updated {date}.", { date: LEGAL_UPDATED[lang] })}>
+    <Page title={T("Privacy")} intro={T("How FilaShift handles your files and data. Last updated {date}.", { date: {en:"December 2026",es:"diciembre de 2026",de:"Dezember 2026",fr:"décembre 2026"}[lang] })}>
       <div translate="no" className="contents">
         {privacySections(lang).map((x) => (
           <S key={x.h} h={x.h}>
@@ -133,8 +133,10 @@ export function About() {
 
 export function Contact() {
   const lang = useLang();
+  const T = useT();
   return (
     <Page title="Contact" intro="Questions, partnership ideas or a file that didn't convert well — we'd like to hear from you.">
+      <Link href="/business" translate="no" className="font-semibold text-primary underline" data-testid="link-contact-business">{T("Request a business quote")}</Link>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-card-border bg-card p-5">
           <MessageSquareWarning className="h-5 w-5 text-primary" />
