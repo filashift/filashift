@@ -41,3 +41,4 @@ Conversion of projects you don't trim is unchanged, as are printer profiles and 
 - **3.4.14 (Dec 15):** Added 0.25 mm nozzle options for 31 printers whose OrcaSlicer profiles include one, among them the Anycubic Kobra S1 Max, Flashforge AD5X and Creator 5, Voron printers and Prusa printers (with native PrusaSlicer output). Converted projects use the printer's own 0.25 mm presets. Tested by slicing in OrcaSlicer 2.5.4 and PrusaSlicer on a virtual bench, not on physical printers. Other nozzle sizes are unchanged.
 - **3.4.15 (Dec 16):** What changed? now lists six ready-to-slice checks, each marked OK, adjusted for your printer, or to check in your slicer.
 - **3.4.16 (Dec 16):** When a downloaded project includes its last slice, FilaShift shows that original print time and filament, labeled for the printer it was sliced for.
+- **3.4.17 (Dec 16):** Projects with more colors than slots now get a one-line plan: how many pauses, or which colors share a slot.
