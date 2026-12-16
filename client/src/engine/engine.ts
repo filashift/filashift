@@ -1420,6 +1420,10 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
     }
   }
   R.different_settings_to_system = buildDiffLists(copied, nOut, machDiff);
+  // Process settings adjusted after this point (e.g. a prime tower narrowed to fit the bed) are re-checked
+  // below: OrcaSlicer replaces every unlisted key with the printer's system value when it opens the project.
+  const procAtDiff = new Map<string, string>();
+  for (const k of Object.keys(R)) if (S_PRINT.has(k) || S_EXTRA_PROC.has(k)) procAtDiff.set(k, JSON.stringify(R[k]));
 
   // ---- 4) plates: re-centre and re-grid ----
   const srcArea = parseArea(S.printable_area);
@@ -1779,6 +1783,18 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
     flag("slots", "adjusted");
     if (!pauseG && !po) flag("slots", "check");
     if (!pauseG && !po) warn("This printer profile has no pause G-code, so the pauses use M600. Check that your firmware supports it (on Klipper it needs an M600 macro).");
+  }
+  {
+    const same = (x: unknown, y: unknown) => String(first(x as any) ?? "") === String(first(y as any) ?? "");
+    let added = false;
+    for (const k of Object.keys(R)) {
+      if (!(S_PRINT.has(k) || S_EXTRA_PROC.has(k)) || copied.has(k)) continue;
+      if (procAtDiff.get(k) === JSON.stringify(R[k])) continue;
+      if (k in T && same(R[k], T[k])) continue;
+      copied.add(k);
+      added = true;
+    }
+    if (added) R.different_settings_to_system = buildDiffLists(copied, nOut, machDiff);
   }
   R.version = fam === "bambu" ? STAMP.bambu.client : STAMP.orca.client;
   // QIDI Studio CLI needs both vectors sized to the exported filaments:
