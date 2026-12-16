@@ -7,7 +7,8 @@ import { pathToFileURL } from "node:url";
 
 export async function loadEngine(dir) {
   const mod = await import(pathToFileURL(resolve(dir, "fs-orca-slice.mjs")).href);
-  return mod.default({ print: () => {}, printErr: () => {} });
+  // locateFile: Node resolves the .wasm/.data siblings against the cwd otherwise.
+  return mod.default({ print: () => {}, printErr: () => {}, locateFile: (f) => resolve(dir, f) });
 }
 
 export function slice3mf(M, bytes, plate = 0) {

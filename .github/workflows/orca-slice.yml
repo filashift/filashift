@@ -49,8 +49,9 @@ jobs:
           . wasm/orca-slice/pins.env
           test "$(cat /emsdk/upstream/emscripten/emscripten-version.txt | tr -d '"')" = "$EMSDK_VERSION" || { echo "emsdk image is not $EMSDK_VERSION" >&2; exit 1; }
 
-      - name: Cache toolchain and dependencies
-        uses: actions/cache@v4
+      - name: Restore toolchain and dependencies
+        id: deps
+        uses: actions/cache/restore@v4
         with:
           path: |
             ${{ env.OW }}/toolchain/cmake
@@ -62,8 +63,8 @@ jobs:
             /emsdk/upstream/emscripten/cache
           key: fs-orca-deps-${{ hashFiles('wasm/orca-slice/pins.env') }}
 
-      - name: Cache ccache
-        uses: actions/cache@v4
+      - name: Restore ccache
+        uses: actions/cache/restore@v4
         with:
           path: ${{ env.OW }}/toolchain/ccache-cache
           key: fs-orca-ccache-${{ hashFiles('wasm/orca-slice/pins.env') }}-${{ github.run_id }}
@@ -71,6 +72,28 @@ jobs:
 
       - name: Build engine
         run: bash wasm/orca-slice/build.sh
+
+      # Saved even when the build or a later step fails, so reruns skip the multi-hour deps build.
+      - name: Save toolchain and dependencies
+        if: always() && steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.OW }}/toolchain/cmake
+            ${{ env.OW }}/toolchain/tools
+            ${{ env.OW }}/toolchain/install
+            ${{ env.OW }}/toolchain/cgal-6.2.1
+            ${{ env.OW }}/toolchain/cgal-6.1
+            ${{ env.OW }}/toolchain/occt-headers-8.0.1
+            /emsdk/upstream/emscripten/cache
+          key: fs-orca-deps-${{ hashFiles('wasm/orca-slice/pins.env') }}
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.OW }}/toolchain/ccache-cache
+          key: fs-orca-ccache-${{ hashFiles('wasm/orca-slice/pins.env') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Smoke test (sample project)
         run: REQUIRE_OK=1 node wasm/orca-slice/run.mjs wasm/orca-slice/.build/out client/public/samples/filashift-nameplate.3mf
