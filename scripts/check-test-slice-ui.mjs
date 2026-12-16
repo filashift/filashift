@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {chromium} from "playwright-core";
+import {preview} from "vite";
+import {unzipSync,zipSync,strFromU8,strToU8} from "fflate";
+const SAMPLE="client/public/samples/filashift-nameplate.3mf";
+// the sample 8× larger: too big for the Voron 0.1 bed
+const z=unzipSync(readFileSync(SAMPLE));
+z["3D/3dmodel.model"]=strToU8(strFromU8(z["3D/3dmodel.model"]).replace(/(<item\b[^>]*transform=")([^"]*)"/g,(_m,a,t)=>{const v=t.split(" ").map(Number);for(const i of [0,4,8])v[i]*=8;return `${a}${v.join(" ")}"`;}));
+const BIG=Buffer.from(zipSync(z));
+const csp=readFileSync("deploy/Caddyfile.filashift","utf8").match(/Content-Security-Policy "([^"]+)"/)[1];
+const server=await preview({configFile:false,build:{outDir:"dist/public"},preview:{host:"127.0.0.1",port:0,headers:{"Content-Security-Policy":csp}}});
+const base="http://127.0.0.1:"+server.httpServer.address().port;
+const browser=await chromium.launch({executablePath:process.env.CHROME||process.env.HOME+"/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome"});
+try {
+  for (const [lang,printer] of Object.entries({en:"h3c",es:"p3c",de:"h3c",fr:"p3c"})) {
+    const strings=lang==="en"?{}:JSON.parse(readFileSync("client/src/lib/"+lang+".json","utf8"));
+    const t=k=>strings[k]||k;
+    const p=await browser.newPage({viewport:{width:320,height:900},serviceWorkers:"block"});
+    const requests=[],errors=[];
+    p.on("pageerror",e=>errors.push(String(e)));
+    p.on("console",m=>{if (/Content Security Policy|TrustedScript/i.test(m.text())) errors.push(m.text())});
+    p.on("request",r=>{if(r.url().includes("/engine/")) requests.push(r.url())});
+    await p.addInitScript(()=>{window.__PRERENDER=true});
+    await p.goto(base+"/?lang="+lang);
+    const sample=p.getByTestId("sample-panel");
+    await sample.locator("summary").click();
+    await sample.getByTestId("sample-run").click();
+    assert.equal(await sample.getByTestId("slice-mobile").innerText(),t("Test slicing is available on desktop."));
+    assert.equal(await sample.getByTestId("slice-start").count(),0);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await p.setViewportSize({width:1280,height:900});
+    const btn=sample.getByTestId("slice-start");
+    assert.equal(await btn.innerText(),t("Test slice in your browser"));
+    assert.equal(requests.length,0);
+    const state=(panel,s)=>panel.locator('[data-testid="slice-status"][data-state="'+s+'"]').waitFor({state:"attached",timeout:20000});
+    await btn.click();
+    await state(sample,"loading");
+    await btn.click();
+    await state(sample,"idle");
+    await btn.click();
+    await sample.locator('[data-state="done"],[data-state="failed"]').waitFor({timeout:60000});
+    const result=await sample.getByTestId("slice-status").innerText();
+    console.log(lang,result,errors);
+    assert(result.includes(t("Slice passed")) && result.includes("10 "+t("layers")) && /2[.,]69 g/.test(result));
+    assert(requests.some(u=>u.endsWith(".wasm")));
+    assert(requests.every(u=>u.startsWith(base+"/engine/")));
+    await p.getByTestId("button-printer-picker").click();
+    await p.getByTestId("input-printer-search").fill(printer);
+    await p.getByTestId("option-printer-bambu-lab-"+printer).first().click();
+    await p.getByTestId("input-file").setInputFiles("client/public/samples/filashift-nameplate.3mf");
+    const card=p.locator('[data-testid^="card-file-"]').first();
+    await card.locator('[data-testid^="button-convert-"]').click();
+    await card.getByTestId("slice-start").click();
+    await state(card,"incompatible");
+    assert.equal(await card.getByTestId("slice-status").innerText(),t("OrcaSlicer 2.5.4 cannot read this printer’s start code. Test the download in Bambu Studio."));
+    // The same sample scaled beyond a small bed must report the actual slicer error.
+    await p.goto(base+"/?lang="+lang);
+    await p.getByTestId("button-printer-picker").click();
+    await p.getByTestId("input-printer-search").fill("voron 0 1");
+    await p.getByTestId("option-printer-voron-0-1").first().click();
+    await p.getByTestId("input-file").setInputFiles({name:"big.3mf",mimeType:"model/3mf",buffer:BIG});
+    await card.locator('[data-testid^="button-convert-"]').click();
+    await card.getByTestId("slice-start").click();
+    await state(card,"done");
+    const failed=await card.getByTestId("slice-status").innerText();
+    assert(failed.includes(t("Slice failed")) && /boundary of the heated bed/.test(failed),failed);
+    assert.deepEqual(errors,[]);
+    await p.close();
+  }
+  console.log("PASS test slice: cold load, cancel, success, incompatible start code, mobile, four locales");
+} finally {await browser.close();server.httpServer.close()}

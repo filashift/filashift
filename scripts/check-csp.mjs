@@ -10,6 +10,9 @@ const server=process.env.BASE ? null : await preview({configFile:false,build:{ou
 const base=process.env.BASE || `http://127.0.0.1:${server.httpServer.address().port}`;
 const caddy=readFileSync(new URL("../deploy/Caddyfile.filashift",import.meta.url),"utf8");
 const csp=caddy.match(/Content-Security-Policy "([^"]+)"/)[1];
+assert.match(csp, /script-src [^;]*'wasm-unsafe-eval'/);
+assert(!csp.includes("'unsafe-eval'"));
+assert(csp.includes("require-trusted-types-for 'script'") && csp.includes("worker-src 'self' blob:") && csp.includes("object-src 'none'"));
 if(!process.env.BASE){
   const html=readFileSync("dist/public/index.html","utf8");
   for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)){

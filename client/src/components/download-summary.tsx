@@ -1,4 +1,6 @@
 import { Check, CircleAlert, Wrench } from "lucide-react";
+import { TestSlice } from "./test-slice";
+import type { SliceInput } from "@/lib/test-slice";
 import type { Analysis, CheckId, CheckStatus, ConvertReport } from "@/engine/types";
 import { sourceEstimate } from "@/engine/estimate";
 import { trReport, useT } from "@/lib/i18n";
@@ -87,7 +89,7 @@ function ReadyChecks({ T, checks }: { T: T; checks: NonNullable<ConvertReport["c
 }
 
 /** Output slots come from the completed report, never the editable mapping controls. */
-export function DownloadSummary({ report, source }: { report: ConvertReport; source?: Analysis }) {
+export function DownloadSummary({ report, source, slice }: { report: ConvertReport; source?: Analysis; slice?: SliceInput }) {
   const T = useT();
   const spools = useMySpools();
   const groups = report.filaments.filter(f => f.from.length)
@@ -98,6 +100,7 @@ export function DownloadSummary({ report, source }: { report: ConvertReport; sou
     className="my-3 min-w-0 space-y-2 rounded-lg border border-card-border bg-muted/40 p-3 text-sm [overflow-wrap:anywhere]">
     <h4 className="font-semibold">{T("What changed?")}</h4>
     {report.checks && <ReadyChecks T={T} checks={report.checks} />}
+    {slice && <TestSlice input={slice} />}
     <SourceEstimate T={T} report={report} source={source} />
     {report.colorPlan && <ColorPlan T={T} plan={report.colorPlan} />}
     {warnings.length > 0 && <p className="text-amber-900 dark:text-amber-200">

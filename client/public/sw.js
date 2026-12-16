@@ -25,7 +25,7 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  const immutable = u.pathname.startsWith("/assets/") || u.pathname.startsWith("/fonts/");
+  const immutable = u.pathname.startsWith("/assets/") || u.pathname.startsWith("/fonts/") || u.pathname.startsWith("/engine/");
   const profile = u.pathname.startsWith("/profiles/");
   if (!immutable && !profile) return;
   e.respondWith(

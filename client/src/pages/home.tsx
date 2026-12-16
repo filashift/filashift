@@ -313,7 +313,8 @@ export default function Home() {
       const parts = results.map((res, i) => { const blob = new Blob([res.bytes], { type: "model/3mf" }); return { plate: runs[i]?.[0] ?? chosen[0] ?? 1, blob, url: URL.createObjectURL(blob), name: res.report.outputName, size: res.bytes.length }; });
       const res = results[0], first = parts[0];
       const report = runs.length > 1 ? { ...res.report, plates: { included: chosen, total: all.length } } : res.report;
-      patch(id, { status: "done",stage:undefined, result: { url: first.url, blob: first.blob, name: first.name, size: first.size, report, ...(runs.length > 1 ? { parts } : {}) } });
+      const slice = usePrusa ? undefined : { profile, files: runs.length > 1 ? parts : [{blob:first.blob}] };
+      patch(id, { status: "done",stage:undefined, result: { url: first.url, blob: first.blob, name: first.name, size: first.size, report, slice, ...(runs.length > 1 ? { parts } : {}) } });
     } catch (e: any) {
       patch(id, { stage:undefined,status: "ready", error: e?.name==="AbortError" ? undefined : `Conversion failed: ${e?.message || e}` });
     }
@@ -406,7 +407,8 @@ export default function Home() {
             const res = await session.run({ kind: "convert", profile: prof, options }, (stage) => patchItem(key, { stage }));
             if (batchStop.current && !mounted.current) return;
             const blob = new Blob([res.bytes], { type: "model/3mf" });
-            patchItem(key, { status: "done", stage: undefined, result: { url: URL.createObjectURL(blob), blob, name: res.report.outputName, size: res.bytes.length, report: res.report } });
+            const slice = options.output === "prusa" ? undefined : { profile:prof, files:[{blob}] };
+            patchItem(key, { status: "done", stage: undefined, result: { url: URL.createObjectURL(blob), blob, name: res.report.outputName, size: res.bytes.length, report: res.report, slice } });
           } catch (e: any) {
             patchItem(key, e?.name === "AbortError" ? { status: "cancelled", stage: undefined } : { status: "error", stage: undefined, error: `Conversion failed: ${e?.message || e}` });
           }

@@ -54,7 +54,9 @@ node scripts/build-test-slice-presets.mjs /tmp/orca-test-profiles
 npx tsx scripts/check-test-slice-resolve.ts
 ```
 
-The table covers 56 exact Bambu machine matches. H3C and P3C have no matching OrcaSlicer 2.5.4 preset. Do not substitute another machine or present an estimate for these eight nozzle variants. This restriction concerns virtual testing only.
+The table covers 56 native Bambu matches plus eight exact H3C/P3C Bambu Studio exports (0.2/0.4/0.6/0.8 mm). These eight are bound to the matching profile ID; OrcaSlicer 2.5.4 has no native equivalents. Both engines reject the sample with their start templates. Never substitute a machine, strip the code or show a substitute estimate.
+
+For the browser, run the fetch and resolver/native gates, then npm run build, node scripts/stage-test-slice-engine.mjs and node scripts/check-test-slice-ui.mjs. Staging verifies all four manifest entries and uses SHA-256 filenames. Update the presets digest and size after regeneration. Serve with the matching Caddyfile. The single-thread worker reads immutable Blob copies one at a time, with a 64 MiB per-file guard and 120-second total timeout.
 
 ## Publishing and the manifest
 - A manual run of the workflow with `publish=true` attaches the build to a GitHub pre-release named `engine-orca-2.5.4-<short sha>`. That is not a site release.
@@ -81,7 +83,7 @@ ORCA254_CLI=/tmp/slicers/orca TEST_SLICE_ENGINE_DIR=wasm/orca-slice/.build/out n
 - **Pass rule:** pass or fail must match, layers must match exactly, and time and grams must agree within 2%, with a 30 s / 0.05 g floor.
 - **Defaults:**
   - projects: the repo sample plus the three-plate fixture; add more with `EXTRA=a.3mf,b.3mf`;
-  - destinations: 11 Orca-format printers; override with `DESTS=`;
+  - destinations: 11 Orca-format printers plus eight H3C/P3C variants (19 targets, 38 default comparisons); override locally with `DESTS=`;
   - evidence: `$OUT/test-slice.json`, with `OUT` defaulting to `/tmp/check-test-slice`.
 - **Fails, never skips:** a missing engine, a missing native CLI, or a CLI that isn't 2.5.4.
 - **`ORCA254_CLI`:** an executable wrapper around the OrcaSlicer 2.5.4 Linux AppImage. It defaults to `/tmp/slicers/orca`, and `/tmp` is volatile, so point it elsewhere on a persistent box. Get the AppImage from <https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v2.5.4> and extract it with `--appimage-extract`. The wrapper is:

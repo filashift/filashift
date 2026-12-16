@@ -47,4 +47,16 @@ for (const id of ["bambu-lab-h2d", "creality-k1c-cfs-c"]) {
     assert.equal(to.prime_tower_width, from.prime_tower_width);
   }
 }
+for (const model of ["h3c","p3c"]) for (const suffix of ["","-n02","-n06","-n08"]) {
+  const id = "bambu-lab-" + model + suffix;
+  const P = profile(id);
+  assert.equal(library.profiles[P.machine].exportId, id);
+  const {bytes} = convert(L, P, {map:defaultMapping(L.analysis,P.slots),keepSpeeds:false,recenter:true});
+  const before = bytes.slice();
+  const test = JSON.parse(strFromU8(unzipSync(resolveTestSlice(bytes,P,library))[path]));
+  assert.equal(test.printer_settings_id,P.machine);
+  assert.equal(test.machine_start_gcode,P.machineValues.machine_start_gcode);
+  assert.deepEqual(bytes,before);
+  assert.throws(()=>resolveTestSlice(bytes,{...P,id:"mismatch"},library),/No matching/);
+}
 console.log("PASS test-copy isolation, preset refresh, per-slot overrides, Bambu template and adjusted tower");

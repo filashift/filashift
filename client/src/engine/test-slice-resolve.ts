@@ -6,7 +6,7 @@ import type { Dict, PrinterProfile } from "./types";
 type Delta = Record<string, number>;
 export type SystemPresets = {
   values: unknown[];
-  profiles: Record<string, { machine: Delta; presets: Record<string, Delta | null> }>;
+  profiles: Record<string, { machine: Delta; presets: Record<string, Delta | null>; exportId?: string }>;
 };
 
 // Native Orca refreshes named presets on project load. Only touch the
@@ -21,7 +21,7 @@ export function resolveTestSlice(bytes: Uint8Array, profile: PrinterProfile, lib
     throw new Error("Missing or inconsistent project preset changes");
   const changed = diff.map(s => new Set(s.split(";")));
   const native = library.profiles[profile.machine];
-  if (profile.vendor === "Bambu Lab" && !native)
+  if (profile.vendor === "Bambu Lab" && (!native || (native.exportId && native.exportId !== profile.id)))
     throw new Error("No matching OrcaSlicer system preset for " + profile.machine);
   const defaults = (base: Dict, delta?: Delta | null): Dict => {
     if (delta === null) return {}; // no named system preset: retain project settings
@@ -54,6 +54,8 @@ export function resolveTestSlice(bytes: Uint8Array, profile: PrinterProfile, lib
       c[key][i] = Array.isArray(value) ? value[0] : value;
     }
   });
+  // The exported machine defaults include an empty ID, not a native replacement.
+  if (native?.exportId) c.printer_settings_id = profile.machine;
   archive[path] = strToU8(JSON.stringify(c));
   return writeZip(archive, 1);
 }

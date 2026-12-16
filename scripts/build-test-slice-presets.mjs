@@ -32,6 +32,14 @@ for (const file of readdirSync(root).sort()) {
   profiles[base.machine] = { machine: delta(base.machineValues, native.machineValues), presets };
 }
 if (!table.size) throw Error("No native differences found. Check the input directory.");
+// No matching Orca preset: use the exact exported Bambu Studio preset.
+// Never silently replace its start code with a different machine's template.
+for (const file of readdirSync("client/public/profiles").sort()) {
+  if (!file.startsWith("bambu-lab-")) continue;
+  const base = read(join("client/public/profiles", file));
+  if (!profiles[base.machine])
+    profiles[base.machine] = { machine: {}, presets: {}, exportId: base.id };
+}
 writeFileSync("wasm/orca-slice/system-presets.json", JSON.stringify({
   values: Array.from(table.keys(), v => JSON.parse(v)), profiles
 }) + "\n");

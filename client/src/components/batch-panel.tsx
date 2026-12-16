@@ -19,7 +19,7 @@ export interface BatchItem {
   status: "queued" | "converting" | "done" | "error" | "cancelled";
   stage?: string;
   error?: string;
-  result?: { url: string; blob: Blob; name: string; size: number; report: ConvertReport };
+  result?: { url: string; blob: Blob; name: string; size: number; report: ConvertReport; slice?: import("@/lib/test-slice").SliceInput };
 }
 
 export function BatchPanel({
@@ -160,7 +160,7 @@ function BatchRow({ item, index, onPreview }: { item: BatchItem; index: number; 
           </div>
         )}
       </div>
-      {rep && <DownloadSummary report={rep} source={item.source} />}
+      {rep && <DownloadSummary key={item.result?.url} report={rep} source={item.source} slice={item.result?.slice} />}
       {item.error && <p className="mt-2 text-xs text-destructive">{item.error}</p>}
       {open && rep && (
         <ul className="mt-3 space-y-1.5" data-testid={`batch-report-list-${index}`}>

@@ -25,7 +25,7 @@ const ENGINE = resolve(process.env.TEST_SLICE_ENGINE_DIR || "wasm/orca-slice/.bu
 const OUT = resolve(process.env.OUT || "/tmp/check-test-slice");
 const TOL = Number(process.env.TOL || "0.02");
 const DESTS = (process.env.DESTS ||
-  "flashforge-ad5x,flashforge-creator-5-pro,snapmaker-u1,creality-k1c-cfs-c,creality-ender-3-v3-se,elegoo-centauri-carbon,voron-0-1,prusa-core-one-mmu3,bambu-lab-a1,bambu-lab-x1-carbon,bambu-lab-h2d").split(",").filter(Boolean);
+  "flashforge-ad5x,flashforge-creator-5-pro,snapmaker-u1,creality-k1c-cfs-c,creality-ender-3-v3-se,elegoo-centauri-carbon,voron-0-1,prusa-core-one-mmu3,bambu-lab-a1,bambu-lab-x1-carbon,bambu-lab-h2d,bambu-lab-h3c,bambu-lab-p3c").split(",").filter(Boolean);
 
 const fail = (msg: string): never => { console.error(`FAIL ${msg}`); process.exit(1); };
 if (!existsSync(CLI) || !statSync(CLI).isFile()) fail(`native OrcaSlicer 2.5.4 CLI not found at ${CLI} (set ORCA254_CLI)`);
@@ -54,7 +54,7 @@ function summary(gcode: string) {
 }
 function native(file: string, dir: string): { rc: number; error?: string; plates: Plate[] } {
   rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
-  try { execFileSync(CLI, ["--allow-newer-file", "--slice", "0", "--outputdir", dir, file], { stdio: "ignore", timeout: 400000 }); } catch {}
+  try { execFileSync(CLI, ["--allow-newer-file", "--slice", "0", "--outputdir", dir, file], { cwd: dir, stdio: "ignore", timeout: 400000 }); } catch {}
   let r: any = {};
   try { r = JSON.parse(readFileSync(join(dir, "result.json"), "utf8")); } catch { fail(`no valid native result for ${file}`); }
   if (!Number.isInteger(r.return_code)) fail(`missing native return code for ${file}`);
@@ -79,6 +79,10 @@ const M = await loadEngine(ENGINE);
 const engineVersion = JSON.parse(M.UTF8ToString(M._fs_version())).version;
 if (!String(engineVersion).startsWith("2.5.4")) fail(`engine reports OrcaSlicer ${engineVersion}, expected 2.5.4`);
 
+if (!process.env.DESTS) {
+  for (const model of ["h3c", "p3c"])
+    for (const nozzle of ["02","06","08"]) DESTS.push(`bambu-lab-${model}-n${nozzle}`);
+}
 const rows: any[] = [];
 let bad = 0;
 for (const [name, bytes] of projects) {
@@ -98,6 +102,11 @@ for (const [name, bytes] of projects) {
     const wp: Plate[] = (w.plates || []).map((p: any) => ({ plate: p.plate, ok: !!p.ok, error: p.error, layers: p.gcode?.layers ?? p.layers, time_s: seconds(p.gcode?.time) ?? p.time_s, grams: p.gcode?.grams ?? p.grams }));
     const problems: string[] = [];
     const nativeOk = n.rc === 0 && n.plates.length > 0;
+    if (library.profiles[P.machine]?.exportId && ["filashift-nameplate","nameplate-3-plates"].includes(name) &&
+        (n.rc !== -100 || !wp.some(p => p.error?.includes("machine_start_gcode Parsing error"))))
+      problems.push("Expected native slicing rejection and unsupported start template");
+    if (name === "filashift-nameplate" && !library.profiles[P.machine]?.exportId && !nativeOk)
+      problems.push("Expected a successful sample slice");
     if (nativeOk !== !!w.ok) problems.push(`pass/fail differs: native ${nativeOk ? "pass" : `fail (${n.error})`}, engine ${w.ok ? "pass" : `fail (${w.error || wp.find((p) => !p.ok)?.error})`}`);
     if (nativeOk && w.ok) {
       if (n.plates.length !== wp.length) problems.push(`plates: native ${n.plates.length}, engine ${wp.length}`);
