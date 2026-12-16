@@ -17,6 +17,7 @@ const Contact=lazy(()=>import("@/pages/info").then(m=>({default:m.Contact})));
 const Privacy=lazy(()=>import("@/pages/info").then(m=>({default:m.Privacy})));
 const Terms=lazy(()=>import("@/pages/info").then(m=>({default:m.Terms})));
 const Creators=lazy(()=>import("@/pages/creators"));
+const Business=lazy(()=>import("@/pages/business"));
 const Tested=lazy(()=>import("@/pages/tested"));
 const GuidePage=lazy(()=>import("@/pages/guides").then(m=>({default:m.GuidePage})));
 const GuidesIndex=lazy(()=>import("@/pages/guides").then(m=>({default:m.GuidesIndex})));
@@ -54,6 +55,7 @@ function AppRouter() {
       <Route path="/source" component={Source} />
       <Route path="/contact" component={Contact} />
       <Route path="/creators" component={Creators} />
+      <Route path="/business" component={Business} />
       <Route path="/tested" component={Tested} />
       <Route path="/guides" component={GuidesIndex} />
       <Route path="/guides/:slug" component={GuidePage} />

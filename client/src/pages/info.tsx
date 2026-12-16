@@ -67,7 +67,7 @@ export function Source() {
 export function Privacy() {
   const lang = useLang(), T = useT();
   return (
-    <Page title={T("Privacy")} intro={T("How FilaShift handles your files and data. Last updated {date}.", { date: LEGAL_UPDATED[lang] })}>
+    <Page title={T("Privacy")} intro={T("How FilaShift handles your files and data. Last updated {date}.", { date: {en:"December 2026",es:"diciembre de 2026",de:"Dezember 2026",fr:"décembre 2026"}[lang] })}>
       <div translate="no" className="contents">
         {privacySections(lang).map((x) => (
           <S key={x.h} h={x.h}>
@@ -95,6 +95,7 @@ export function Terms() {
 }
 
 export function About() {
+  const T = useT();
   return (
     <Page title="About FilaShift" intro="A free, private converter that moves 3D printing projects between printers, built in stages and tested in real slicers.">
       <S h="Why we built it">
@@ -126,6 +127,11 @@ export function About() {
           Found a file that doesn't convert well? Use <Link href="/contact">Contact</Link> or the report link on any converted file. Real-world
           examples are how FilaShift gets better.
         </p>
+        <p translate="no">
+          <Link href="/business" data-testid="link-about-business" className="font-semibold underline">
+            {T("Explore business services for print farms, schools and manufacturers.")}
+          </Link>
+        </p>
       </S>
     </Page>
   );
@@ -133,8 +139,10 @@ export function About() {
 
 export function Contact() {
   const lang = useLang();
+  const T = useT();
   return (
     <Page title="Contact" intro="Questions, partnership ideas or a file that didn't convert well — we'd like to hear from you.">
+      <Link href="/business" translate="no" className="font-semibold text-primary underline" data-testid="link-contact-business">{T("Request a business quote")}</Link>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-card-border bg-card p-5">
           <MessageSquareWarning className="h-5 w-5 text-primary" />

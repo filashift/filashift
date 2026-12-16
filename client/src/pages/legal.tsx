@@ -5,12 +5,23 @@ import { Link } from "wouter";
 import { AFFILIATES, ENTITY, Mailto, PLACE, Source } from "./legal-common";
 import { PRIVACY_DE, TERMS_DE } from "./legal-de";
 import { PRIVACY_FR, TERMS_FR } from "./legal-fr";
-import type { Lang } from "@/lib/i18n";
+import { tr, type Lang } from "@/lib/i18n";
 
 export const LEGAL_UPDATED: Record<Lang, string> = { en: "November 2026", es: "noviembre de 2026", de: "November 2026", fr: "novembre 2026" };
 export type Sec = { h: string; body: ReactNode };
 
 export function privacySections(lang: Lang): Sec[] {
+  const inquiry = {
+    h: tr(lang,"Business inquiries"),
+    body: <>
+      <p>{tr(lang,"We use the contact and project details you submit to prepare a quote and reply. Authorized staff review inquiries in a separate private queue on our US server. We do not add you to marketing lists or collect payment details here. To correct or delete your inquiry, email us with your reference number.")} <Mailto /></p>
+      <p>{tr(lang,"We delete the original inquiry from the private queue six months after receipt. This period does not apply to invoices or accounting records.")}</p>
+    </>,
+  };
+  return [...basePrivacy(lang), inquiry];
+}
+
+function basePrivacy(lang: Lang): Sec[] {
   if (lang === "es") return PRIVACY_ES();
   if (lang === "de") return PRIVACY_DE();
   if (lang === "fr") return PRIVACY_FR();

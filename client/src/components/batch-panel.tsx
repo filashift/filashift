@@ -8,6 +8,8 @@ import { DownloadSummary } from "./download-summary";
 import {PrinterParts} from "./printer-parts";
 import { fmtSize } from "@/components/file-card";
 import { cn } from "@/lib/utils";
+import { localePath, useT } from "@/lib/i18n";
+import { PATH_ROUTING } from "@/routing";
 
 export interface BatchItem {
   source?: Analysis;
@@ -44,6 +46,7 @@ export function BatchPanel({
   onPreview: (item: BatchItem) => void;
 }) {
   const total = files * printers;
+  const T = useT();
   const done = items.filter((i) => i.status === "done").length;
   const finished = items.filter((i) => i.status !== "queued" && i.status !== "converting").length;
   const failed = items.filter((i) => i.status === "error").length;
@@ -97,6 +100,17 @@ export function BatchPanel({
               <BatchRow key={it.key} item={it} index={i} onPreview={() => onPreview(it)} />
             ))}
           </ul>
+        )}
+        {!running && done >= 2 && finished === items.length && !items.some(i => i.status === "cancelled") && (
+          <p className="text-sm text-muted-foreground" translate="no">
+            {T("Managing a larger printer fleet?")}{" "}
+            <a data-testid="batch-migration-link" className="font-semibold text-primary underline underline-offset-2"
+              href={(PATH_ROUTING ? "" : "#") + localePath("/business", T.lang) + "?service=migration"}
+              target="_blank" rel="noopener noreferrer">
+              {T("Explore migration services")} <span aria-hidden="true">↗</span>
+              <span className="sr-only"> {T("(opens in a new tab)")}</span>
+            </a>
+          </p>
         )}
       </div>
     </section>

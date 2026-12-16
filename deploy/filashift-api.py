@@ -5,6 +5,7 @@ POST /api/report  JSON {message, link?, email?, details?, page?, website?}  -> {
 POST /api/report  JSON {kind: "printer-request", brand, model, slicer?, message?, page?, website?}
                   (a request to add a printer; no email, link or details are accepted for this kind)
 GET  /api/health  -> {"ok": true}
+POST /api/business-inquiry -> separate opt-in queue; see deploy/business-inquiries.md
 
 Reports are written one JSON file each to REPORT_DIR. Project files are never accepted:
 the body is capped at 16 KB and only the fields above are kept.
@@ -16,6 +17,9 @@ import secrets
 import sqlite3
 import sys
 import time
+import tempfile
+from pathlib import Path
+from threading import Lock
 from contextlib import closing
 from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -34,20 +38,78 @@ EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$")
 
 hits = defaultdict(deque)
 all_hits = deque()
+business_hits = defaultdict(deque)
+business_total = deque()
+business_lock = Lock()
+BUSINESS_LIMITS = {"name": 100, "email": 200, "service": 12, "message": 2000,
+                   "organization": 140, "projects": 7, "printers": 250, "slicer": 120, "language": 2}
 
 
-def allowed(ip):
+def allowed(ip, hits=hits, all_hits=all_hits, hourly=PER_IP[0]):
     now = time.time()
     q = hits[ip]
     while q and q[0] < now - PER_IP[1]:
         q.popleft()
     while all_hits and all_hits[0] < now - GLOBAL[1]:
         all_hits.popleft()
-    if len(q) >= PER_IP[0] or len(all_hits) >= GLOBAL[0]:
+    if len(q) >= hourly or len(all_hits) >= GLOBAL[0]:
         return False
     q.append(now)
     all_hits.append(now)
     return True
+
+
+def save_inquiry(data, ip):
+    # Ops must provision and monitor this directory before enabling intake.
+    location = os.environ.get("FILASHIFT_BUSINESS_DIR")
+    if not location:
+        return 503, {"ok": False}
+    folder = Path(location).resolve()
+    reports = Path(REPORT_DIR).resolve()
+    if (not folder.is_dir() or folder == reports or reports in folder.parents or folder in reports.parents):
+        return 503, {"ok": False}
+    invalid = (400, {"ok": False})
+    if not isinstance(data, dict) or data.get("website") or set(data) - BUSINESS_LIMITS.keys() - {"requestId", "website"}:
+        return invalid
+    key = data.get("requestId")
+    if not isinstance(key, str) or not re.fullmatch("[0-9a-f]{32}", key):
+        return invalid
+    rec = {}
+    for field, limit in BUSINESS_LIMITS.items():
+        value = data.get(field, "")
+        if not isinstance(value, str) or len(value) > limit:
+            return invalid
+        if field != "message" and any(c in value for c in "\r\n\x00"):
+            return invalid
+        if value.strip():
+            rec[field] = value.strip()
+    if (not rec.get("name") or not EMAIL_RE.fullmatch(rec.get("email", "")) or
+            not rec.get("message") or rec.get("service") not in ("migration", "testing") or
+            rec.get("language") not in ("en", "es", "de", "fr") or
+            ("projects" in rec and not re.fullmatch("[1-9][0-9]{0,6}", rec["projects"]))):
+        return invalid
+    rid = "BIZ-" + key[:16].upper()
+    target = folder / (key + ".json")
+    with business_lock:
+        if target.exists():
+            with target.open() as existing:
+                if json.load(existing)["inquiry"] != rec:
+                    return 409, {"ok": False}
+        else:
+            if not allowed(ip, business_hits, business_total, hourly=3):
+                return 429, {"ok": False}
+            record = {"id": rid, "status": "new", "received": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "inquiry": rec}
+            with tempfile.NamedTemporaryFile(mode="w", dir=folder, prefix=".pending-") as temp:
+                json.dump(record, temp, indent=1)
+                temp.flush()
+                os.fsync(temp.fileno())
+                os.link(temp.name, target)
+        directory = os.open(folder, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    return 200, {"ok": True, "id": rid}
 
 
 class H(BaseHTTPRequestHandler):
@@ -88,7 +150,11 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             return
-        if self.path.split("?")[0] != "/api/report":
+        business = self.path == "/api/business-inquiry"
+        if business and (self.headers.get("Origin") != "https://filashift.com" or
+                         self.headers.get_content_type() != "application/json"):
+            return self.send(403, {"ok": False})
+        if not business and self.path.split("?")[0] != "/api/report":
             return self.send(404, {"ok": False})
         if "application/json" not in (self.headers.get("Content-Type") or ""):
             return self.send(415, {"ok": False, "error": "JSON only"})
@@ -103,6 +169,12 @@ class H(BaseHTTPRequestHandler):
             assert isinstance(data, dict)
         except Exception:
             return self.send(400, {"ok": False, "error": "Bad request"})
+        if business:
+            try:
+                status, response = save_inquiry(data, self.headers.get("X-Forwarded-For") or self.client_address[0])
+            except (OSError, ValueError, KeyError, TypeError):
+                return self.send(503, {"ok": False})
+            return self.send(status, response)
         if data.get("website"):  # honeypot field, hidden from people
             return self.send(200, {"ok": True, "id": "x"})
         kind = data.get("kind", "problem")

@@ -82,6 +82,7 @@ const NAV: { label: string; href?: string; section?: string; badge?: string }[] 
   { href: "/parts", label: "Printer parts", badge: "New" },
   { href: "/guides", label: "Guides" },
   { href: "/faq", label: "FAQ" },
+  { href: "/business", label: "For business" },
 ];
 
 export function SiteHeader({ note }: { note?: ReactNode }) {
@@ -216,6 +217,7 @@ export function SiteFooter({ children }: { children?: ReactNode }) {
               ["/about", "About"],
               ["/guides", "Guides"],
               ["/tested", "Test results"],
+              ["/business", "For business"],
               ["/creators", "Creators"],
               ["/faq", "FAQ"],
               ["/privacy", "Privacy"],
