@@ -5,10 +5,10 @@ import { preview } from "vite";
 const server = process.env.BASE ? null : await preview({configFile:false,build:{outDir:"dist/public"},preview:{host:"127.0.0.1",port:0}});
 const base = process.env.BASE || `http://127.0.0.1:${server.httpServer.address().port}`;
 const labels = {
-  en:["Converter","How it works","Printers","Filament pricesNew","Printer partsNew","Guides","FAQ","For business"],
-  es:["Convertidor","Cómo funciona","Impresoras","Precios de filamentoNuevo","RepuestosNuevo","Guías","Preguntas","Para empresas"],
-  de:["Konverter","So funktioniert's","Drucker","FilamentpreiseNeu","ErsatzteileNeu","Anleitungen","FAQ","Für Unternehmen"],
-  fr:["Convertisseur","Fonctionnement","Imprimantes","Prix du filamentNouveau","Pièces détachéesNouveau","Guides","FAQ","Entreprises"]
+  en:["Converter","How it works","Printers","Filament pricesNew","Printer partsNew","Guides","FAQ","For businessNew"],
+  es:["Convertidor","Cómo funciona","Impresoras","Precios de filamentoNuevo","RepuestosNuevo","Guías","Preguntas","Para empresasNuevo"],
+  de:["Konverter","So funktioniert's","Drucker","FilamentpreiseNeu","ErsatzteileNeu","Anleitungen","FAQ","Für UnternehmenNeu"],
+  fr:["Convertisseur","Fonctionnement","Imprimantes","Prix du filamentNouveau","Pièces détachéesNouveau","Guides","FAQ","EntreprisesNouveau"]
 };
 let browser;
 try {

@@ -20,3 +20,7 @@ Each service has a private inquiry form. Inquiries go to a separate private queu
 ## How it was checked
 
 The inquiry queue was tested directly against the live API: validation of every field, rate limits, duplicate and retried submissions (a retry after a lost response reuses the same reference), and complete separation from the problem-report inbox. The six-month deletion was verified against synthetic records on exact-expiry, month-end and leap-year boundaries. The business page, the batch link and the About link were checked in English, Spanish, German and French at phone, tablet and desktop widths, including keyboard-only use, the privacy notice in all four languages, and that individual downloads and ZIP files still work after the links appear. The converter engine and printer profiles are unchanged from 3.5.0, and sample conversions were compared file by file with the 3.5.0 output.
+
+## Updates since 3.6.0
+
+- **3.6.1 (Dec 16):** The For business item in the site header now carries a NEW badge, matching Filament prices and Printer parts, so the new page is easier to spot. It appears in all four languages.
