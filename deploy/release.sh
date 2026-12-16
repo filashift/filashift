@@ -42,6 +42,7 @@ node scripts/check-localized-assets.mjs
 node scripts/check-us-english.mjs
 bash scripts/test-slice-classification.sh
 python3 scripts/test-tested-catalog.py
+python3 scripts/check-filament-library.py "${ORCA_SRC:-$HOME/slicers/orca-src-254}/resources/profiles" "${BAMBU_SRC:-$HOME/slicers/bambu-src-65}/resources/profiles" "${WONDER_ROOT:-$HOME/slicers/wonder-src}/resources/profiles"
 npx tsx scripts/test-filament-review.ts
 npx --no-install tsx scripts/test-flash-studio-export.ts
 npx --no-install tsx scripts/test-qidi-shrink.ts
@@ -52,6 +53,7 @@ npx --no-install tsx scripts/test-bambu-multinozzle-flush.ts
 npx --no-install tsx scripts/check-ready-checks.ts
 npx --no-install tsx scripts/check-source-estimate.ts
 npx --no-install tsx scripts/check-color-plan.ts
+npx --no-install tsx scripts/check-prime-tower-diff.ts
 node scripts/check-filament-review-ui.mjs "${TD:-$HOME/td}/x1c_paint.3mf" "${TD:-$HOME/td}/ad5x_project.3mf"
 node scripts/check-bed-fit-preview.mjs "${TD:-$HOME/td}/x1c_paint.3mf"
 node scripts/check-slicer-first.mjs
