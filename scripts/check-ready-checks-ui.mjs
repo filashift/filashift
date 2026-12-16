@@ -20,7 +20,7 @@ const z=unzipSync(readFileSync(SAMPLE));
 z["3D/3dmodel.model"]=strToU8(strFromU8(z["3D/3dmodel.model"]).replace(/(<item\b[^>]*transform=")([^"]*)"/g,(_m,a,t)=>{const v=t.split(" ").map(Number);for(const i of [0,4,8])v[i]*=8;return `${a}${v.join(" ")}"`;}));
 const BIG=Buffer.from(zipSync(z));
 // expected status per destination; unlisted checks are OK
-const EXPECT={"flashforge-creator-5-pro":{limits:"adjusted"},"snapmaker-u1":{},"voron-0-1":{slots:"adjusted"},"voron-0-1 big":{bed:"check",slots:"adjusted"}};
+const EXPECT={"flashforge-creator-5-pro":{},"snapmaker-u1":{},"voron-0-1":{slots:"adjusted"},"voron-0-1 big":{bed:"check",slots:"adjusted"}};
 try{
   // "sample" = the built-in sample panel (Creator 5 Pro); otherwise the visitor's own file in the converter
   for(const [lang,width,printer,file] of [["en",1280,"flashforge-creator-5-pro","sample"],["de",390,"flashforge-creator-5-pro","sample"],["fr",320,"flashforge-creator-5-pro","sample"],
