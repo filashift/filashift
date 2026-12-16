@@ -699,5 +699,8 @@
   "OK": "OK",
   "Adjusted for this printer": "Für diesen Drucker angepasst",
   "Check in your slicer": "Im Slicer prüfen",
-  "These checks read the converted file. Slicing it confirms the result.": "Diese Prüfungen lesen die konvertierte Datei. Erst das Slicen bestätigt das Ergebnis."
+  "These checks read the converted file. Slicing it confirms the result.": "Diese Prüfungen lesen die konvertierte Datei. Erst das Slicen bestätigt das Ergebnis.",
+  "Original slice estimate": "Schätzung aus dem ursprünglichen Slicing",
+  "Sliced for": "Gesliced für",
+  "Time and filament change on your printer. Slice the converted file for its own numbers.": "Zeit und Filament ändern sich auf Ihrem Drucker. Slicen Sie die konvertierte Datei für eigene Werte."
 }

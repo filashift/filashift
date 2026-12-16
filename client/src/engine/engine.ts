@@ -862,6 +862,14 @@ export function analyze(bytes: Uint8Array, fileName: string, onStage?: (stage: s
       });
     });
     if (complete && seen.size) a.sourceGrams=sums;
+    // whole-plate print time and weight, kept per plate so a partial export can still add up its own plates
+    const est: NonNullable<Analysis["sourceEstimate"]> = {};
+    for (const [, body] of blocks) {
+      const meta = (k: string) => { const t = [...body.matchAll(/<metadata\b[^>]*>/g)].map(m => m[0]).find(t => attr(t, "key") === k); return t ? attr(t, "value") : undefined; };
+      const plate = Number(meta("index")), s = Number(meta("prediction")), g = Number(meta("weight"));
+      if (a.plates.some(p => p.id === plate) && !(plate in est) && Number.isFinite(s) && s > 0 && Number.isFinite(g) && g > 0) est[plate] = { seconds: s, grams: g };
+    }
+    if (Object.keys(est).length) a.sourceEstimate = est;
   }
   try {
     a.stacks = filamentStacks(e, dec(e[findEntry(e, ROOT_MODEL)!]), objects, a.plates);
