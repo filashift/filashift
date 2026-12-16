@@ -90,7 +90,8 @@ function parse(html) {
 const strings = (v, out = []) => {
   if (typeof v === "string") out.push(v);
   else if (Array.isArray(v)) v.forEach((x) => strings(x, out));
-  else if (v && typeof v === "object") Object.values(v).forEach((x) => strings(x, out));
+  // "@type" holds schema.org constants (e.g. Organization), identical in every language and never UI text
+  else if (v && typeof v === "object") Object.entries(v).forEach(([k, x]) => { if (k !== "@type") strings(x, out); });
   return out;
 };
 

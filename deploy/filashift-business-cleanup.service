@@ -1,0 +1,13 @@
+[Unit]
+Description=Delete FilaShift business inquiries six calendar months after receipt
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/filashift/filashift-business-cleanup.py
+User=caddy
+Group=caddy
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/filashift

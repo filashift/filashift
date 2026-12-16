@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily FilaShift business inquiry retention (separate from support reports)
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -8,6 +8,7 @@ User=caddy
 Group=caddy
 StateDirectory=filashift
 Environment=FILASHIFT_REPORT_DIR=/var/lib/filashift/reports
+Environment=FILASHIFT_BUSINESS_DIR=/var/lib/filashift/business
 Restart=on-failure
 NoNewPrivileges=yes
 ProtectSystem=strict

@@ -758,6 +758,7 @@
   "of": "de",
   "New in 3.4: for projects with several plates, choose which plates to include before you convert, then download them as one file or as one file per plate, also as a single .zip. Projects with one plate work as before.": "Novedad de la 3.4: en proyectos con varias placas, elige qué placas incluir antes de convertir y descárgalas como un solo archivo o como un archivo por placa, también juntas en un .zip. Los proyectos con una sola placa funcionan como antes.",
   "New in 3.5: after you convert a project, test slice it in your browser with OrcaSlicer 2.5.4. It reports pass or fail with print time, filament and layers, and never uploads your file. On phones it shows a note instead.": "Novedad de la 3.5: tras convertir un proyecto, pruébalo con un laminado virtual de OrcaSlicer 2.5.4 en tu navegador. Indica si es correcto o falla, con el tiempo de impresión, el filamento y las capas, y nunca sube tu archivo. En el móvil se muestra una nota.",
+  "New in 3.6: FilaShift for Business explains migration and compatibility testing for organizations, with starting prices and a private inquiry form. The free converter is unchanged.": "Novedad de la 3.6: FilaShift para empresas explica la migración y las pruebas de compatibilidad para organizaciones, con precios de partida y un formulario privado de consulta. El conversor gratuito no cambia.",
   "Shop Polymaker (affiliate link)": "Comprar en Polymaker (enlace de afiliado)",
   "Could not load the test data.": "No se pudieron cargar los datos de prueba.",
   "Download JSON": "Descargar JSON",
