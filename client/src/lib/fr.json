@@ -699,6 +699,7 @@
   "Plates included": "Plateaux inclus",
   "of": "sur",
   "New in 3.4: for projects with several plates, choose which plates to include before you convert, then download them as one file or as one file per plate, also as a single .zip. Projects with one plate work as before.": "Nouveau dans la 3.4 : pour les projets à plusieurs plateaux, choisissez les plateaux à inclure avant de convertir, puis téléchargez-les en un seul fichier ou en un fichier par plateau, aussi réunis dans un .zip. Les projets à un seul plateau fonctionnent comme avant.",
+  "New in 3.5: after you convert a project, test slice it in your browser with OrcaSlicer 2.5.4. It reports pass or fail with print time, filament and layers, and never uploads your file. On phones it shows a note instead.": "Nouveau dans la 3.5 : après avoir converti un projet, testez-le dans votre navigateur avec une découpe virtuelle d’OrcaSlicer 2.5.4. Elle indique réussite ou échec, avec le temps d’impression, le filament et les couches, et n’envoie jamais votre fichier. Sur mobile, une note s’affiche à la place.",
   "Shop Polymaker (affiliate link)": "Acheter chez Polymaker (lien affilié)",
   "Could not load the test data.": "Impossible de charger les données de test.",
   "Download JSON": "Télécharger le JSON",
