@@ -5,9 +5,51 @@ import {once} from "node:events";
 import {readFileSync,readdirSync} from "node:fs";
 import {preview} from "vite";
 import {chromium} from "playwright-core";
+import {unzipSync} from "fflate";
 const server=await preview({configFile:false,build:{outDir:process.argv[2]||"dist/public"},preview:{host:"127.0.0.1",port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROME||process.env.HOME+"/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome"});
 const base="http://127.0.0.1:"+server.httpServer.address().port;
+async function checkBatchLink(p,prefix,tr) {
+  await p.goto(base+prefix+"/");
+  const link=p.getByTestId("batch-migration-link");
+  await p.getByTestId("input-file").setInputFiles("client/public/samples/filashift-nameplate.3mf");
+  await p.locator('[data-testid^="button-convert-f"]').first().click();
+  await p.locator('[data-testid^="button-download-f"]').first().waitFor();
+  assert.equal(await link.count(),0);
+  const printers=p.getByTestId("batch-printers");
+  if(!await printers.evaluate(el=>el.open)) await printers.locator("summary").click();
+  await p.getByTestId("button-batch-printer-picker").click();
+  await p.getByTestId("input-printer-search").fill("Snapmaker U1");
+  await p.getByTestId("option-printer-snapmaker-u1").first().click();
+  await p.getByTestId("batch-convert").waitFor();
+  assert.equal(await link.count(),0);
+  await p.getByTestId("batch-convert").click();
+  await link.waitFor({timeout:30000});
+  assert.equal(await p.locator('[data-testid^="batch-item-"][data-status="done"]').count(),2);
+  assert.equal(await link.count(),1);
+  assert((await link.innerText()).includes(tr("Explore migration services")));
+  assert.equal(await link.getAttribute("href"),prefix+"/business?service=migration");
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const download=p.getByTestId("batch-download-0");
+  const original=await download.getAttribute("href");
+  const [tab]=await Promise.all([p.waitForEvent("popup"),link.click()]);
+  try {
+    const inquiry=tab.getByTestId("business-inquiry");
+    await inquiry.waitFor({timeout:12000});
+    assert.equal(await inquiry.locator("select").inputValue(),"migration");
+    assert.equal(await inquiry.locator("textarea").inputValue(),"");
+    assert(await tab.evaluate(()=>!window.opener && !document.referrer));
+  } finally {await tab.close()}
+  assert.equal(await download.getAttribute("href"),original);
+  for(const button of [download,p.getByTestId("batch-download-zip")]){
+    const [file]=await Promise.all([p.waitForEvent("download"),button.click()]);
+    const entries=Object.keys(unzipSync(readFileSync(await file.path())));
+    if(button===download) assert(entries.includes("3D/3dmodel.model"));
+    else assert.equal(entries.filter(k=>k.endsWith(".3mf")).length,2);
+  }
+  await p.getByTestId("batch-remove-snapmaker-u1").click();
+  await link.waitFor({state:"detached"});
+}
 try {
   for(const [lang,width] of [["en",1280],["es",390],["de",320],["fr",768]]) {
     const api=spawn("python3",["scripts/test-business-inquiry.py","--browser"],{stdio:["pipe","pipe","inherit"]});
@@ -29,7 +71,8 @@ try {
         if(calls===1) return route.abort();
         await route.fulfill({response});
       });
-      await p.addInitScript(()=>{window.__PRERENDER=true});
+      // Include the new tab in production-style path routing on the local preview.
+      await p.context().addInitScript(()=>{window.__PRERENDER=true});
       const prefix=lang==="en"?"":"/"+lang;
       await p.goto(base+prefix+"/business");
       await p.getByTestId("quote-migration").waitFor();
@@ -92,6 +135,9 @@ try {
       const retention="We delete the original inquiry from the private queue six months after receipt. This period does not apply to invoices or accounting records.";
       if(lang!=="en") assert.notEqual(tr(retention),retention);
       await p.getByText(tr(retention),{exact:true}).first().waitFor();
+      await checkBatchLink(p,prefix,tr);
+      assert.equal(calls,3,"opening a quote must not send an inquiry");
+      console.log("PASS",lang,"batch-only migration link, separate tab, preserved 3MF and ZIP");
       assert.deepEqual(errors,[]);
       console.log("PASS",lang,width,"both services, validation, retry, keyboard, reference and private storage");
     } finally {api.stdin.end();await p.close()}

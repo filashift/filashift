@@ -26,7 +26,10 @@ function SampleReport() {
 
 export default function Business() {
   const T = useT();
-  const [choice,choose] = useState<{service:Service}>();
+  const [choice,choose] = useState<{service:Service} | undefined>(() => {
+    const query = PATH_ROUTING ? location.search : location.hash.split("?")[1];
+    return new URLSearchParams(query).get("service") === "migration" ? {service:"migration"} : undefined;
+  });
   const [sending,setSending] = useState(false);
   const intro = T("Move your 3MF library to a new printer fleet or find out which projects your slicer can handle before launch.");
   usePageMeta(T("FilaShift for Business"),intro);
