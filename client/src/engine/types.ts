@@ -132,6 +132,11 @@ export interface ReportLine {
   text: string;
 }
 
+/** Ready-to-slice checks shown in the download summary. */
+export type CheckId = "bed" | "slots" | "nozzle" | "limits" | "temps" | "plate";
+/** pass = nothing changed; adjusted = FilaShift changed it to suit the printer; check = look at it in the slicer */
+export type CheckStatus = "pass" | "adjusted" | "check";
+
 export interface ConvertReport {
   target: string;
   process: string;
@@ -146,6 +151,8 @@ export interface ConvertReport {
   outputName: string;
   /** set when only some plates were exported: original plate numbers and the project's plate count */
   plates?: { included: number[]; total: number };
+  /** ready-to-slice checks; read from the file, not from a slice */
+  checks?: Record<CheckId, CheckStatus>;
 }
 
 export interface ConvertResult {

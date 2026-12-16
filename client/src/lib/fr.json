@@ -690,5 +690,14 @@
   "Shop Polymaker (affiliate link)": "Acheter chez Polymaker (lien affilié)",
   "Could not load the test data.": "Impossible de charger les données de test.",
   "Download JSON": "Télécharger le JSON",
-  "Download file": "Télécharger le fichier"
+  "Download file": "Télécharger le fichier",
+  "Ready-to-slice checks": "Vérifications avant tranchage",
+  "Fits the bed": "Tient sur le plateau",
+  "Machine limits": "Limites de la machine",
+  "Filament temperatures": "Températures du filament",
+  "Build plate": "Plateau d’impression",
+  "OK": "OK",
+  "Adjusted for this printer": "Ajusté pour cette imprimante",
+  "Check in your slicer": "À vérifier dans votre trancheur",
+  "These checks read the converted file. Slicing it confirms the result.": "Ces vérifications lisent le fichier converti. Le trancher confirme le résultat."
 }

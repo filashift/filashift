@@ -690,5 +690,14 @@
   "Shop Polymaker (affiliate link)": "Comprar en Polymaker (enlace de afiliado)",
   "Could not load the test data.": "No se pudieron cargar los datos de prueba.",
   "Download JSON": "Descargar JSON",
-  "Download file": "Descargar archivo"
+  "Download file": "Descargar archivo",
+  "Ready-to-slice checks": "Comprobaciones antes de laminar",
+  "Fits the bed": "Cabe en la cama",
+  "Machine limits": "Límites de la máquina",
+  "Filament temperatures": "Temperaturas del filamento",
+  "Build plate": "Placa de impresión",
+  "OK": "Correcto",
+  "Adjusted for this printer": "Ajustado para esta impresora",
+  "Check in your slicer": "Revísalo en tu laminador",
+  "These checks read the converted file. Slicing it confirms the result.": "Estas comprobaciones leen el archivo convertido. Laminarlo confirma el resultado."
 }
