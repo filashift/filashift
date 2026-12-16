@@ -89,6 +89,9 @@ try {
       assert.equal(new URL(p.url()).pathname,prefix+"/business");
       await p.goto(base+prefix+"/privacy");
       await p.getByText(tr("Business inquiries"),{exact:true}).first().waitFor();
+      const retention="We delete the original inquiry from the private queue six months after receipt. This period does not apply to invoices or accounting records.";
+      if(lang!=="en") assert.notEqual(tr(retention),retention);
+      await p.getByText(tr(retention),{exact:true}).first().waitFor();
       assert.deepEqual(errors,[]);
       console.log("PASS",lang,width,"both services, validation, retry, keyboard, reference and private storage");
     } finally {api.stdin.end();await p.close()}

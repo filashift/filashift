@@ -11,7 +11,13 @@ export const LEGAL_UPDATED: Record<Lang, string> = { en: "November 2026", es: "n
 export type Sec = { h: string; body: ReactNode };
 
 export function privacySections(lang: Lang): Sec[] {
-  const inquiry = { h: tr(lang,"Business inquiries"), body: <p>{tr(lang,"We use the contact and project details you submit to prepare a quote and reply. Authorized staff review inquiries in a separate private queue on our US server. We do not add you to marketing lists or collect payment details here. To correct or delete your inquiry, email us with your reference number.")} <Mailto /></p> };
+  const inquiry = {
+    h: tr(lang,"Business inquiries"),
+    body: <>
+      <p>{tr(lang,"We use the contact and project details you submit to prepare a quote and reply. Authorized staff review inquiries in a separate private queue on our US server. We do not add you to marketing lists or collect payment details here. To correct or delete your inquiry, email us with your reference number.")} <Mailto /></p>
+      <p>{tr(lang,"We delete the original inquiry from the private queue six months after receipt. This period does not apply to invoices or accounting records.")}</p>
+    </>,
+  };
   return [...basePrivacy(lang), inquiry];
 }
 
