@@ -33,6 +33,8 @@ import type {
   ProcessPreset,
   ReportLine,
   SourceFilament,
+  CheckId,
+  CheckStatus,
 } from "./types";
 
 const SETTINGS = "Metadata/project_settings.config";
@@ -981,6 +983,9 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
   const po = opts.output === "prusa" && !!opts.prusa;
   const oinfo = (t: string) => { if (!po) info(t); };
   const owarn = (t: string) => { if (!po) warn(t); };
+  const ck: Record<CheckId, CheckStatus> = { bed: "pass", slots: "pass", nozzle: "pass", limits: "pass", temps: "pass", plate: "pass" };
+  const RANK: Record<CheckStatus, number> = { pass: 0, adjusted: 1, check: 2 };
+  const flag = (id: CheckId, st: CheckStatus) => { if (RANK[st] > RANK[ck[id]]) ck[id] = st; };
   if (a.translatedFrom) {
     const tf = a.translatedFrom;
     info(`Translated from ${a.sourceSlicer || tf.slicer}: ${tf.translated.length} settings and features mapped to their Orca/Bambu names (layers, walls, infill, supports, brim, seam, ironing, prime tower, colors, temperatures).`);
@@ -995,6 +1000,7 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
   a.filaments.forEach((f) => {
     if (!map[f.index - 1] && (f.used || !a.usedKnown)) {
       map[f.index - 1] = 1;
+      flag("slots", "check");
       warn(`Filament ${f.index} is used by the model but had no slot; it was assigned to slot 1.`);
     }
   });
@@ -1007,6 +1013,7 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
   const groups = Array.from({ length: nOut }, (_, j) => map.map((s, i) => (s === j + 1 ? i + 1 : 0)).filter(Boolean));
   const newIdx = (old: number) => (old > 0 && old <= nfil ? map[old - 1] || 1 : old > nfil ? 1 : 0);
   const identity = map.every((s, i) => s === i + 1) && nOut === nfil;
+  if (nOut > profile.slots) flag("slots", "check");
   if (nOut > profile.slots)
     warn(`${nOut} filament slots are in use but ${profile.model} is set up for ${profile.slots} (${profile.slotUnit}). Merge colors before slicing, or confirm you have more units connected.`);
 
@@ -1042,6 +1049,7 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
   const dstNozzle = num(first(profile.machineValues.nozzle_diameter)) || 0.4;
   const nozzleChange = Math.abs(srcNozzle - dstNozzle) > 0.001;
   const proc = pickProcess(profile, nozzleChange ? a.layerHeight * (dstNozzle / srcNozzle) : a.layerHeight);
+  if (nozzleChange) flag("nozzle", "adjusted");
   if (nozzleChange)
     info(`Nozzle changed from ${fmt(srcNozzle)} mm to ${fmt(dstNozzle)} mm: layer height and line widths come from the “${proc.name}” preset; the designer's other settings are kept.`);
   const T: Dict = { ...clone(profile.machineValues), ...clone(proc.values) };
@@ -1182,6 +1190,7 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
         const hi = num(first(outPresets[j]?.values.nozzle_temperature_range_high)) || 300;
         const n = num(x);
         if (n !== null && n > hi) {
+          flag("limits", "adjusted");
           warn(`Slot ${j + 1}: ${tk.replace(/_/g, " ")} ${x} °C is above the ${profile.model} preset limit; capped at ${hi} °C.`);
           return String(hi);
         }
@@ -1192,6 +1201,7 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
       const lim = /accel/.test(tk) ? num(first(profile.machineValues.machine_max_acceleration_extruding)) : /speed/.test(tk) ? num(first(profile.machineValues.machine_max_speed_x)) : null;
       const n = num(val);
       if (lim && n && n > lim && !String(val).endsWith("%")) {
+        flag("limits", "adjusted");
         warn(`${tk}: ${val} exceeds the ${profile.model} machine limit; capped at ${lim}.`);
         val = String(lim);
       }
@@ -1202,6 +1212,7 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
         const n = num(x);
         if (n === null || ((lo === null || n >= lo) && (hi === null || n <= hi))) return x;
         const nv = FIX_DEFAULT[tk] || (inT ? first(T[tk]) : fmt(Math.min(Math.max(n, lo ?? n), hi ?? n)));
+        if (n !== -1) flag("limits", "adjusted");
         if (n !== -1) warn(`${tk}: ${x} is outside the slicer's accepted range; set to ${nv}.`);
         return nv;
       };
@@ -1248,10 +1259,12 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
     const bed = cands.find(ok);
     if (bed) {
       R.curr_bed_type = bed;
+      if (!po && srcBed && bed !== srcBed) flag("plate", "check");
       if (srcBed && !PLATE_KEYS[srcBed]) owarn(`Build plate changed from “${srcBed}” to “${bed}”: ${profile.slicer} has no “${srcBed}” type. Fit a matching plate before printing, or pick another plate in the slicer.`);
       else if (srcBed && bed !== srcBed) owarn(`Build plate changed from “${srcBed}” to “${bed}”: the ${profile.model} filament presets have no bed temperature for the original plate. Fit that plate before printing, or pick another plate in the slicer.`);
       else if (!srcBed) oinfo(`Build plate set to “${bed}”.`);
     } else {
+      if (!po) flag("plate", "check");
       owarn(`No build plate suits every filament in the ${profile.model} presets. Pick a plate in the slicer and check the bed temperatures.`);
     }
   }
@@ -1291,6 +1304,7 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
           const dd = rr && usedSlot[j] ? srcTools.dia[rr - 1] : null;
           if (dd !== null && e >= 0 && e < nd.length && fmap.filter((x) => x === fmap[j]).length === 1) {
             // Orca rejects line widths at or below the layer height, so a nozzle too fine for the layers stays stock
+            if (dd * 0.8 < lhTool) flag("nozzle", "adjusted");
             if (dd * 0.8 < lhTool) warn(`Toolhead ${e + 1} keeps the ${fmt(dstNozzle)} mm nozzle: the source's ${fmt(dd)} mm nozzle is too fine for ${fmt(lhTool)} mm layers.`);
             else nd[e] = fmt(dd);
           }
@@ -1386,6 +1400,7 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
           bad.push(`slot ${i + 1} ${outTypes[i]} ${t("nozzle_temperature", i)} °C vs slot ${j + 1} ${outTypes[j]} ${t("nozzle_temperature", j)} °C`);
         }
       }
+    if (bad.length && !po) flag("temps", "check");
     if (bad.length)
       owarn(`OrcaSlicer will refuse to slice this as-is: on a single nozzle every filament's temperature must sit inside the others' recommended ranges (${bad.slice(0, 2).join("; ")}). Check that the presets match the actual spools. If the project requires this mix, keep the temperature check on and use a compatible setup.`);
     if (conflicts.length) {
@@ -1563,9 +1578,11 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
     R.wipe_tower_y = outY;
     const towerOn = ["1", "true"].includes(String(first(R.enable_prime_tower ?? "0")));
     if (tw !== tw0 && towerOn) {
+      if (!po) flag("bed", "adjusted");
       R.prime_tower_width = Array.isArray(R.prime_tower_width) ? R.prime_tower_width.map(() => String(tw)) : String(tw);
       oinfo(`The ${tw0} mm prime tower did not fit beside the model, so it was narrowed to ${tw} mm.`);
     }
+    if (towerOn && misses.length && !po) flag("bed", "check");
     if (towerOn) for (const pid of misses) owarn(`${multi ? `Plate ${pid}: the` : "The"} model leaves little free space for the prime tower, so it was placed where it overlaps least. Check the tower in the slicer preview; if it touches the model, move it or scale the model.`);
     if (moved && towerOn) oinfo(`The prime tower was moved to a free corner on ${moved} plate${moved > 1 ? "s" : ""} so it does not overlap the model.`);
     break;
@@ -1614,6 +1631,7 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
       rootText = head + tail;
     }
   }
+  if (unplaced) flag("bed", "check");
   if (unplaced) warn(`${unplaced} object(s) could not be matched to a plate and were not moved. Check their position in the slicer.`);
 
   // fit checks
@@ -1624,6 +1642,7 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
     const w = fit[2] - fit[0], h = fit[3] - fit[1];
     const lab = multi ? `Plate ${pid}: ` : "";
     if (w > dstArea.w || h > dstArea.h) {
+      flag("bed", "check");
       const rot = h <= dstArea.w && w <= dstArea.h;
       const pct = Math.floor(Math.min(dstArea.w / w, dstArea.h / h) * 95);
       if ((parts.get(pid)?.length ?? 0) > 1) {
@@ -1633,8 +1652,10 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
       }
     } else {
       const x0 = fit[0] + dx, y0 = fit[1] + dy, x1 = fit[2] + dx, y1 = fit[3] + dy;
-      if (x0 < dstArea.minx - 0.5 || y0 < dstArea.miny - 0.5 || x1 > dstArea.minx + dstArea.w + 0.5 || y1 > dstArea.miny + dstArea.h + 0.5)
+      if (x0 < dstArea.minx - 0.5 || y0 < dstArea.miny - 0.5 || x1 > dstArea.minx + dstArea.w + 0.5 || y1 > dstArea.miny + dstArea.h + 0.5) {
+        flag("bed", "check");
         warn(`${lab}objects extend past the bed edge. Use Arrange in the slicer before slicing.`);
+      }
     }
   }
   const height = num(R.printable_height) || profile.height;
@@ -1747,6 +1768,8 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
       .slice(0, 6)
       .map((c) => `slot ${c.slot} → ${normalizeColor(c.color)} at ${topZ(c.z)} mm${a.plates.length > 1 ? ` (plate ${c.plate})` : ""}`)
       .join("; ")}${n > 6 ? "; …" : ""}. The printer pauses at each one (${pauseG ? `its pause G-code: ${pauseG.split("\n")[0].slice(0, 30)}` : "M600"}); swap the filament from the printer's screen, then resume.`);
+    flag("slots", "adjusted");
+    if (!pauseG && !po) flag("slots", "check");
     if (!pauseG && !po) warn("This printer profile has no pause G-code, so the pauses use M600. Check that your firmware supports it (on Klipper it needs an M600 macro).");
   }
   R.version = fam === "bambu" ? STAMP.bambu.client : STAMP.orca.client;
@@ -1782,11 +1805,13 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
   if (paintRemapped) info(`Re-mapped painted colors on ${paintRemapped.toLocaleString()} triangles to the new slot numbers.`);
   if (!identity && !paintRemapped && a.hasPaint && paintNeedsRemap) info("Painted areas already used the kept filament numbers.");
   const merged = groups.filter((g) => g.length > 1);
+  if (merged.length) flag("slots", "adjusted");
   merged.forEach((g) =>
     info(opts.pauses?.some((c) => g.includes(c.fil)) ? `Filaments ${g.join(", ")} share slot ${map[g[0] - 1]}, with a pause to swap between them.` : `Filaments ${g.join(", ")} now print from one slot (slot ${map[g[0] - 1]}).`),
   );
   merged.forEach((g) => {
     const ts = [...new Set(g.map((i) => a.filaments[i - 1]?.type).filter(Boolean))];
+    if (ts.length > 1) flag("slots", "check");
     if (ts.length > 1) warn(`Filaments ${g.join(", ")} are different materials (${ts.join(", ")}) but now share slot ${map[g[0] - 1]}. Check that the slot's material suits every part.`);
   });
   const dropped = a.filaments.filter((f) => !map[f.index - 1]);
@@ -1824,7 +1849,8 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
       orcaOrigin: (i) => newOrg.get(pids[i]) || [0, 0],
       title: a.fileName.replace(/\.3mf$/i, ""),
       info,
-      warn,
+      // both PrusaSlicer-only warnings are about placement on the bed
+      warn: (t: string) => { flag("bed", "check"); warn(t); },
     });
     outZip = pr.files;
     procName = pr.print;
@@ -1847,6 +1873,7 @@ export function convert(loaded: Loaded, profile: PrinterProfile, opts: ConvertOp
     removedFiles: removed,
     paintRemapped,
     outputName: po ? `${base}_${tag}_PrusaSlicer.3mf` : `${base}_${tag}.3mf`,
+    checks: ck,
   };
   return { bytes, report };
 }

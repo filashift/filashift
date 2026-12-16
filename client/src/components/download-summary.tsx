@@ -1,4 +1,5 @@
-import type { Analysis, ConvertReport } from "@/engine/types";
+import { Check, CircleAlert, Wrench } from "lucide-react";
+import type { Analysis, CheckId, CheckStatus, ConvertReport } from "@/engine/types";
 import { trReport, useT } from "@/lib/i18n";
 import { matchSpool, useMySpools, type Spool } from "@/lib/my-spools";
 
@@ -38,6 +39,28 @@ function downloadText(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const CHECKS: [CheckId, string][] = [
+  ["bed", "Fits the bed"], ["slots", "Filament slots"], ["nozzle", "Nozzle"],
+  ["limits", "Machine limits"], ["temps", "Filament temperatures"], ["plate", "Build plate"],
+];
+const STATUS: Record<CheckStatus, string> = { pass: "OK", adjusted: "Adjusted for this printer", check: "Check in your slicer" };
+
+/** Ready-to-slice checks from the completed report. They read the file; they are not a slice. */
+function ReadyChecks({ T, checks }: { T: T; checks: NonNullable<ConvertReport["checks"]> }) {
+  return <div data-testid="summary-checks">
+    <p className="font-medium">{T("Ready-to-slice checks")}</p>
+    <ul className="mt-1 grid gap-x-4 gap-y-0.5 sm:grid-cols-2">{CHECKS.map(([id, label]) => {
+      const st = checks[id];
+      const Icon = st === "pass" ? Check : st === "adjusted" ? Wrench : CircleAlert;
+      return <li key={id} data-testid={`summary-check-${id}`} data-status={st} className="flex min-w-0 items-start gap-1.5">
+        <Icon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+        <span className="min-w-0">{T(label)}: <span className={st === "check" ? "font-medium" : "text-muted-foreground"}>{T(STATUS[st])}</span></span>
+      </li>;
+    })}</ul>
+    <p className="mt-1 text-xs text-muted-foreground">{T("These checks read the converted file. Slicing it confirms the result.")}</p>
+  </div>;
+}
+
 /** Output slots come from the completed report, never the editable mapping controls. */
 export function DownloadSummary({ report, source }: { report: ConvertReport; source?: Analysis }) {
   const T = useT();
@@ -49,6 +72,7 @@ export function DownloadSummary({ report, source }: { report: ConvertReport; sou
   return <section translate="no" aria-label={T("What changed?")} data-testid="download-summary"
     className="my-3 min-w-0 space-y-2 rounded-lg border border-card-border bg-muted/40 p-3 text-sm [overflow-wrap:anywhere]">
     <h4 className="font-semibold">{T("What changed?")}</h4>
+    {report.checks && <ReadyChecks T={T} checks={report.checks} />}
     {warnings.length > 0 && <p className="text-amber-900 dark:text-amber-200">
       <strong>{T("Needs your attention")} ({warnings.length}): </strong>{trReport(T.lang, warnings[0].text)}
     </p>}
