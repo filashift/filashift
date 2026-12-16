@@ -40,10 +40,11 @@ const mixed = variant((S) => {
 
 type Case = [string, Uint8Array, string, Partial<Record<CheckId, string>>];
 const cases: Case[] = [
-  // Creator 5 Pro PLA presets stop at 210 °C, so the sample's 220 °C is capped
-  ["sample", base, "flashforge-creator-5-pro", { limits: "adjusted" }],
-  // Snapmaker U1 presets have no bed temperature for the source plate type
-  ["sample", base, "snapmaker-u1", { plate: "check" }],
+  // Shared PLA accepts the sample temperature and supplies the bed temperature.
+  ["sample", base, "flashforge-creator-5-pro", {}],
+  ["sample", base, "snapmaker-u1", {}],
+  ["over limit", variant(s => { s.nozzle_temperature = ["250", "250"]; }), "flashforge-creator-5-pro", { limits: "adjusted" }],
+  ["unknown bed", variant(s => { s.curr_bed_type = "Unknown Plate"; }), "snapmaker-u1", { plate: "check" }],
   ["sample", base, "bambu-lab-a1-n06", { nozzle: "adjusted" }],
   ["sample", base, "voron-0-1", { slots: "adjusted" }],
   ["sample", base, "anycubic-kobra-s1-max-n025", { nozzle: "adjusted" }],

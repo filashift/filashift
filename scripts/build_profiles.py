@@ -89,8 +89,11 @@ def load_dir(d):
 lib = load_dir(os.path.join(ROOT, "OrcaFilamentLibrary"))
 
 def resolver(*pools):
-    def res(name, kind, depth=0):
-        for p in pools:
+    def res(name, kind, depth=0, start=0):
+        # Once a lookup enters the shared library its ancestors and templates
+        # belong there too. A vendor may have unrelated bases with the same names.
+        for i in range(start, len(pools)):
+            p = pools[i]
             j = p.get(kind, {}).get(name)
             if j:
                 break
@@ -98,7 +101,7 @@ def resolver(*pools):
             return None
         base = {}
         if j.get("inherits") and depth < 20:
-            b = res(j["inherits"], kind, depth + 1)
+            b = res(j["inherits"], kind, depth + 1, i)
             if b: base = dict(b)
         # Bambu Studio 2.9+ moves per-printer G-code (start/end, filament change, layer change,
         # time-lapse) into "<printer> template <key>" presets listed under "include". Without
@@ -106,7 +109,7 @@ def resolver(*pools):
         # Filament presets do the same with "fdm_filament_template_*" (per-extruder-variant
         # values). Bambu Studio applies includes after "inherits" and before the preset's own keys.
         for inc in (j.get("include") or []) if kind in ("machine", "filament") and depth < 20 else []:
-            t = res(inc, kind, depth + 1) or res(inc, "?", depth + 1)  # template files carry no "type"
+            t = res(inc, kind, depth + 1, i) or res(inc, "?", depth + 1, i)  # template files carry no "type"
             if t is None:
                 sys.exit(f"{name}: include {inc!r} not found")
             for k, v in t.items():
