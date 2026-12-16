@@ -95,8 +95,8 @@ jobs:
           path: ${{ env.OW }}/toolchain/ccache-cache
           key: fs-orca-ccache-${{ hashFiles('wasm/orca-slice/pins.env') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
-      - name: Smoke test (sample project)
-        run: REQUIRE_OK=1 node wasm/orca-slice/run.mjs wasm/orca-slice/.build/out client/public/samples/filashift-nameplate.3mf
+      - name: Smoke test (sample converted for the AD5X)
+        run: REQUIRE_OK=1 node wasm/orca-slice/run.mjs wasm/orca-slice/.build/out wasm/orca-slice/smoke/nameplate-ad5x.3mf
 
       - name: Package
         run: |
