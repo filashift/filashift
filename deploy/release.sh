@@ -49,6 +49,7 @@ python3 scripts/test-bambu-machine-gcode.py
 python3 scripts/test-filament-include.py
 python3 scripts/test-check-gcode.py
 npx --no-install tsx scripts/test-bambu-multinozzle-flush.ts
+npx --no-install tsx scripts/check-ready-checks.ts
 node scripts/check-filament-review-ui.mjs "${TD:-$HOME/td}/x1c_paint.3mf" "${TD:-$HOME/td}/ad5x_project.3mf"
 node scripts/check-bed-fit-preview.mjs "${TD:-$HOME/td}/x1c_paint.3mf"
 node scripts/check-slicer-first.mjs
@@ -63,6 +64,7 @@ node scripts/check-slicer-error-faq.mjs
 node scripts/check-completion-scope.mjs
 node scripts/check-file-filament-preview.mjs
 node scripts/check-download-summary.mjs
+node scripts/check-ready-checks-ui.mjs
 node scripts/check-flashforge-guide-demo.mjs
 node scripts/check-bulk-pack-total.mjs
 node scripts/check-parts-links.mjs
