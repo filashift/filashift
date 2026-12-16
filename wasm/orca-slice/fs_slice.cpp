@@ -19,6 +19,7 @@
 // config, and the plate origin is col * width * 1.2, -row * depth * 1.2 (PartPlateList::compute_origin).
 
 #include <libslic3r/libslic3r.h>
+#include <libslic3r/BuildVolume.hpp>
 #include <libslic3r/Config.hpp>
 #include <libslic3r/CustomGCode.hpp>
 #include <libslic3r/GCode/GCodeProcessor.hpp>
@@ -105,13 +106,29 @@ json slice_plate(const DynamicPrintConfig& project, Model& model, const PlateDat
 {
     json r{{"plate", index + 1}, {"ok", false}, {"warnings", json::array()}};
 
-    std::set<std::pair<int, int>> on_plate;
-    if (pd) on_plate.insert(pd->objects_and_instances.begin(), pd->objects_and_instances.end());
+    // Plate membership is positional, as in PartPlateList::reload_all_objects: an instance belongs to the
+    // first plate whose build volume (printable_area shifted by the plate origin) its convex-hull box touches.
+    BoundingBoxf bed;
+    if (const auto* area = project.option<ConfigOptionPoints>("printable_area"))
+        for (const Vec2d& p : area->values) bed.merge(p);
+    const double w = bed.defined ? bed.size().x() : 0, d = bed.defined ? bed.size().y() : 0;
+    const int cols = column_count(plate_count);
+    auto plate_origin = [&](int k) { return Vec3d(double(k % cols) * w * (1. + PLATE_GAP), -double(k / cols) * d * (1. + PLATE_GAP), 0.); };
+    auto plate_of = [&](const BoundingBoxf3& b) {
+        const double eps = BuildVolume::SceneEpsilon;
+        for (int k = 0; k < plate_count; ++k) {
+            const Vec3d o = plate_origin(k);
+            if (b.max.x() >= o.x() + bed.min.x() - eps && b.min.x() <= o.x() + bed.max.x() + eps &&
+                b.max.y() >= o.y() + bed.min.y() - eps && b.min.y() <= o.y() + bed.max.y() + eps)
+                return k;
+        }
+        return -1;
+    };
     int printable = 0;
     for (size_t o = 0; o < model.objects.size(); ++o)
         for (size_t i = 0; i < model.objects[o]->instances.size(); ++i) {
             ModelInstance* mi = model.objects[o]->instances[i];
-            const bool here = plate_count <= 1 && !pd ? true : on_plate.count({int(o), int(i)}) > 0;
+            const bool here = !bed.defined || plate_of(model.objects[o]->instance_convex_hull_bounding_box(i)) == index;
             mi->printable = here && mi->printable;
             mi->use_loaded_id_for_label = true;
             if (mi->printable) ++printable;
@@ -131,12 +148,7 @@ json slice_plate(const DynamicPrintConfig& project, Model& model, const PlateDat
             cfg.option<ConfigOptionEnumsGeneric>("nozzle_volume_type", true)->values.resize(extruders, nvtStandard);
     }
 
-    BoundingBoxf bed;
-    if (const auto* area = cfg.option<ConfigOptionPoints>("printable_area"))
-        for (const Vec2d& p : area->values) bed.merge(p);
-    const double w = bed.defined ? bed.size().x() : 0, d = bed.defined ? bed.size().y() : 0;
-    const int cols = column_count(plate_count);
-    const Vec3d origin(double(index % cols) * w * (1. + PLATE_GAP), -double(index / cols) * d * (1. + PLATE_GAP), 0.);
+    const Vec3d origin = plate_origin(index);
 
     Print print;
     print.set_plate_index(index);
@@ -183,7 +195,7 @@ extern "C" {
 
 EMSCRIPTEN_KEEPALIVE const char* fs_version(void)
 {
-    static const std::string v = json{{"engine", "orcaslicer"}, {"version", SLIC3R_VERSION}, {"abi", 1}}.dump();
+    static const std::string v = json{{"engine", "orcaslicer"}, {"version", SoftFever_VERSION}, {"abi", 1}}.dump();
     return v.c_str();
 }
 
@@ -191,7 +203,7 @@ EMSCRIPTEN_KEEPALIVE int fs_slice_3mf(const uint8_t* blob, int blob_len, int pla
 {
     if (!out_json) return 2;
     *out_json = nullptr;
-    json report{{"ok", false}, {"engine", std::string("OrcaSlicer ") + SLIC3R_VERSION}, {"plates", json::array()}};
+    json report{{"ok", false}, {"engine", std::string("OrcaSlicer ") + SoftFever_VERSION}, {"plates", json::array()}};
     const std::string in = "/tmp/fs_test_slice.3mf";
     try {
         ensure_runtime_dirs();

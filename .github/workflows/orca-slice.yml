@@ -95,9 +95,6 @@ jobs:
           path: ${{ env.OW }}/toolchain/ccache-cache
           key: fs-orca-ccache-${{ hashFiles('wasm/orca-slice/pins.env') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
-      - name: Smoke test (sample converted for the AD5X)
-        run: REQUIRE_OK=1 node wasm/orca-slice/run.mjs wasm/orca-slice/.build/out wasm/orca-slice/smoke/nameplate-ad5x.3mf
-
       - name: Package
         run: |
           . wasm/orca-slice/pins.env
@@ -110,6 +107,10 @@ jobs:
           name: fs-orca-slice-${{ github.sha }}
           path: wasm/orca-slice/.build/out/
           retention-days: 30
+
+      # After the upload so a failing smoke test still leaves the build to inspect; publish needs this job to pass.
+      - name: Smoke test (sample converted for the AD5X)
+        run: REQUIRE_OK=1 node wasm/orca-slice/run.mjs wasm/orca-slice/.build/out wasm/orca-slice/smoke/nameplate-ad5x.3mf
 
   publish:
     needs: engine
